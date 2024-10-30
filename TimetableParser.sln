@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TimetableHookApi", "TimetableHookApi\TimetableHookApi.csproj", "{897823E5-256C-4525-8CB6-ED9F0F79CD0E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TimetableTelegramBot", "TimetableTelegramBot\TimetableTelegramBot.csproj", "{56785559-617E-469C-9287-FFCA30F6D3AA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TimetableDto", "TimetableDto\TimetableDto.csproj", "{B25262EF-0076-49FF-B669-84F12E6A8906}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TimetableDto.Tests", "TimetableDto.Tests\TimetableDto.Tests.csproj", "{B4AB3AF3-5D58-4C2B-AF51-4906D5318F5B}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{897823E5-256C-4525-8CB6-ED9F0F79CD0E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{897823E5-256C-4525-8CB6-ED9F0F79CD0E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{897823E5-256C-4525-8CB6-ED9F0F79CD0E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{897823E5-256C-4525-8CB6-ED9F0F79CD0E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{56785559-617E-469C-9287-FFCA30F6D3AA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{56785559-617E-469C-9287-FFCA30F6D3AA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{56785559-617E-469C-9287-FFCA30F6D3AA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{56785559-617E-469C-9287-FFCA30F6D3AA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B25262EF-0076-49FF-B669-84F12E6A8906}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B25262EF-0076-49FF-B669-84F12E6A8906}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B25262EF-0076-49FF-B669-84F12E6A8906}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B25262EF-0076-49FF-B669-84F12E6A8906}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B4AB3AF3-5D58-4C2B-AF51-4906D5318F5B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B4AB3AF3-5D58-4C2B-AF51-4906D5318F5B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B4AB3AF3-5D58-4C2B-AF51-4906D5318F5B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B4AB3AF3-5D58-4C2B-AF51-4906D5318F5B}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
