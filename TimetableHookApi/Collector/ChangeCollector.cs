@@ -191,7 +191,7 @@ public class ChangeCollector : IChangeCollector, IChangeNotifier
 
             _receiveTasks = [..metaTrackersUpdateTasks, task];
             
-            _logger.LogInformation("Milliseconds spent on receiving {}", (DateTime.Now - start).TotalMilliseconds);
+            _logger.LogInformation("Loading {} weeks took {} milliseconds", hs.Count, (DateTime.Now - start).TotalMilliseconds);
         }
         
         return Task.CompletedTask;
