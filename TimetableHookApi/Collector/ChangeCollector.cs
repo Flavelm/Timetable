@@ -136,7 +136,7 @@ public class ChangeCollector : IChangeCollector, IChangeNotifier
         _filters.RemoveWhere(f => forRemove.Contains(f));
         foreach (var receiverFilter in newFilters) _filters.Add(receiverFilter);
         
-        _logger.LogInformation("Trackers updated. New: {}, Removed: {}, Total: {}", newFilters.Count, forRemove.Count, newFilters.Count);
+        _logger.LogInformation("Trackers updated. New: {}, Removed: {}, Total: {}", newFilters.Count, forRemove.Count, newFilters.Count + _filters.Count - forRemove.Count);
     }
 
     private Task<IUpdate>[] HitTrackers(IEnumerable<IChangeTracker<ITimetableDto>> trackers, int count, CancellationToken cancellationToken)
