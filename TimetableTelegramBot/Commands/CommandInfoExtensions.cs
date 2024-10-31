@@ -9,8 +9,8 @@ public static class CommandInfoExtensions
         string[] split = text.Split(" ");
         
         List<string> args = (split[0] == $"{commandInfo.Symbol}{commandInfo.Name}" ? split.Skip(1) : split).ToList();
-
-        if (args.Count % 2 == 0)
+        
+        if (args.Count % 2 != 0)
             return null;
         
         Dictionary<string, string> values = new(args.Count / 2);

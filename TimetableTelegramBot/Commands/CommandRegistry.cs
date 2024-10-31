@@ -7,7 +7,7 @@ using Telegram.Bot.Types.Enums;
 
 namespace TimetableTelegramBot.Commands;
 
-public class CommandRegistry(ILogger<CommandRegistry> logger, IServiceScopeFactory scopeFactory)
+public class CommandRegistry(ILogger<CommandRegistry> logger, IServiceScopeFactory scopeFactory)    
 {
     private readonly Dictionary<string, ICommandInfo?> _lastMatches = new();
     private readonly List<ICommandInfo> _commands = new();
@@ -29,7 +29,7 @@ public class CommandRegistry(ILogger<CommandRegistry> logger, IServiceScopeFacto
         if (_lastMatches.TryGetValue(message.Text, out ICommandInfo? cmd) && cmd is { } ncmd)
         {
             using var scope = scopeFactory.CreateScope();
-            ICommandAction action = scope.ServiceProvider.GetRequiredKeyedService<ICommandAction>(ncmd.Name);
+            ICommandAction action = scope.ServiceProvider.GetRequiredKeyedService<ICommandAction>($"{ncmd.Name}_action");
             try
             {
                 action.ExecuteAsync(message, type);
@@ -45,11 +45,11 @@ public class CommandRegistry(ILogger<CommandRegistry> logger, IServiceScopeFacto
             string withOutSymbol = message.Text.StartsWith(command.Symbol) ? message.Text.Substring(1) : message.Text;
             if (Regex.IsMatch(withOutSymbol, command.Regex))
             {
-                using var scope = scopeFactory.CreateScope();
-                ICommandAction action =
-                    scope.ServiceProvider.GetRequiredKeyedService<ICommandAction>(command.Name);
                 try
                 {
+                    using var scope = scopeFactory.CreateScope();
+                    ICommandAction action =
+                        scope.ServiceProvider.GetRequiredKeyedService<ICommandAction>($"{command.Name}_action");
                     action.ExecuteAsync(message, type);
                 }
                 catch (Exception ex)

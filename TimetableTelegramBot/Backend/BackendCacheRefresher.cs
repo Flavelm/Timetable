@@ -54,15 +54,18 @@ public class BackendCacheRefresher(ILogger<BackendCacheRefresher> logger, Backen
 
             try
             {
-                dtos.AddRange(await client.ReceiveTimetable(stoppingToken));
-                dtos.AddRange(await client.ReceiveGroups(stoppingToken));
-                dtos.AddRange(await client.ReceiveTeachers(stoppingToken));
-                dtos.AddRange(await client.ReceiveRooms(stoppingToken));
-                dtos.AddRange(await client.ReceiveWeeks(stoppingToken));
+                dtos =
+                [
+                    ..(await client.ReceiveTimetable(stoppingToken))!,
+                    ..(await client.ReceiveGroups(stoppingToken))!,
+                    ..(await client.ReceiveTeachers(stoppingToken))!,
+                    ..(await client.ReceiveRooms(stoppingToken))!
+                ];
             }
             catch (Exception e)
             {
                 logger.LogError(e, "Error while receiving timetable");
+                await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken);
                 continue;
             }
            
@@ -72,6 +75,8 @@ public class BackendCacheRefresher(ILogger<BackendCacheRefresher> logger, Backen
                 _timetableDtos.Clear();
                 _timetableDtos.AddRange(dtos);
             }
+            
+            await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken);
         } while (stoppingToken.IsCancellationRequested == false);
     }
 }

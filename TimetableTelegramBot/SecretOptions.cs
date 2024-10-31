@@ -6,4 +6,5 @@ public class SecretOptions
    public required string ApiKey { get; set; }
    public required string TelegramToken { get; set; }
    public string? Proxy { get; set; }
+   public string Backend { get; set; }
 }

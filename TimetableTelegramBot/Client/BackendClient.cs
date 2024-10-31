@@ -13,31 +13,31 @@ public class BackendClient(HttpClient client)
         if (httpResponse.StatusCode != HttpStatusCode.OK)
             throw new Exception($"Failed to receive response from server: {httpResponse.StatusCode}");
 
-        return await httpResponse.Content.ReadFromJsonAsync<T>();
+        return await httpResponse.Content.ReadFromJsonAsync<T>(cancellationToken: cancellationToken);
     }
     
     public async Task<List<TimetableLessonDto>?> ReceiveTimetable(CancellationToken cancellationToken)
     {
-        return await ReceiveAsync<List<TimetableLessonDto>>("/timetable", cancellationToken);
+        return await ReceiveAsync<List<TimetableLessonDto>>("timetable", cancellationToken);
     }
     
-    public async Task<List<TimetableLessonDto>?> ReceiveGroups(CancellationToken cancellationToken)
+    public async Task<List<GroupDto>?> ReceiveGroups(CancellationToken cancellationToken)
     {
-        return await ReceiveAsync<List<TimetableLessonDto>>("/groups", cancellationToken);
+        return await ReceiveAsync<List<GroupDto>>("groups", cancellationToken);
     }
     
-    public async Task<List<TimetableLessonDto>?> ReceiveTeachers(CancellationToken cancellationToken)
+    public async Task<List<TeacherDto>?> ReceiveTeachers(CancellationToken cancellationToken)
     {
-        return await ReceiveAsync<List<TimetableLessonDto>>("/teachers", cancellationToken);
+        return await ReceiveAsync<List<TeacherDto>>("teachers", cancellationToken);
     }
 
-    public async Task<List<TimetableLessonDto>?> ReceiveRooms(CancellationToken cancellationToken)
+    public async Task<List<RoomDto>?> ReceiveRooms(CancellationToken cancellationToken)
     {
-        return await ReceiveAsync<List<TimetableLessonDto>>("/rooms", cancellationToken);
+        return await ReceiveAsync<List<RoomDto>>("rooms", cancellationToken);
     }
 
-    public async Task<List<TimetableLessonDto>?> ReceiveWeeks(CancellationToken cancellationToken)
+    public async Task<List<WeekDto>?> ReceiveWeeks(CancellationToken cancellationToken)
     {
-        return await ReceiveAsync<List<TimetableLessonDto>>("/weeks", cancellationToken);
+        return await ReceiveAsync<List<WeekDto>>("weeks", cancellationToken);
     }
 }

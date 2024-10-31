@@ -26,4 +26,5 @@ public class SubscribeCommandMessages
     public string GroupNotFound { get; set; }
     public string TeacherNotFound { get; set; }
     public string RoomNotFound { get; set; }
+    public string Successfully { get; set; }
 }
