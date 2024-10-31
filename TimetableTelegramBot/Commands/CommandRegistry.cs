@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 
-namespace TimetableTelegramBot;
+namespace TimetableTelegramBot.Commands;
 
 public class CommandRegistry(ILogger<CommandRegistry> logger, IServiceScopeFactory scopeFactory)
 {

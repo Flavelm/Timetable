@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+
 namespace TimetableTelegramBot.Commands.Timetable;
 
 public class TimetableCommandInfo : ICommandInfo
@@ -6,4 +8,6 @@ public class TimetableCommandInfo : ICommandInfo
     public string Name => "timetable";
     public string Description => "Show timetable";
     public string Regex => "timetable";
+    
+    public ReadOnlyCollection<CommandArgument>? Arguments => null;
 }

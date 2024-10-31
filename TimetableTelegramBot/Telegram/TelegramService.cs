@@ -3,6 +3,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Telegram.Bot;
 using Telegram.Bot.Types;
+using TimetableTelegramBot.Commands;
 
 namespace TimetableTelegramBot.Telegram;
 

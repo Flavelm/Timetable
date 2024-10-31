@@ -38,17 +38,17 @@ public class ChangeCollector : IChangeCollector, IChangeNotifier
 
     public string TimetableCache { get; private set; }
 
-    public ReadOnlyCollection<TimetableLessonDto> Timetable
-    {
-        get
-        {
-            lock (_lock)
-            {
-                return _timetable.ToList().AsReadOnly();
-            }
-        }
-    }
-    
+    public ReadOnlyCollection<TimetableLessonDto> Timetable =>
+        Synchronize(_timetable, hs => hs.ToList().AsReadOnly());
+    public ReadOnlyCollection<GroupDto> Groups =>
+        Synchronize(_groupsChangeTracker, ct => ct.LastReceive.ToList().AsReadOnly());
+    public ReadOnlyCollection<TeacherDto> Teachers =>
+        Synchronize(_teachersChangeTracker, ct => ct.LastReceive.ToList().AsReadOnly());
+    public ReadOnlyCollection<RoomDto> Rooms =>
+        Synchronize(_roomsChangeTracker, ct => ct.LastReceive.ToList().AsReadOnly());
+    public ReadOnlyCollection<WeekDto> Weeks =>
+        Synchronize(_weeksChangeTracker, ct => ct.LastReceive.ToList().AsReadOnly());
+
     public ChangeCollector(ILogger<ChangeCollector> logger, HookClient hookClient, TimetableClient client, IConfiguration configuration, StatusReport statusReport)
     {
         _logger = logger;
@@ -75,6 +75,14 @@ public class ChangeCollector : IChangeCollector, IChangeNotifier
         _receiveTasks = [];
         _statusReport = statusReport;
     }
+
+    private R Synchronize<T, R>(T t, Func<T, R> func)
+    {
+        lock (_lock)
+        {
+            return func(t);
+        }
+    } 
 
     private void UpdateFilters(List<IUpdate> updates)
     {

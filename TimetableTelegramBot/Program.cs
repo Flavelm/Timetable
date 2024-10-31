@@ -6,6 +6,9 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Console;
 using TimetableHookApi;
 using TimetableTelegramBot;
+using TimetableTelegramBot.Backend;
+using TimetableTelegramBot.Client;
+using TimetableTelegramBot.Commands;
 using TimetableTelegramBot.Commands.Subscribe;
 using TimetableTelegramBot.Commands.Timetable;
 using TimetableTelegramBot.Telegram;
@@ -43,6 +46,8 @@ services
     .AddSingleton<CommandRegistry>()
     .AddSingleton<TelegramBotClientFactory>()
     .AddSingleton<TgBotHolder>(sp => new TgBotHolder { Client = sp.GetRequiredService<TelegramBotClientFactory>().Create() })
+    .AddHostedService<BackendCacheRefresher>()
+    .AddSingleton<IBackendResponseCache, BackendCacheRefresher>(sp => sp.GetRequiredService<BackendCacheRefresher>())
     .AddHostedService<TelegramService>();
 
 services.AddAuthentication()
@@ -72,9 +77,11 @@ List<KeyValuePair<ICommandInfo, Type>> commands = [
 foreach (var command in commands)
 {
     logger.LogInformation($"Adding command {command.Key.Name} with action {command.Value.Name}");
-    services.AddKeyedScoped(typeof(ICommandAction), command.Key.Name, command.Value);
-    services.AddScoped(command.Value);
+    services.AddKeyedScoped(typeof(ICommandAction), $"{command.Key.Name}_action", command.Value);
+    services.AddSingleton(command.Key);
 }
+
+services.AddHttpClient<BackendClient>(opt => opt.BaseAddress = new Uri("https://api.timetable.io"));
 
 var app = builder.Build();
 

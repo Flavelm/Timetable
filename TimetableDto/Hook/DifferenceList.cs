@@ -19,7 +19,7 @@ public class DifferenceList<T>(DtoType? type, List<T>? removed = null, List<T>? 
         if (item.Type != Type)
             throw new InvalidOperationException($"Cannot apply to difference lists of type {Type}.");
         //вернёт список элементов которые есть в _removed, но нет в item.Removed
-        _removed.AddRange(item._removed.Cast<T>().Except(_removed));
-        _added.AddRange(item._added.Cast<T>().Except(_added));
+        _removed.AddRange(item._removed.Except(_removed));
+        _added.AddRange(item._added.Except(_added));
     }
 }

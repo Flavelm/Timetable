@@ -1,6 +1,7 @@
+using System.Collections.ObjectModel;
 using Telegram.Bot.Types;
 
-namespace TimetableTelegramBot;
+namespace TimetableTelegramBot.Commands;
 
 public interface ICommandInfo
 {
@@ -8,6 +9,7 @@ public interface ICommandInfo
     public string Name { get; }
     public string Description { get; }
     public string Regex { get; }
+    public ReadOnlyCollection<CommandArgument>? Arguments { get; }
     
     public BotCommand AsBotCommand => new()
     {
