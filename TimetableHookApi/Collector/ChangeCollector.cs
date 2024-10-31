@@ -86,7 +86,7 @@ public class ChangeCollector : IChangeCollector, IChangeNotifier
 
     private void UpdateFilters(List<IUpdate> updates)
     {
-        _logger.LogInformation("Trackers update requested");
+        _logger.LogDebug("Trackers update requested");
         DifferenceList<WeekDto> weekDifference = new(DtoType.Week);
 
         foreach (var update in updates)
@@ -95,7 +95,7 @@ public class ChangeCollector : IChangeCollector, IChangeNotifier
             switch (update)
             {
                 case DifferenceList<WeekDto> { Type: DtoType.Week } detectedDifference:
-                    _logger.LogInformation("New weeks: {count}", detectedDifference.Added.Count);
+                    _logger.LogTrace("New weeks: {count}", detectedDifference.Added.Count);
                     weekDifference.Apply(detectedDifference);
                     break;
             }
@@ -104,8 +104,7 @@ public class ChangeCollector : IChangeCollector, IChangeNotifier
         _logger.LogInformation("New total weeks received: {count}", weekDifference.Added.Count);
 
         int? weeksCheckCount = _configuration.GetValue<int?>("WeeksCheckCount");
-        _logger.LogInformation("Number of weeks tracked {}", weeksCheckCount);
-        List<WeekDto> latestWeeks = _weeksChangeTracker.LastReceive.ToList().Slice(0, weeksCheckCount ?? 2); //TODO Make normal
+        List<WeekDto> latestWeeks = _weeksChangeTracker.LastReceive.ToList().Slice(0, weeksCheckCount ?? 2);
         DateRange trackingDateRange = new DateRange(latestWeeks.Last().StartWeek, latestWeeks.First().EndWeek);
         
         List<ClientFilter> newFilters = new();
@@ -123,9 +122,6 @@ public class ChangeCollector : IChangeCollector, IChangeNotifier
             }
         }
         
-        _logger.LogInformation("New trackers created: {count}", newFilters.Count);
-        _logger.LogInformation("Deleting trackers");
-
         HashSet<ClientFilter> forRemove = new();
         
         foreach (var filter in _filters)
@@ -174,6 +170,7 @@ public class ChangeCollector : IChangeCollector, IChangeNotifier
         lock (_lock)
         {
             Task<IUpdate>[] metaTrackersUpdateTasks = HitTrackers(_metaChangeTrackers, _metaChangeTrackers.Count, cancellationToken);
+            _logger.LogInformation("Downloading changes {}", metaTrackersUpdateTasks.Length);
 
             Task.WaitAll(metaTrackersUpdateTasks.Cast<Task>().ToArray(), cancellationToken);
 
