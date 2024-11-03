@@ -4,11 +4,13 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Console;
+using Telegram.Bot;
 using TimetableHookApi;
 using TimetableTelegramBot;
 using TimetableTelegramBot.Backend;
 using TimetableTelegramBot.Client;
 using TimetableTelegramBot.Commands;
+using TimetableTelegramBot.Commands.Start;
 using TimetableTelegramBot.Commands.Subscribe;
 using TimetableTelegramBot.Commands.Timetable;
 using TimetableTelegramBot.Contexts;
@@ -18,7 +20,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Configuration
     .AddJsonFile("appsettings.json")
-    .AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.json", optional: true)
+    .AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.json", optional: true, reloadOnChange: true)
     .AddJsonFile("appsettings.secrets.json")
     .AddEnvironmentVariables();
 
@@ -48,9 +50,9 @@ services
     .AddTransient<TelegramMessageHandler>()
     .AddSingleton<CommandRegistry>()
     .AddSingleton<TelegramBotClientFactory>()
-    .AddSingleton<TgBotHolder>(sp => new TgBotHolder { Client = sp.GetRequiredService<TelegramBotClientFactory>().Create() })
     .AddSingleton<IBackendResponseCache, BackendCacheRefresher>()
     .AddHostedService<BackendCacheRefresher>(sp => (BackendCacheRefresher)sp.GetRequiredService<IBackendResponseCache>())
+    .AddSingleton<ITelegramBotClient>(sp => sp.GetRequiredService<TelegramBotClientFactory>().Create())
     .AddHostedService<TelegramService>();
 
 services.AddAuthentication()
@@ -73,6 +75,7 @@ services.AddEndpointsApiExplorer();
 services.AddSwaggerGen();
 
 List<KeyValuePair<ICommandInfo, Type>> commands = [
+    new(new StartCommandInfo(), typeof(StartCommandAction)),
     new(new SubscribeCommandInfo(), typeof(SubscribeCommandAction)),
     new(new TimetableCommandInfo(), typeof(TimetableCommandAction))
 ];

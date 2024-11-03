@@ -4,11 +4,11 @@ using Microsoft.Extensions.Options;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
+using TimetableDto.Hook;
 using TimetableTelegramBot.Backend;
 using TimetableTelegramBot.Contexts;
 using TimetableTelegramBot.Model;
 using TimetableTelegramBot.Model.Filter;
-using TimetableTelegramBot.Telegram;
 
 namespace TimetableTelegramBot.Commands.Subscribe;
 
@@ -18,11 +18,27 @@ public class SubscribeCommandAction(
     SubscribeCommandInfo commandInfo,
     IBackendResponseCache cache,
     IOptions<Messages> messages,
-    TgBotHolder tg
-) : ICommandAction
+    ITelegramBotClient tg
+) : PlainTextCommandAction(tg)
 {
-    public async Task ExecuteAsync(Message message, UpdateType updateType)
+    private Dictionary<Role, string> role = new()
     {
+        { Role.Student, messages.Value.Commands.Subscribe.FilterByGroup },
+        { Role.Teacher, messages.Value.Commands.Subscribe.FilterByTeacher },
+        { Role.Room, messages.Value.Commands.Subscribe.FilterByRoom }
+    };
+    
+    private Dictionary<DtoType, string> meta = new()
+    {
+        { DtoType.Groups, messages.Value.Commands.Subscribe.FilterByGroupMeta },
+        { DtoType.Teacher, messages.Value.Commands.Subscribe.FilterByTeacherMeta },
+        { DtoType.Room, messages.Value.Commands.Subscribe.FilterByRoomMeta },
+        { DtoType.Week, messages.Value.Commands.Subscribe.FilterByWeeksMeta }
+    };
+    
+    public override async Task ExecuteAsync(Message message, UpdateType updateType)
+    {
+        Message = message;
         if (message.Text is null || message.From is null)
             return;
         
@@ -36,12 +52,35 @@ public class SubscribeCommandAction(
         catch (Exception e)
         {
             logger.LogError(e, "Failed to parse arguments");
-            tg.Client.SendTextMessageAsync(message.Chat, messages.Value.Commands.Subscribe.IncorrectArguments);
+            Line(messages.Value.Commands.Subscribe.IncorrectArguments);
             return;
         }
 
-        if (args is null)
+        if (args is null or { Count: <= 0 })
         {
+            Lines(messages.Value.Commands.Subscribe.Help);
+            Line(messages.Value.Commands.Subscribe.CurrentFilters);
+            UserSettingsModel? settings = await ctx.UserSettings
+                .FirstOrDefaultAsync(e => e.TelegramId == message.From.Id);
+            if (settings is null 
+                or { EventFilter: null } 
+                or { EventFilter.Length: <= 0 })
+            {
+                Line(messages.Value.Commands.Subscribe.NoFilter);
+                return;
+            }
+            foreach (var filter in settings.EventFilter)
+            {
+                switch (filter)
+                {
+                    case EventFilterByLesson eventFilter:
+                        Line(string.Format(role[eventFilter.Role], eventFilter.RoleId.ToString()));
+                        break;
+                    case EventFilterByMeta eventFilter:
+                        Line(meta[eventFilter.Type]);
+                        break;
+                }
+            }
             return;
         }
         
@@ -55,7 +94,7 @@ public class SubscribeCommandAction(
                     var group = cache.Groups.FirstOrDefault(e => e.Name == keyPair.Value);
                     if (group is null)
                     {
-                        await tg.Client.SendTextMessageAsync(message.Chat, messages.Value.Commands.Subscribe.GroupNotFound);
+                        Line(messages.Value.Commands.Subscribe.GroupNotFound);
                         return;
                     }
                     
@@ -65,7 +104,7 @@ public class SubscribeCommandAction(
                     var teacher = cache.Teachers.FirstOrDefault(e => e.Name.Contains(keyPair.Value));
                     if (teacher is null)
                     {
-                        await tg.Client.SendTextMessageAsync(message.Chat, messages.Value.Commands.Subscribe.TeacherNotFound);
+                        Line(messages.Value.Commands.Subscribe.TeacherNotFound);
                         return;
                     }
                     
@@ -75,7 +114,7 @@ public class SubscribeCommandAction(
                     var room = cache.Rooms.FirstOrDefault(e => e.Name == keyPair.Value);
                     if (room is null)
                     {
-                        await tg.Client.SendTextMessageAsync(message.Chat, messages.Value.Commands.Subscribe.RoomNotFound);
+                        Line(messages.Value.Commands.Subscribe.RoomNotFound);
                         return;
                     }
                     
@@ -103,8 +142,8 @@ public class SubscribeCommandAction(
             ctx.UserSettings.Update(settingsModel);
         }
         
-        ctx.SaveChangesAsync();
+        _ = ctx.SaveChangesAsync();
         
-        await tg.Client.SendTextMessageAsync(message.Chat, messages.Value.Commands.Subscribe.Successfully);
+        Line(messages.Value.Commands.Subscribe.Successfully);
     }
 }

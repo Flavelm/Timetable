@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Text.RegularExpressions;
 
 namespace TimetableTelegramBot.Commands;
 
@@ -6,12 +7,13 @@ public static class CommandInfoExtensions
 {
     public static IDictionary<string, string> ParseArgumentsValues(this ICommandInfo commandInfo, string text)
     {
-        string[] split = text.Split(" ");
+        string textWithoutSymbol = text.StartsWith(commandInfo.Symbol) ? text.Substring(1) : text;
+        string[] split = textWithoutSymbol.Split(" ");
         
-        List<string> args = (split[0] == $"{commandInfo.Symbol}{commandInfo.Name}" ? split.Skip(1) : split).ToList();
+        List<string> args = (Regex.IsMatch(split[0], commandInfo.Regex) ? split.Skip(1) : split).ToList();
         
-        if (args.Count % 2 != 0)
-            return null;
+        if (args.Count % 2 != 0 || commandInfo.Arguments is not { Count: > 0 })
+            return new Dictionary<string, string>();
         
         Dictionary<string, string> values = new(args.Count / 2);
         string? argument = null;
@@ -19,7 +21,12 @@ public static class CommandInfoExtensions
         {
             if (argument == null)
             {
-                argument = arg;
+                foreach (var commandArgument in commandInfo.Arguments)
+                {
+                    bool isMatch = Regex.IsMatch(arg, commandArgument.Regex);
+                    argument = isMatch ? commandArgument.Name : null;
+                    break;
+                }
                 continue;
             }
             

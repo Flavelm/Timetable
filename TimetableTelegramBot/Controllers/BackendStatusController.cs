@@ -12,7 +12,7 @@ namespace TimetableTelegramBot.Controllers;
 [Route("[controller]")]
 [Produces("application/json")]
 [Authorize("ApiToken")]
-public class BackendStatusController(IOptions<SecretOptions> secretOptions, IConfiguration configuration, TgBotHolder holder) : ControllerBase
+public class BackendStatusController(IOptions<SecretOptions> secretOptions, IConfiguration configuration, ITelegramBotClient telegramBot) : ControllerBase
 {
     [HttpPost]
     public IActionResult Post([FromBody] BackendStatusDto status)
@@ -20,7 +20,7 @@ public class BackendStatusController(IOptions<SecretOptions> secretOptions, ICon
         var admin = secretOptions.Value.Admin;
         foreach (var adminId in admin)
         {
-            holder.Client.SendTextMessageAsync(chatId: adminId, text: configuration[$"Messages:Backend:{status.Status}"]);
+            telegramBot.SendTextMessageAsync(chatId: adminId, text: configuration[$"Messages:Backend:{status.Status}"]);
         }
         
         return Ok(status);

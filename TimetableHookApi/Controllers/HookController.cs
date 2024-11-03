@@ -37,6 +37,16 @@ public class HookController(HookContext ctx) : ControllerBase
         
         return Ok(model);
     }
+
+    [HttpGet]
+    [Authorize("ApiToken")]
+    public async Task<IActionResult> Get()
+    {
+        var listPendingHook = ctx.PendingHooks.ToList();
+        var listHook = ctx.Hook.ToList();
+        
+        return Ok(new { PendingHooks = listPendingHook, Hooks = listHook });
+    }
     
     [HttpPut]
     public async Task<IActionResult> Put([FromBody] HookModel model)

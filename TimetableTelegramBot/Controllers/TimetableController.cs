@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using TimetableDto.Hook;
 using TimetableTelegramBot.Model;
 
 namespace TimetableTelegramBot.Controllers;
@@ -10,7 +11,7 @@ namespace TimetableTelegramBot.Controllers;
 public class TimetableController(ILogger<TimetableController> logger, UserSettingsModel ctx) : ControllerBase
 {
     [HttpPost("{hookId}")]
-    public IActionResult Post(string hookId)
+    public IActionResult Post(string hookId, [FromBody] IUpdate update)
     {
         return Ok();
     }

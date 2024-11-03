@@ -9,14 +9,14 @@ public class RoomDto : ITimetableDto
     [JsonPropertyName("id")] public int Id { get; set; }
     [JsonPropertyName("name")] public string Name { get; set; }
     [JsonPropertyName("capacity")] public int? Capacity { get; set; }
-    [JsonPropertyName("note")] public object Note { get; set; }
+    [JsonPropertyName("note")] public object? Note { get; set; }
 
     public bool Equals(RoomDto other)
     {
         return Id == other.Id 
                && Name == other.Name 
                && Capacity == other.Capacity 
-               && Note.Equals(other.Note);
+               && Note is {  } note ? note.Equals(other.Note) : other.Note == null;
     }
 
     public override bool Equals(object? obj)

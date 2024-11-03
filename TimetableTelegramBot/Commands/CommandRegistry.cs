@@ -32,7 +32,7 @@ public class CommandRegistry(ILogger<CommandRegistry> logger, IServiceScopeFacto
             ICommandAction action = scope.ServiceProvider.GetRequiredKeyedService<ICommandAction>($"{ncmd.Name}_action");
             try
             {
-                action.ExecuteAsync(message, type);
+                await action.ExecuteAsync(message, type);
             }
             catch (Exception ex)
             {
@@ -50,7 +50,7 @@ public class CommandRegistry(ILogger<CommandRegistry> logger, IServiceScopeFacto
                     using var scope = scopeFactory.CreateScope();
                     ICommandAction action =
                         scope.ServiceProvider.GetRequiredKeyedService<ICommandAction>($"{command.Name}_action");
-                    action.ExecuteAsync(message, type);
+                   await action.ExecuteAsync(message, type);
                 }
                 catch (Exception ex)
                 {

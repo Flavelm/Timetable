@@ -17,14 +17,30 @@ public class BackendMessages
 
 public class CommandMessages
 {
+    public StartCommandMessages Start { get; set; }
     public SubscribeCommandMessages Subscribe { get; set; }
 }
 
 public class SubscribeCommandMessages
 {
+    public string[] Help { get; set; }
+    public string CurrentFilters { get; set; }
+    public string NoFilter { get; set; }
+    public string FilterByGroup { get; set; }
+    public string FilterByTeacher { get; set; }
+    public string FilterByRoom { get; set; }
+    public string FilterByGroupMeta { get; set; }
+    public string FilterByTeacherMeta { get; set; }
+    public string FilterByRoomMeta { get; set; }
+    public string FilterByWeeksMeta { get; set; }
     public string IncorrectArguments { get; set; }
     public string GroupNotFound { get; set; }
     public string TeacherNotFound { get; set; }
     public string RoomNotFound { get; set; }
     public string Successfully { get; set; }
+}
+
+public class StartCommandMessages
+{
+    public string[] Welcome { get; set; }
 }

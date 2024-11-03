@@ -71,6 +71,12 @@ public class GroupName : IEquatable<GroupName>
 
     public override int GetHashCode()
     {
-        return HashCode.Combine(AdmissionYear, СourseName, GroupNumber, Flags);
+        HashCode code = new HashCode();
+        code.Add(AdmissionYear);
+        code.Add(СourseName);
+        code.Add(GroupNumber);
+        foreach (char cn in Flags)
+            code.Add(cn);
+        return code.ToHashCode();
     }
 }

@@ -5,7 +5,7 @@ namespace TimetableTelegramBot.Model.Filter;
 
 public class EventFilterByMeta(DtoType type) : IEventFilter
 {
-    public const byte Id = 0;
+    public const byte Id = 1;
 
     public DtoType Type { get; } = type;
 
@@ -13,7 +13,7 @@ public class EventFilterByMeta(DtoType type) : IEventFilter
 
     public byte[] ToBlob()
     {
-        return [(byte)Type];
+        return [Id, (byte)Type];
     }
 
     public static IEventFilter Parse(byte[] arg)

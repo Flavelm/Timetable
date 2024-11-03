@@ -4,15 +4,43 @@ using TimetableDto.Timetable;
 
 namespace TimetableDto.Hook;
 
-public class DifferenceList<T>(DtoType? type, List<T>? removed = null, List<T>? added = null)
-    : IUpdate where T : ITimetableDto
+public class DifferenceList<T> : IUpdate
+    where T : ITimetableDto
 {
-    [JsonIgnore] private readonly List<T> _removed = removed ?? new List<T>();
-    [JsonIgnore] private readonly List<T> _added = added ?? new List<T>();
+    [JsonIgnore] private readonly DtoType? _type;
+    [JsonIgnore] private readonly List<T> _removed;
+    [JsonIgnore] private readonly List<T> _added;
 
-    public DtoType? Type { get; } = type;
-    [JsonPropertyName("removed")] public ReadOnlyCollection<T> Removed => _removed.AsReadOnly();
-    [JsonPropertyName("added")] public ReadOnlyCollection<T> Added => _added.AsReadOnly();
+    public DifferenceList(DtoType? type, List<T>? removed = null, List<T>? added = null) : this()
+    {
+        _type = type;
+        _removed = removed ?? new List<T>();
+        _added = added ?? new List<T>();
+    }
+
+    public DifferenceList() { }
+
+    [JsonPropertyName("type")]
+    [JsonConverter(typeof(JsonStringEnumConverter<DtoType>))]
+    public DtoType? Type
+    {
+        get => _type;
+        init => _type = value; //required for deserialization
+    }
+
+    [JsonPropertyName("removed")]
+    public ICollection<T> Removed
+    {
+        get => _removed.AsReadOnly();
+        init => _removed = value.ToList(); //required for deserialization
+    }
+
+    [JsonPropertyName("added")]
+    public ICollection<T> Added 
+    {
+        get => _added.AsReadOnly();
+        init => _added = value.ToList(); //required for deserialization
+    }
     
     public void Apply(DifferenceList<T> item)
     {

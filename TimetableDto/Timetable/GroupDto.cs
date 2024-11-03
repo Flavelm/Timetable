@@ -8,7 +8,9 @@ public class GroupDto : ITimetableDto
 {
     [JsonPropertyName("type")] public DtoType Type => DtoType.Groups;
     [JsonPropertyName("id")] public int Id { get; set; }
-    [JsonPropertyName("name")] [JsonConverter(typeof(GroupNameConverter))] public GroupName Name { get; set; }
+    [JsonPropertyName("name")]
+    [JsonConverter(typeof(GroupNameConverter))]
+    public GroupName Name { get; set; }
     [JsonPropertyName("curator_id")] public int? CuratorId { get; set; }
     [JsonPropertyName("curator_name")] public string? CuratorName { get; set; }
     [JsonPropertyName("start_date")] public string StartDate { get; set; }
@@ -20,15 +22,7 @@ public class GroupDto : ITimetableDto
 
     public override bool Equals(object? o)
     {
-        return o is GroupDto group
-               && Id == group.Id 
-               && Name == group.Name 
-               && CuratorId == group.CuratorId
-               && CuratorName == group.CuratorName 
-               && StartDate == group.StartDate 
-               && EndDate == group.EndDate 
-               && StudyForm == group.StudyForm 
-               && Course == group.Course;
+        return o is GroupDto group && Equals(group);
     }
 
     public bool Equals(GroupDto? other)
@@ -36,7 +30,7 @@ public class GroupDto : ITimetableDto
         if (other is null) return false;
         if (ReferenceEquals(this, other)) return true;
         return Id == other.Id 
-               && Name == other.Name 
+               && Name.Equals(Name) 
                && CuratorId == other.CuratorId 
                && CuratorName == other.CuratorName 
                && StartDate == other.StartDate 
@@ -56,6 +50,7 @@ public class GroupDto : ITimetableDto
         hashCode.Add(EndDate);
         hashCode.Add(StudyForm);
         hashCode.Add(Course);
+        hashCode.Add(Child);
         return hashCode.ToHashCode();
     }
 }

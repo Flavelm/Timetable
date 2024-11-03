@@ -1,0 +1,12 @@
+using System.Collections.ObjectModel;
+
+namespace TimetableTelegramBot.Commands.Start;
+
+public class StartCommandInfo : ICommandInfo
+{
+    public string Symbol => "/";
+    public string Name => "start";
+    public string Description => "Starts a bot";
+    public string Regex => "start|начать";
+    public ReadOnlyCollection<CommandArgument>? Arguments { get; }
+}

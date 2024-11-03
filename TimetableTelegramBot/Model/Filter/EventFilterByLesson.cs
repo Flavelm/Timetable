@@ -1,3 +1,4 @@
+using TimetableDto.Hook;
 using TimetableDto.Timetable;
 
 namespace TimetableTelegramBot.Model.Filter;
@@ -5,7 +6,10 @@ namespace TimetableTelegramBot.Model.Filter;
 public class EventFilterByLesson(Role role, int roleId) : IEventFilter
 {
     public const byte Id = 0;
-    
+
+    public DtoType Type => DtoType.Timetable;
+    public Role Role { get; } = role;
+    public int RoleId { get; } = roleId;
     public Func<ITimetableDto, bool> Filter => FilterImpl;
 
     private bool FilterImpl(ITimetableDto dto)
@@ -15,16 +19,16 @@ public class EventFilterByLesson(Role role, int roleId) : IEventFilter
         
         bool idIsEquals;
         
-        switch (role)
+        switch (Role)
         {
             case Role.Student:
-                idIsEquals = lessonDto.GroupId == roleId;
+                idIsEquals = lessonDto.GroupId == RoleId;
                 break;
             case Role.Teacher:
-                idIsEquals = lessonDto.TeacherId == roleId;
+                idIsEquals = lessonDto.TeacherId == RoleId;
                 break;
             case Role.Room:
-                idIsEquals = lessonDto.RoomId == roleId;
+                idIsEquals = lessonDto.RoomId == RoleId;
                 break;
             default:
                 throw new ArgumentOutOfRangeException();
@@ -36,17 +40,17 @@ public class EventFilterByLesson(Role role, int roleId) : IEventFilter
     public byte[] ToBlob()
     {
         //role 0, roleId 1-5
-        return [(byte)role, ..BitConverter.GetBytes(roleId)];
+        return [Id, (byte)Role, ..BitConverter.GetBytes(RoleId)];
     }
     
     internal static EventFilterByLesson Parse(byte[] blob)
     {
-        if (blob.Length != 6)
+        if (blob.Length != 5)
             throw new FormatException();
         
-        int roleId = BitConverter.ToInt32(blob, 2);
+        int roleId = BitConverter.ToInt32(blob, 1);
 
-        return new EventFilterByLesson((Role) blob[1], roleId);
+        return new EventFilterByLesson((Role) blob[0], roleId);
     }
 }
 

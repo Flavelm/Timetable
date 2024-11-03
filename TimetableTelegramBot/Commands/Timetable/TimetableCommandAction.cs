@@ -10,7 +10,7 @@ using TimetableTelegramBot.Telegram;
 
 namespace TimetableTelegramBot.Commands.Timetable;
 
-public class TimetableCommandAction(TgBotHolder tg, IBackendResponseCache cache) : ICommandAction
+public class TimetableCommandAction(ITelegramBotClient tg, IBackendResponseCache cache) : ICommandAction
 {
     public async Task ExecuteAsync(Message message, UpdateType updateType)
     {
@@ -37,6 +37,6 @@ public class TimetableCommandAction(TgBotHolder tg, IBackendResponseCache cache)
             sb.AppendLine(lesson.SerialNumber.ToString());
         }
         
-        tg.Client.SendTextMessageAsync(message.Chat.Id, sb.ToString());
+        tg.SendTextMessageAsync(message.Chat.Id, sb.ToString());
     }
 }

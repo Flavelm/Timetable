@@ -27,12 +27,10 @@ public class TelegramService(
         
         await bot.SetMyCommandsAsync(commands, cancellationToken: cancellationToken);
         logger.LogInformation($"The commands ({string.Join(',', commands.Select(e => e.Command))}) were sent to telegram");
-
-        serviceProvider.GetRequiredService<TgBotHolder>();
     }
 
     public async Task StopAsync(CancellationToken cancellationToken)
     {
-        await serviceProvider.GetRequiredService<TgBotHolder>().Client.CloseAsync(cancellationToken: cancellationToken);
+        await serviceProvider.GetRequiredService<ITelegramBotClient>().CloseAsync(cancellationToken: cancellationToken);
     }
 }

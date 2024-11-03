@@ -1,10 +1,12 @@
 using System.Collections.ObjectModel;
+using TimetableDto.Hook;
 using TimetableDto.Timetable;
 
 namespace TimetableTelegramBot.Model.Filter;
 
 public interface IEventFilter
 {
+    public DtoType Type { get; }
     public Func<ITimetableDto, bool> Filter { get; }
 
     public byte[] ToBlob();

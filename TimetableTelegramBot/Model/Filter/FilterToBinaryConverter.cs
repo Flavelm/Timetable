@@ -26,26 +26,23 @@ public class FilterToBinaryConverter
         if (bFilters is null || bFilters.Length == 0)
             return [];
         
-        int length = BitConverter.ToInt32(bFilters, 0);
+        int filtersCount = BitConverter.ToInt32(bFilters, 0);
         
-        IEventFilter[] filters = new IEventFilter[length];
+        IEventFilter[] filters = new IEventFilter[filtersCount];
+
+        MemoryStream stream = new(bFilters.Skip(4).ToArray());
         
-        MemoryStream stream = new(bFilters)
-        {
-            Position = 4
-        };
-        
-        for (int i = 0; i < length; i++)
+        for (int i = 0; i < filtersCount; i++)
         {
             byte[] bbFilterLen = new byte[4];
             int readLen = stream.Read(bbFilterLen, 0, bbFilterLen.Length);
             if (readLen != bbFilterLen.Length)
                 throw new FormatException("Invalid length");
-            int bFilterLen = BitConverter.ToInt32(bbFilterLen, (int)stream.Position + 1);
+            int bFilterLen = BitConverter.ToInt32(bbFilterLen, 0);
             
             byte[] bFilter = new byte[bFilterLen];
             var readLen0 = stream.Read(bFilter, 0, bFilter.Length);
-            if (readLen0 != bbFilterLen.Length)
+            if (readLen0 != bFilter.Length)
                 throw new FormatException("Invalid length");
             
             filters[i] = IEventFilter.Parse(bFilter);
