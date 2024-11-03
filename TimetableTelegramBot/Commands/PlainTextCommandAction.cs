@@ -43,7 +43,8 @@ public abstract class PlainTextCommandAction(ITelegramBotClient tg) : ICommandAc
 
     private void ReleaseUnmanagedResources()
     {
-        _ = SendResponseAsync();
+        if (!_sent)
+            _ = SendResponseAsync();
     }
 
     public void Dispose()
