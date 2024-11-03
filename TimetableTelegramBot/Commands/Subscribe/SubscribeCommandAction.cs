@@ -5,6 +5,7 @@ using Telegram.Bot;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 using TimetableDto.Hook;
+using TimetableDto.Timetable;
 using TimetableTelegramBot.Backend;
 using TimetableTelegramBot.Contexts;
 using TimetableTelegramBot.Model;
@@ -35,6 +36,24 @@ public class SubscribeCommandAction(
         { DtoType.Room, messages.Value.Commands.Subscribe.FilterByRoomMeta },
         { DtoType.Week, messages.Value.Commands.Subscribe.FilterByWeeksMeta }
     };
+
+    private string IdToName(EventFilterByLesson filterByLesson)
+    {
+        switch (filterByLesson.Role)
+        {
+            case Role.Student:
+                var group = cache.Groups.FirstOrDefault(e => e.Id == filterByLesson.RoleId);
+                return group?.Name ?? filterByLesson.RoleId.ToString();
+            case Role.Teacher:
+                var teacher = cache.Teachers.FirstOrDefault(e => e.Id == filterByLesson.RoleId);
+                return teacher?.Name ?? filterByLesson.RoleId.ToString();
+            case Role.Room:
+                var room = cache.Rooms.FirstOrDefault(e => e.Id == filterByLesson.RoleId);
+                return room?.Name ?? filterByLesson.RoleId.ToString();
+            default:
+                throw new ArgumentOutOfRangeException();
+        }
+    }
     
     public override async Task ExecuteAsync(Message message, UpdateType updateType)
     {
@@ -76,7 +95,7 @@ public class SubscribeCommandAction(
                 switch (filter)
                 {
                     case EventFilterByLesson eventFilter:
-                        Line(string.Format(role[eventFilter.Role], eventFilter.RoleId.ToString()));
+                        Line(string.Format(role[eventFilter.Role], IdToName(eventFilter)));
                         break;
                     case EventFilterByMeta eventFilter:
                         Line(meta[eventFilter.Type]);
