@@ -53,6 +53,7 @@ public class SubscribeCommandAction(
         {
             logger.LogError(e, "Failed to parse arguments");
             Line(messages.Value.Commands.Subscribe.IncorrectArguments);
+            _ = SendResponseAsync();
             return;
         }
 
@@ -67,6 +68,7 @@ public class SubscribeCommandAction(
                 or { EventFilter.Length: <= 0 })
             {
                 Line(messages.Value.Commands.Subscribe.NoFilter);
+                _ = SendResponseAsync();
                 return;
             }
             foreach (var filter in settings.EventFilter)
@@ -81,6 +83,7 @@ public class SubscribeCommandAction(
                         break;
                 }
             }
+            _ = SendResponseAsync();
             return;
         }
         
@@ -95,6 +98,7 @@ public class SubscribeCommandAction(
                     if (group is null)
                     {
                         Line(messages.Value.Commands.Subscribe.GroupNotFound);
+                        _ = SendResponseAsync();
                         return;
                     }
                     
@@ -105,6 +109,7 @@ public class SubscribeCommandAction(
                     if (teacher is null)
                     {
                         Line(messages.Value.Commands.Subscribe.TeacherNotFound);
+                        _ = SendResponseAsync();
                         return;
                     }
                     
@@ -115,6 +120,7 @@ public class SubscribeCommandAction(
                     if (room is null)
                     {
                         Line(messages.Value.Commands.Subscribe.RoomNotFound);
+                        _ = SendResponseAsync();
                         return;
                     }
                     
@@ -145,5 +151,6 @@ public class SubscribeCommandAction(
         _ = ctx.SaveChangesAsync();
         
         Line(messages.Value.Commands.Subscribe.Successfully);
+        _ = SendResponseAsync();
     }
 }

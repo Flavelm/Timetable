@@ -5,7 +5,7 @@ using Telegram.Bot.Types.Enums;
 
 namespace TimetableTelegramBot.Commands;
 
-public abstract class PlainTextCommandAction(ITelegramBotClient tg) : ICommandAction, IDisposable
+public abstract class PlainTextCommandAction(ITelegramBotClient tg) : ICommandAction
 {
     protected StringBuilder ReplyText { get; } = new();
     protected ITelegramBotClient Client { get; } = tg;
@@ -13,13 +13,6 @@ public abstract class PlainTextCommandAction(ITelegramBotClient tg) : ICommandAc
     protected ParseMode ParseMode { get; set; } = ParseMode.Markdown;
     public Message Message { get; protected set; }
     
-    private bool _sent;
-
-    ~PlainTextCommandAction()
-    {
-        ReleaseUnmanagedResources();
-    }
-
     public abstract Task ExecuteAsync(Message message, UpdateType updateType);
 
     protected void Line(string? text = null) => ReplyText.AppendLine(text);
@@ -28,7 +21,6 @@ public abstract class PlainTextCommandAction(ITelegramBotClient tg) : ICommandAc
     protected async Task SendAsync(ChatId? chatId = null)
     {
         await Client.SendTextMessageAsync(chatId ?? Message.Chat.Id, ReplyText.ToString(), parseMode: ParseMode);
-        _sent = true;
     }
     
     protected async Task SendResponseAsync()
@@ -38,18 +30,5 @@ public abstract class PlainTextCommandAction(ITelegramBotClient tg) : ICommandAc
             MessageId = Message.MessageId,
             AllowSendingWithoutReply = false
         }, parseMode: ParseMode);
-        _sent = true;
-    }
-
-    private void ReleaseUnmanagedResources()
-    {
-        if (!_sent)
-            _ = SendResponseAsync();
-    }
-
-    public void Dispose()
-    {
-        ReleaseUnmanagedResources();
-        GC.SuppressFinalize(this);
     }
 }
