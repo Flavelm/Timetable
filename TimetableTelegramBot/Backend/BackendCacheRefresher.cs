@@ -76,7 +76,7 @@ public class BackendCacheRefresher(ILogger<BackendCacheRefresher> logger, Backen
                 _timetableDtos.AddRange(dtos);
             }
             
-            await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken);
+            await Task.Delay(TimeSpan.FromHours(1), stoppingToken);
         } while (stoppingToken.IsCancellationRequested == false);
     }
 }
