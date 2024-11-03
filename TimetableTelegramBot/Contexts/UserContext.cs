@@ -5,8 +5,13 @@ using TimetableTelegramBot.Model.Filter;
 
 namespace TimetableTelegramBot.Contexts;
 
-public class UserContext(DbContextOptions<UserContext> options) : DbContext(options)
+public sealed class UserContext : DbContext
 {
+    public UserContext(DbContextOptions<UserContext> options) : base(options)
+    {
+        Database.EnsureCreated();
+    }
+
     public DbSet<UserSettingsModel> UserSettings { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

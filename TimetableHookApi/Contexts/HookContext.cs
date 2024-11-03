@@ -3,8 +3,13 @@ using TimetableHookApi.Models;
 
 namespace TimetableHookApi.Contexts;
 
-public class HookContext(DbContextOptions<HookContext> options) : DbContext(options)
+public sealed class HookContext : DbContext
 {
+    public HookContext(DbContextOptions<HookContext> options) : base(options)
+    {
+        Database.EnsureCreated();
+    }
+
     public DbSet<PendingHookModel> PendingHooks { get; set; } = null!;
     public DbSet<HookModel> Hook { get; init; } = null!;
 }
