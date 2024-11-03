@@ -22,8 +22,11 @@ public class TelegramService(
         handler.SubscribeToMessages(bot);        
         var me = await bot.GetMeAsync(cancellationToken: cancellationToken);
         logger.LogInformation($"Hello, World! I am user {me.Id} and my name is {me.FirstName}.");
-
-        List<BotCommand> commands = registry.Commands.Select(e => e.AsBotCommand).ToList();
+        
+        List<BotCommand> commands = registry.Commands
+            .Where(ci => ci.IsVisible)
+            .Select(e => e.AsBotCommand)
+            .ToList();
         
         await bot.SetMyCommandsAsync(commands, cancellationToken: cancellationToken);
         logger.LogInformation($"The commands ({string.Join(',', commands.Select(e => e.Command))}) were sent to telegram");

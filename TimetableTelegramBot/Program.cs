@@ -10,6 +10,8 @@ using TimetableTelegramBot;
 using TimetableTelegramBot.Backend;
 using TimetableTelegramBot.Client;
 using TimetableTelegramBot.Commands;
+using TimetableTelegramBot.Commands.About;
+using TimetableTelegramBot.Commands.Privacy;
 using TimetableTelegramBot.Commands.Start;
 using TimetableTelegramBot.Commands.Subscribe;
 using TimetableTelegramBot.Commands.Timetable;
@@ -26,28 +28,27 @@ builder.Configuration
 
 var services = builder.Services;
 
-Action<SimpleConsoleFormatterOptions> loggerOptions = opt =>
+void ConfigureLogger(ILoggingBuilder builder)
 {
-    opt.IncludeScopes = true;
-    opt.TimestampFormat = "HH:mm:ss ";
-};
+    builder.AddSimpleConsole(opt =>
+    {
+        opt.IncludeScopes = true;
+        opt.TimestampFormat = "HH:mm:ss ";
+    });
+    builder.SetMinimumLevel(LogLevel.Trace);
+}
 
-using var loggerFactory = LoggerFactory.Create(loggingBuilder => loggingBuilder
-    .SetMinimumLevel(LogLevel.Trace)
-    .AddSimpleConsole(loggerOptions));
+using var loggerFactory = LoggerFactory.Create(ConfigureLogger);
 
 ILogger<Program> logger = loggerFactory.CreateLogger<Program>();
 
-services.AddLogging(e =>
-{
-    e.AddSimpleConsole(loggerOptions);
-    e.SetMinimumLevel(LogLevel.Trace);
-});
+services.AddLogging(ConfigureLogger);
 
 services.AddDbContext<UserContext>();
 
 services
     .AddTransient<TelegramMessageHandler>()
+    .AddTransient<TelegramUserNotifier>()
     .AddSingleton<CommandRegistry>()
     .AddSingleton<TelegramBotClientFactory>()
     .AddSingleton<IBackendResponseCache, BackendCacheRefresher>()
@@ -75,6 +76,8 @@ services.AddEndpointsApiExplorer();
 services.AddSwaggerGen();
 
 List<KeyValuePair<ICommandInfo, Type>> commands = [
+    new(new AboutCommandInfo(), typeof(AboutCommandAction)),
+    new(new PrivacyCommandInfo(), typeof(PrivacyCommandAction)),
     new(new StartCommandInfo(), typeof(StartCommandAction)),
     new(new SubscribeCommandInfo(), typeof(SubscribeCommandAction)),
     new(new TimetableCommandInfo(), typeof(TimetableCommandAction))
@@ -97,6 +100,8 @@ services.AddHttpClient<BackendClient>(opt =>
 
 var app = builder.Build();
 
+AppDomain.CurrentDomain.UnhandledException += app.Services.GetRequiredService<TelegramUserNotifier>().UnhandledException;
+    
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -112,7 +117,10 @@ var sp = app.Services;
 
 var registry = sp.GetRequiredService<CommandRegistry>();
 
-registry.AddCommands(commands.Select(e => e.Key).ToArray());
+registry.AddCommands(commands
+    .Select(e => e.Key)
+    .ToArray()
+);
 
 app.MapControllers();
 

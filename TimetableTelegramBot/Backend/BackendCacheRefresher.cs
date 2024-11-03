@@ -26,7 +26,7 @@ public class BackendCacheRefresher(ILogger<BackendCacheRefresher> logger, Backen
         .ToList().AsReadOnly();
 
     public ReadOnlyCollection<GroupDto> Groups => TimetableDtosSync
-        .Where(td => td.Type is DtoType.Groups)
+        .Where(td => td.Type is DtoType.Group)
         .Select(td => (GroupDto)td)
         .ToList().AsReadOnly();
 

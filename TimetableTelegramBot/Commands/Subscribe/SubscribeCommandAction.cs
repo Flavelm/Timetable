@@ -30,7 +30,7 @@ public class SubscribeCommandAction(
     
     private Dictionary<DtoType, string> meta = new()
     {
-        { DtoType.Groups, messages.Value.Commands.Subscribe.FilterByGroupMeta },
+        { DtoType.Group, messages.Value.Commands.Subscribe.FilterByGroupMeta },
         { DtoType.Teacher, messages.Value.Commands.Subscribe.FilterByTeacherMeta },
         { DtoType.Room, messages.Value.Commands.Subscribe.FilterByRoomMeta },
         { DtoType.Week, messages.Value.Commands.Subscribe.FilterByWeeksMeta }

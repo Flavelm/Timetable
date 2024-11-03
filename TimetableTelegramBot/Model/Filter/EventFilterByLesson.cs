@@ -10,9 +10,8 @@ public class EventFilterByLesson(Role role, int roleId) : IEventFilter
     public DtoType Type => DtoType.Timetable;
     public Role Role { get; } = role;
     public int RoleId { get; } = roleId;
-    public Func<ITimetableDto, bool> Filter => FilterImpl;
 
-    private bool FilterImpl(ITimetableDto dto)
+    public bool Filter(ITimetableDto dto)
     {
         if (dto is not TimetableLessonDto lessonDto)
             return false;
@@ -51,6 +50,27 @@ public class EventFilterByLesson(Role role, int roleId) : IEventFilter
         int roleId = BitConverter.ToInt32(blob, 1);
 
         return new EventFilterByLesson((Role) blob[0], roleId);
+    }
+
+    public bool Equals(IEventFilter? other)
+    {
+        return other is EventFilterByLesson byLesson
+               && Type == byLesson.Type 
+               && Role == byLesson.Role
+               && RoleId == byLesson.RoleId;
+    }
+
+    public override bool Equals(object? obj)
+    {
+        if (obj is null) return false;
+        if (ReferenceEquals(this, obj)) return true;
+        if (obj.GetType() != GetType()) return false;
+        return Equals((EventFilterByLesson)obj);
+    }
+
+    public override int GetHashCode()
+    {
+        return HashCode.Combine((int)Role, RoleId);
     }
 }
 

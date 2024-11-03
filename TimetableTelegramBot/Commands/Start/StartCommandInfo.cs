@@ -8,5 +8,6 @@ public class StartCommandInfo : ICommandInfo
     public string Name => "start";
     public string Description => "Starts a bot";
     public string Regex => "start|начать";
+    public bool IsVisible => true;
     public ReadOnlyCollection<CommandArgument>? Arguments { get; }
 }

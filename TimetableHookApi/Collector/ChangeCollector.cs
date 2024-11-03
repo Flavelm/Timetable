@@ -185,7 +185,7 @@ public class ChangeCollector : IChangeCollector, IChangeNotifier
         
             var hs = _timetableChangeTracker.LastReceive.ToHashSet();
             if (hs.Count != _timetableChangeTracker.LastReceive.Count(_ => true))
-                throw new InvalidCastException("What???");
+                _statusReport.Report(BackendStatus.OtherException, "What???");
             
             TimetableCache = JsonSerializer.Serialize(_timetable = hs);
 

@@ -14,6 +14,10 @@ public class TimetableCommandAction(ITelegramBotClient tg, IBackendResponseCache
 {
     public async Task ExecuteAsync(Message message, UpdateType updateType)
     {
+        tg.SendTextMessageAsync(message.Chat.Id, "Эта команда на доработке");
+        
+        return;
+        
         DateOnly now = DateOnly.FromDateTime(DateTime.Now);
         
         StringBuilder sb = new StringBuilder();

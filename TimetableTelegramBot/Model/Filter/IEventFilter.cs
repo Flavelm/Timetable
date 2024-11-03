@@ -4,11 +4,11 @@ using TimetableDto.Timetable;
 
 namespace TimetableTelegramBot.Model.Filter;
 
-public interface IEventFilter
+public interface IEventFilter : IEquatable<IEventFilter>
 {
     public DtoType Type { get; }
-    public Func<ITimetableDto, bool> Filter { get; }
 
+    public bool Filter(ITimetableDto dto);
     public byte[] ToBlob();
 
     private static ReadOnlyDictionary<byte, Func<byte[], IEventFilter>> _filters =

@@ -6,7 +6,7 @@ namespace TimetableDto.Timetable;
 
 public class GroupDto : ITimetableDto
 {
-    [JsonPropertyName("type")] public DtoType Type => DtoType.Groups;
+    [JsonPropertyName("type")] public DtoType Type => DtoType.Group;
     [JsonPropertyName("id")] public int Id { get; set; }
     [JsonPropertyName("name")]
     [JsonConverter(typeof(GroupNameConverter))]

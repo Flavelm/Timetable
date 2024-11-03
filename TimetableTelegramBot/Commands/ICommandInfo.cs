@@ -9,6 +9,7 @@ public interface ICommandInfo
     public string Name { get; }
     public string Description { get; }
     public string Regex { get; }
+    public bool IsVisible { get; }
     public ReadOnlyCollection<CommandArgument>? Arguments { get; }
     
     public BotCommand AsBotCommand => new()

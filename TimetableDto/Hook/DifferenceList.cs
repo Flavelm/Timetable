@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using System.Text.Json.Serialization;
 using TimetableDto.Timetable;
 
@@ -29,16 +28,16 @@ public class DifferenceList<T> : IUpdate
     }
 
     [JsonPropertyName("removed")]
-    public ICollection<T> Removed
+    public List<T> Removed
     {
-        get => _removed.AsReadOnly();
+        get => _removed;
         init => _removed = value.ToList(); //required for deserialization
     }
 
     [JsonPropertyName("added")]
-    public ICollection<T> Added 
+    public List<T> Added 
     {
-        get => _added.AsReadOnly();
+        get => _added;
         init => _added = value.ToList(); //required for deserialization
     }
     
@@ -49,5 +48,14 @@ public class DifferenceList<T> : IUpdate
         //вернёт список элементов которые есть в _removed, но нет в item.Removed
         _removed.AddRange(item._removed.Except(_removed));
         _added.AddRange(item._added.Except(_added));
+    }
+
+    public DifferenceList<C> Cast<C>() where C : ITimetableDto
+    {
+        return new(
+            _type,
+            _added.Cast<C>().ToList(),
+            _removed.Cast<C>().ToList()
+        );
     }
 }

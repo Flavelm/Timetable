@@ -3,7 +3,9 @@ namespace TimetableTelegramBot;
 public class Messages
 {
     public string InternalError { get; set; }
+    public string InternalErrorAdmin { get; set; }
     public CommandMessages Commands { get; set; }
+    public BroadcastMessages Broadcast { get; set; }
     public BackendMessages Backend { get; set; }
 }
 
@@ -19,6 +21,7 @@ public class CommandMessages
 {
     public StartCommandMessages Start { get; set; }
     public SubscribeCommandMessages Subscribe { get; set; }
+    public AboutCommandMessages About { get; set; }
 }
 
 public class SubscribeCommandMessages
@@ -44,3 +47,22 @@ public class StartCommandMessages
 {
     public string[] Welcome { get; set; }
 }
+
+public class AboutCommandMessages
+{
+    public string[] Message { get; set; }
+}
+
+public class BroadcastMessages
+{
+    public LessonMessages Lesson { get; set; }
+}
+
+public class LessonMessages
+{
+    public object[] Removed { get; set; }
+    public object[] Added { get; set; }
+    public object[] Replaced { get; set; }
+}
+
+

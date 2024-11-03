@@ -1,18 +1,22 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using TimetableDto.Hook;
-using TimetableTelegramBot.Model;
+using TimetableTelegramBot.Telegram;
 
 namespace TimetableTelegramBot.Controllers;
 
 [ApiController]
 [Route("[controller]")]
 [Produces("application/json")]
-public class TimetableController(ILogger<TimetableController> logger, UserSettingsModel ctx) : ControllerBase
+public class TimetableController(ILogger<TimetableController> logger, TelegramUserNotifier notifier) : ControllerBase
 {
-    [HttpPost("{hookId}")]
-    public IActionResult Post(string hookId, [FromBody] IUpdate update)
+    [HttpPost]
+    public IActionResult Post([FromBody] IUpdate update)
     {
+        logger.LogInformation("Received update {}", update.Type);
+
+        _ = notifier.NotifyAboutUpdateAsync(update);
+        
         return Ok();
     }
 }
