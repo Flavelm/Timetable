@@ -1,9 +1,11 @@
 ﻿using Microsoft.AspNetCore.Builder;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Console;
+using Pomelo.EntityFrameworkCore.MySql.Infrastructure;
 using Telegram.Bot;
 using TimetableHookApi;
 using TimetableTelegramBot;
@@ -44,7 +46,16 @@ ILogger<Program> logger = loggerFactory.CreateLogger<Program>();
 
 services.AddLogging(ConfigureLogger);
 
-services.AddDbContext<UserContext>();
+services.AddDbContext<UserContext>(opt =>
+{
+    if (builder.Environment.IsDevelopment())
+        opt.UseInMemoryDatabase("TimetableBot");
+    if (builder.Environment.IsProduction())
+        opt.UseMySql(
+            builder.Configuration.GetConnectionString("MariaDb"),
+            new MariaDbServerVersion(new Version(10, 5, 4))
+        );
+});
 
 services
     .AddTransient<TelegramMessageHandler>()

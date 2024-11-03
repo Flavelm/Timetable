@@ -1,4 +1,5 @@
 using System.Net.Http.Headers;
+using Microsoft.EntityFrameworkCore;
 using TimetableDto.Backend;
 using TimetableHookApi.Client;
 using TimetableHookApi.Collector;
@@ -62,7 +63,16 @@ public class Program
                         .RequireAuthenticatedUser());
         });
         
-        services.AddDbContext<HookContext>();
+        services.AddDbContext<HookContext>(opt =>
+        {
+            if (builder.Environment.IsDevelopment())
+                opt.UseSqlite(builder.Configuration.GetConnectionString("Sqlite"));
+            if (builder.Environment.IsProduction())
+                opt.UseMySql(
+                    builder.Configuration.GetConnectionString("MariaDb"),
+                    new MariaDbServerVersion(new Version(10, 5, 4))
+                );
+        });
         
         services.AddControllers();
         
