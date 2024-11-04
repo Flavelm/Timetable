@@ -4,20 +4,24 @@ using TimetableDto.Hook;
 
 namespace TimetableDto.Timetable;
 
-public class GroupDto : ITimetableDto
+public class GroupDto : ITimetableDto, INameable
 {
+    [JsonIgnore] public GroupName AsGroupName { get; set; }
+    
     [JsonPropertyName("type")] public DtoType Type => DtoType.Group;
     [JsonPropertyName("id")] public int Id { get; set; }
-    [JsonPropertyName("name")]
-    [JsonConverter(typeof(GroupNameConverter))]
-    public GroupName Name { get; set; }
-    [JsonPropertyName("curator_id")] public int? CuratorId { get; set; }
-    [JsonPropertyName("curator_name")] public string? CuratorName { get; set; }
-    [JsonPropertyName("start_date")] public string StartDate { get; set; }
-    [JsonPropertyName("end_date")] public string EndDate { get; set; }
-    [JsonPropertyName("study_form")] public int StudyForm { get; set; }
-    [JsonPropertyName("course")] public int Course { get; set; }
-    [JsonPropertyName("child")] public GroupDto[] Child { get; set; }
+    [JsonPropertyName("name")] public string Name
+    {
+        get => AsGroupName.ToString();
+        init => AsGroupName = GroupName.Parse(value);
+    }
+    [JsonPropertyName("curator_id")] public int? CuratorId { get; init; }
+    [JsonPropertyName("curator_name")] public string? CuratorName { get; init; }
+    [JsonPropertyName("start_date")] public string StartDate { get; init; }
+    [JsonPropertyName("end_date")] public string EndDate { get; init; }
+    [JsonPropertyName("study_form")] public int StudyForm { get; init; }
+    [JsonPropertyName("course")] public int Course { get; init; }
+    [JsonPropertyName("child")] public GroupDto[] Child { get; init; }
 
 
     public override bool Equals(object? o)

@@ -9,6 +9,6 @@ public class UserSettingsModel
 {
     [Key] public Guid Id { get; set; }
     public long TelegramId { get; set; }
-    public bool SystemMessagesEnabled { get; set; }
+    public bool IsSubscribed { get; set; }
     public IEventFilter[]? EventFilter { get; set; }
 }

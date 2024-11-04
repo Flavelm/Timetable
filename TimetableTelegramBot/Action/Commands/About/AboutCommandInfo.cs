@@ -1,6 +1,6 @@
 using System.Collections.ObjectModel;
 
-namespace TimetableTelegramBot.Commands.About;
+namespace TimetableTelegramBot.Action.Commands.About;
 
 public class AboutCommandInfo : ICommandInfo
 {

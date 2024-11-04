@@ -1,7 +1,7 @@
 using System.Collections.ObjectModel;
 using Telegram.Bot.Types;
 
-namespace TimetableTelegramBot.Commands;
+namespace TimetableTelegramBot.Action.Commands;
 
 public interface ICommandInfo
 {

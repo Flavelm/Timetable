@@ -1,4 +1,4 @@
-namespace TimetableTelegramBot.Commands;
+namespace TimetableTelegramBot.Action.Commands;
 
 public class CommandArgument
 {

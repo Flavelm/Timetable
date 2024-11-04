@@ -18,7 +18,7 @@ public class TimetableLessonDto : ITimetableDto
     [JsonPropertyName("subject_name")] public string SubjectName { get; set; }
     [JsonPropertyName("short_name")] public string ShortName { get; set; }
     [JsonPropertyName("index")] public string Index { get; set; }
-    [JsonPropertyName("num")] public int SerialNumber { get; set; }
+    [JsonPropertyName("num")] public int OrdinalNumber { get; set; }
     [JsonPropertyName("moodle")] public string? Moodle { get; set; }
     [JsonPropertyName("teacher_id")] public int? TeacherId { get; set; } //Nullable уволен
     [JsonPropertyName("teacher_surname")] public string TeacherSurname { get; set; }
@@ -42,7 +42,7 @@ public class TimetableLessonDto : ITimetableDto
                && SubjectName == other.SubjectName 
                && ShortName == other.ShortName 
                && Index == other.Index
-               && SerialNumber == other.SerialNumber
+               && OrdinalNumber == other.OrdinalNumber
                && Moodle == other.Moodle
                && TeacherId == other.TeacherId
                && TeacherSurname == other.TeacherSurname
@@ -74,7 +74,7 @@ public class TimetableLessonDto : ITimetableDto
         hashCode.Add(SubjectName);
         hashCode.Add(ShortName);
         hashCode.Add(Index);
-        hashCode.Add(SerialNumber);
+        hashCode.Add(OrdinalNumber);
         hashCode.Add(Moodle);
         hashCode.Add(TeacherId);
         hashCode.Add(TeacherSurname);

@@ -1,7 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Text.RegularExpressions;
 
-namespace TimetableTelegramBot.Commands;
+namespace TimetableTelegramBot.Action.Commands;
 
 public static class CommandInfoExtensions
 {
@@ -24,14 +24,17 @@ public static class CommandInfoExtensions
                 foreach (var commandArgument in commandInfo.Arguments)
                 {
                     bool isMatch = Regex.IsMatch(arg, commandArgument.Regex);
-                    argument = isMatch ? commandArgument.Name : null;
-                    break;
+                    if (isMatch)
+                    {
+                        argument = commandArgument.Name;
+                        goto CONTINUE;
+                    }
                 }
-                continue;
+                throw new ArgumentException("Incorrect arguments");
             }
-            
             if (!values.TryAdd(argument, arg))
                 values[argument] = arg;
+            CONTINUE: ;
         }
         
         string[] requiredArgs = (commandInfo.Arguments ?? ReadOnlyCollection<CommandArgument>.Empty)

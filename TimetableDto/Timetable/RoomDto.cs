@@ -3,13 +3,13 @@ using TimetableDto.Hook;
 
 namespace TimetableDto.Timetable;
 
-public class RoomDto : ITimetableDto
+public class RoomDto : ITimetableDto, INameable
 {
     [JsonPropertyName("type")] public DtoType Type => DtoType.Room;
-    [JsonPropertyName("id")] public int Id { get; set; }
-    [JsonPropertyName("name")] public string Name { get; set; }
-    [JsonPropertyName("capacity")] public int? Capacity { get; set; }
-    [JsonPropertyName("note")] public object? Note { get; set; }
+    [JsonPropertyName("id")] public int Id { get; init; }
+    [JsonPropertyName("name")] public string Name { get; init; }
+    [JsonPropertyName("capacity")] public int? Capacity { get; init; }
+    [JsonPropertyName("note")] public object? Note { get; init; }
 
     public bool Equals(RoomDto other)
     {

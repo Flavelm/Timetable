@@ -4,10 +4,14 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
+using TimetableTelegramBot.Contexts;
+using TimetableTelegramBot.Model;
 
-namespace TimetableTelegramBot.Commands;
+namespace TimetableTelegramBot.Action.Commands;
 
-public class CommandRegistry(ILogger<CommandRegistry> logger, IServiceScopeFactory scopeFactory)    
+public class CommandRegistry(
+    ILogger<CommandRegistry> logger,
+    IServiceScopeFactory scopeFactory)    
 {
     private readonly Dictionary<string, ICommandInfo?> _lastMatches = new();
     private readonly List<ICommandInfo> _commands = new();
@@ -29,10 +33,23 @@ public class CommandRegistry(ILogger<CommandRegistry> logger, IServiceScopeFacto
         if (_lastMatches.TryGetValue(message.Text, out ICommandInfo? cmd) && cmd is { } ncmd)
         {
             using var scope = scopeFactory.CreateScope();
-            ICommandAction action = scope.ServiceProvider.GetRequiredKeyedService<ICommandAction>($"{ncmd.Name}_action");
+            ICommandAction action = 
+                scope.ServiceProvider.GetRequiredKeyedService<ICommandAction>($"{ncmd.Name}_action");
+            UserContext context = 
+                scope.ServiceProvider.GetRequiredService<UserContext>();
             try
             {
-                await action.ExecuteAsync(message, type);
+                
+                action.Configure(
+                    message, 
+                    type,
+                    new Lazy<UserSettingsModel?>(() => 
+                        message is { From: not null }
+                            ? context.UserSettings.FirstOrDefault(e => e.TelegramId == message.From.Id)
+                            : null
+                    )
+                );
+                await action.ExecuteAsync();
             }
             catch (Exception ex)
             {
@@ -50,7 +67,18 @@ public class CommandRegistry(ILogger<CommandRegistry> logger, IServiceScopeFacto
                     using var scope = scopeFactory.CreateScope();
                     ICommandAction action =
                         scope.ServiceProvider.GetRequiredKeyedService<ICommandAction>($"{command.Name}_action");
-                   await action.ExecuteAsync(message, type);
+                    UserContext context = 
+                        scope.ServiceProvider.GetRequiredService<UserContext>();
+                    action.Configure(
+                        message,
+                        type, 
+                        new Lazy<UserSettingsModel?>(() => 
+                            message is { From: not null }
+                                ? context.UserSettings.FirstOrDefault(e => e.TelegramId == message.From.Id)
+                                : null
+                        )
+                    );
+                    await action.ExecuteAsync();
                 }
                 catch (Exception ex)
                 {

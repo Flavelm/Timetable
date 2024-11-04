@@ -86,12 +86,12 @@ public class TelegramUserNotifier(
                             string.Join('\n', messages.Value.Broadcast.Lesson.Removed),
                             timetableDto.SubjectName,
                             timetableDto.Date,
-                            timetableDto.SerialNumber);
+                            timetableDto.OrdinalNumber);
                     foreach (var timetableDto in differenceList.Cast<TimetableLessonDto>().Added)
                         text.AppendFormat(
                             string.Join('\n', messages.Value.Broadcast.Lesson.Added),
                             timetableDto.SubjectName,
-                            timetableDto.SerialNumber,
+                            timetableDto.OrdinalNumber,
                             timetableDto.Date);
                     break;
                 case { Type: not DtoType.Timetable } differenceList:

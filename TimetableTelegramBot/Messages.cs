@@ -20,11 +20,34 @@ public class BackendMessages
 public class CommandMessages
 {
     public StartCommandMessages Start { get; set; }
+    public FilterCommandMessages Filter { get; set; }
     public SubscribeCommandMessages Subscribe { get; set; }
+    public TimetableCommandMessages Timetable { get; set; }
     public AboutCommandMessages About { get; set; }
 }
 
 public class SubscribeCommandMessages
+{
+    public string FilterNotFound { get; set; }
+    public string Successfully { get; set; }
+}
+
+public class TimetableCommandMessages
+{
+    public string[] TimetableHeader { get; set; }
+    public string FilterByTeacherOrRoom { get; set; }
+    public string DayOff { get; set; }
+    public string[] Lesson { get; set; }
+    public string Monday { get; set; }
+    public string Tuesday { get; set; }
+    public string Wednesday { get; set; }
+    public string Thursday { get; set; }
+    public string Friday { get; set; }
+    public string Saturday { get; set; }
+    public string Sunday { get; set; }
+}
+
+public class FilterCommandMessages
 {
     public string[] Help { get; set; }
     public string CurrentFilters { get; set; }

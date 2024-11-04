@@ -1,6 +1,6 @@
 using System.Collections.ObjectModel;
 
-namespace TimetableTelegramBot.Commands.Privacy;
+namespace TimetableTelegramBot.Action.Commands.Privacy;
 
 public class PrivacyCommandInfo : ICommandInfo
 {

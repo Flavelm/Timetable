@@ -4,19 +4,18 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Logging.Console;
-using Pomelo.EntityFrameworkCore.MySql.Infrastructure;
 using Telegram.Bot;
 using TimetableHookApi;
 using TimetableTelegramBot;
+using TimetableTelegramBot.Action.Commands;
+using TimetableTelegramBot.Action.Commands.About;
+using TimetableTelegramBot.Action.Commands.Filter;
+using TimetableTelegramBot.Action.Commands.Privacy;
+using TimetableTelegramBot.Action.Commands.Start;
+using TimetableTelegramBot.Action.Commands.Subscribe;
+using TimetableTelegramBot.Action.Commands.Timetable;
 using TimetableTelegramBot.Backend;
 using TimetableTelegramBot.Client;
-using TimetableTelegramBot.Commands;
-using TimetableTelegramBot.Commands.About;
-using TimetableTelegramBot.Commands.Privacy;
-using TimetableTelegramBot.Commands.Start;
-using TimetableTelegramBot.Commands.Subscribe;
-using TimetableTelegramBot.Commands.Timetable;
 using TimetableTelegramBot.Contexts;
 using TimetableTelegramBot.Telegram;
 
@@ -86,13 +85,15 @@ services.AddControllers();
 services.AddEndpointsApiExplorer();
 services.AddSwaggerGen();
 
-List<KeyValuePair<ICommandInfo, Type>> commands = [
-    new(new AboutCommandInfo(), typeof(AboutCommandAction)),
-    new(new PrivacyCommandInfo(), typeof(PrivacyCommandAction)),
-    new(new StartCommandInfo(), typeof(StartCommandAction)),
-    new(new SubscribeCommandInfo(), typeof(SubscribeCommandAction)),
-    new(new TimetableCommandInfo(), typeof(TimetableCommandAction))
-];
+Dictionary<ICommandInfo, Type> commands = new()
+{
+    { new AboutCommandInfo(),     typeof(AboutCommandAction)     },
+    { new StartCommandInfo(),     typeof(StartCommandAction)     },
+    { new FilterCommandInfo(),    typeof(FilterCommandAction)    },
+    { new PrivacyCommandInfo(),   typeof(PrivacyCommandAction)   },
+    { new SubscribeCommandInfo(), typeof(SubscribeCommandAction) },
+    { new TimetableCommandInfo(), typeof(TimetableCommandAction) }
+};
 
 foreach (var command in commands)
 {

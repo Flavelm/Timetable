@@ -1,13 +1,13 @@
 using System.Collections.ObjectModel;
 
-namespace TimetableTelegramBot.Commands.Subscribe;
+namespace TimetableTelegramBot.Action.Commands.Filter;
 
-public class SubscribeCommandInfo : ICommandInfo
+public class FilterCommandInfo : ICommandInfo
 {
     public string Symbol => "/";
-    public string Name => "subscribe";
-    public string Description => "Subscribe to a timetable";
-    public string Regex => "subscribe|подписаться";
+    public string Name => "filter";
+    public string Description => "Set filters on notifications";
+    public string Regex => "filter|фильтр";
     public bool IsVisible => true;
     
     public ReadOnlyCollection<CommandArgument> Arguments => new(
