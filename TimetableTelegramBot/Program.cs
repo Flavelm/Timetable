@@ -48,7 +48,7 @@ services.AddLogging(ConfigureLogger);
 services.AddDbContext<UserContext>(opt =>
 {
     if (builder.Environment.IsDevelopment())
-        opt.UseInMemoryDatabase("TimetableBot");
+        opt.UseSqlite(builder.Configuration.GetConnectionString("Sqlite"));
     if (builder.Environment.IsProduction())
         opt.UseMySql(
             builder.Configuration.GetConnectionString("MariaDb"),
