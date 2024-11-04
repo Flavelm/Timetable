@@ -21,6 +21,8 @@ public class SubscribeCommandAction(
         }
 
         UserSettings.IsSubscribed = true; //TODO Unsubscribe
+        ctx.UserSettings.Update(UserSettings);
+        Line(messages.Value.Commands.Subscribe.Successfully);
         
         _ = SendResponseAsync();
     }
