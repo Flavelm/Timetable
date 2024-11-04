@@ -8,7 +8,7 @@ public class TimetableCommandInfo : ICommandInfo
     public string Name => "timetable";
     public string Description => "Show timetable";
     public string Regex => "timetable|расписание";
-    public bool IsVisible => false;
+    public bool IsVisible => true;
 
     public ReadOnlyCollection<CommandArgument>? Arguments => null;
 }
