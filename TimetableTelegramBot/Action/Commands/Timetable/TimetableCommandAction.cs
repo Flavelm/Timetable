@@ -1,8 +1,11 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Text;
+using System.Text.Json;
 using Microsoft.Extensions.Options;
 using Telegram.Bot;
 using TimetableDto.Timetable;
+using TimetableDto.Types;
 using TimetableTelegramBot.Backend;
 using TimetableTelegramBot.Model.Filter;
 
@@ -49,6 +52,38 @@ public class TimetableCommandAction(
             { 5, new("16:00", "17:35") },
             { 6, new("17:45", "19:20") }
         });
+
+    private readonly ReadOnlyDictionary<MoodleType, string> taskName =
+        new(new Dictionary<MoodleType, string>
+        {
+            { MoodleType.Resource, messages.Value.Commands.Timetable.Resource },
+            { MoodleType.Task, messages.Value.Commands.Timetable.Task },
+            { MoodleType.Meeting, messages.Value.Commands.Timetable.Meeting },
+            { MoodleType.MeetingRecord, messages.Value.Commands.Timetable.MeetingRecord }
+        });
+
+    private string ParseMoodle(string moodle)
+    {
+        List<MoodleDto>? moodleDtos = JsonSerializer.Deserialize<List<MoodleDto>>(moodle);
+        if (moodleDtos is null)
+            return string.Empty;
+
+        StringBuilder builder = new StringBuilder();
+        
+        foreach (var moodleDto in moodleDtos)
+        {
+            object?[] arr =
+            [
+                taskName[moodleDto.Type],
+                moodleDto.Url,
+                moodleDto.Date
+            ];
+            
+            builder.AppendFormat(messages.Value.Commands.Timetable.MoodleFormat, arr);
+        }
+
+        return builder.ToString();
+    }
     
     public override async Task ExecuteAsync()
     {
@@ -98,7 +133,8 @@ public class TimetableCommandAction(
                 lesson.RoomName.Replace("\n", string.Empty),
                 lesson.TeacherSurname.Replace("\n", string.Empty),
                 lesson.TeacherName.Replace("\n", string.Empty),
-                lesson.TeacherSecondname.Replace("\n", string.Empty)
+                lesson.TeacherSecondname.Replace("\n", string.Empty),
+                lesson.Moodle != null ? ParseMoodle(lesson.Moodle) : string.Empty //OPTIONAL
             ];
             
             ReplyText.AppendFormat(lessonText, toFormat);

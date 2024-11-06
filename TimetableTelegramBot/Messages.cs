@@ -45,6 +45,11 @@ public class TimetableCommandMessages
     public string Friday { get; set; }
     public string Saturday { get; set; }
     public string Sunday { get; set; }
+    public string Resource { get; set; }
+    public string Task { get; set; }
+    public string Meeting { get; set; }
+    public string MeetingRecord { get; set; }
+    public string MoodleFormat { get; set; }
 }
 
 public class FilterCommandMessages
