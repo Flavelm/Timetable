@@ -5,7 +5,9 @@ namespace TimetableDto.Timetable;
 
 public class MoodleDto : IEquatable<MoodleDto>
 {
-    [JsonPropertyName("type")] public MoodleType Type { get; init; }
+    [JsonPropertyName("type")]
+    [JsonConverter(typeof(JsonStringEnumConverter))]
+    public MoodleType Type { get; init; }
     [JsonPropertyName("url")] public string Url { get; init; }
     [JsonPropertyName("date")] public string Date { get; init; }
 
