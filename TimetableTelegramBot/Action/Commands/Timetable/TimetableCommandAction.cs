@@ -72,11 +72,15 @@ public class TimetableCommandAction(
         
         foreach (var moodleDto in moodleDtos)
         {
+            string date = moodleDto.Date;
+            if (DateOnly.TryParse(moodleDto.Date, out var dateParsed))
+                date = dateParsed.ToString("d", CultureInfo.GetCultureInfo("ru"));
+            
             object?[] arr =
             [
                 taskName[moodleDto.Type],
                 moodleDto.Url,
-                moodleDto.Date
+                date
             ];
             
             builder.AppendFormat(messages.Value.Commands.Timetable.MoodleFormat, arr);
