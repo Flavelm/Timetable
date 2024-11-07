@@ -26,7 +26,7 @@ public class Program
         builder.Services.AddSingleton<StatusReport>();
 
         var app = builder.Build();
-
+        
         if (app.Environment.IsDevelopment())
         {
             app.UseSwagger();
@@ -83,8 +83,12 @@ public class Program
         services.AddSingleton<ChangeCollector>();
         services.AddSingleton<IChangeCollector>(sp => sp.GetRequiredService<ChangeCollector>());
         services.AddSingleton<IChangeNotifier>(sp => sp.GetRequiredService<ChangeCollector>());
+
+        services.AddSingleton<ITimetableClient>(sp => sp.GetRequiredService<TimetableClient>());
+        services.AddSingleton<IHookClient>(sp => sp.GetRequiredService<HookClient>());
         
         services.AddHostedService<TimerTrigger>();
+        
         services.AddHttpClient<TimetableClient>(hc =>
         {
             hc.Timeout = TimeSpan.FromSeconds(5);

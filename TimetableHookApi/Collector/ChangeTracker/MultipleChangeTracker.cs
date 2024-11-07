@@ -7,7 +7,7 @@ using TimetableHookApi.Collector.ChangeTracker.Base;
 namespace TimetableHookApi.Collector.ChangeTracker;
 
 public class MultipleChangeTracker<T>(
-    Func<TimetableClient, ClientFilter, CancellationToken, IEnumerable<T>> receive,
+    Func<ITimetableClient, ClientFilter, CancellationToken, IEnumerable<T>> receive,
     StatusReport? report = default,
     IEnumerable<T>? lastUpdate = null,
     IEnumerable<ClientFilter>? filters = null)
@@ -32,7 +32,7 @@ public class MultipleChangeTracker<T>(
 
     private readonly List<T> _currentUpdate = lastUpdate is {  } ? lastUpdate.ToList() : [];
 
-    public Task<IUpdate> DetectChanges(TimetableClient client, CancellationToken cancellationToken)
+    public Task<IUpdate> DetectChanges(ITimetableClient client, CancellationToken cancellationToken)
     {
         lock (_currentUpdate)
         {

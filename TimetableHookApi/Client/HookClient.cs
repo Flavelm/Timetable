@@ -1,10 +1,8 @@
-using System.Text;
 using TimetableHookApi.Contexts;
-using TimetableHookApi.Models;
 
 namespace TimetableHookApi.Client;
 
-public class HookClient(ILogger<HookClient> logger, HttpClient client, IServiceProvider sp) : BaseClient(client)
+public class HookClient(ILogger<HookClient> logger, HttpClient client, IServiceProvider sp) : BaseClient(client), IHookClient
 {
     public Task BroadcastToHooks(string[] serializedChanges, CancellationToken cancellationToken)
     {

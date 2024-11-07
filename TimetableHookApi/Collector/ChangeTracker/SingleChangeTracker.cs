@@ -6,7 +6,7 @@ using TimetableHookApi.Collector.ChangeTracker.Base;
 
 namespace TimetableHookApi.Collector.ChangeTracker;
 
-public class SingleChangeTracker<T>(Func<TimetableClient, CancellationToken, IEnumerable<T>> receive, IEnumerable<T>? lastUpdate = null) : IChangeTracker<T> where T : ITimetableDto
+public class SingleChangeTracker<T>(Func<ITimetableClient, CancellationToken, IEnumerable<T>> receive, IEnumerable<T>? lastUpdate = null) : IChangeTracker<T> where T : ITimetableDto
 {
     private readonly Guid _id = Guid.NewGuid();
     
@@ -15,7 +15,7 @@ public class SingleChangeTracker<T>(Func<TimetableClient, CancellationToken, IEn
 
     private readonly List<T> _currentUpdate = lastUpdate is { } ? lastUpdate.ToList() : [];
 
-    public async Task<IUpdate> DetectChanges(TimetableClient client, CancellationToken cancellationToken)
+    public async Task<IUpdate> DetectChanges(ITimetableClient client, CancellationToken cancellationToken)
     {
         LastReceive = receive(client, cancellationToken).ToList().AsReadOnly();
         lock (_currentUpdate)

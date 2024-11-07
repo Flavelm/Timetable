@@ -2,7 +2,7 @@ using TimetableDto.Timetable;
 
 namespace TimetableHookApi.Client;
 
-public class TimetableClient(HttpClient client, IConfiguration configuration) : BaseClient(client)
+public class TimetableClient(HttpClient client, IConfiguration configuration) : BaseClient(client), ITimetableClient
 {
     private string Format(string key, Func<string, string> format)
     {

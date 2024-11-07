@@ -12,7 +12,7 @@ public class HookModel
     public required Uri Url { get; set; }
     [MinLength(8)] [MaxLength(32)] public required string Secret { get; set; }
     
-    [JsonIgnore] public HttpRequestMessage AsHttpRequest => new(HttpMethod.Get, Url)
+    [JsonIgnore] public HttpRequestMessage AsHttpRequest => new(HttpMethod.Post, Url)
     {
         Headers =
         {

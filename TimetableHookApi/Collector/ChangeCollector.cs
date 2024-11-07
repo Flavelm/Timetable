@@ -16,8 +16,8 @@ public class ChangeCollector : IChangeCollector, IChangeNotifier
     private readonly object _lock = new(); //For _receiveTasks, _timetable and _filters
     
     private readonly ILogger<ChangeCollector> _logger;
-    private readonly HookClient _hookClient;
-    private readonly TimetableClient _client;
+    private readonly IHookClient _hookClient;
+    private readonly ITimetableClient _client;
     private readonly IConfiguration _configuration;
     
     private readonly IChangeTracker<GroupDto> _groupsChangeTracker;
@@ -49,7 +49,7 @@ public class ChangeCollector : IChangeCollector, IChangeNotifier
     public ReadOnlyCollection<WeekDto> Weeks =>
         Synchronize(_weeksChangeTracker, ct => ct.LastReceive.ToList().AsReadOnly());
 
-    public ChangeCollector(ILogger<ChangeCollector> logger, HookClient hookClient, TimetableClient client, IConfiguration configuration, StatusReport statusReport)
+    public ChangeCollector(ILogger<ChangeCollector> logger, IHookClient hookClient, ITimetableClient client, IConfiguration configuration, StatusReport statusReport)
     {
         _logger = logger;
         _hookClient = hookClient;
