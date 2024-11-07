@@ -45,36 +45,40 @@ public class BackendCacheRefresher(ILogger<BackendCacheRefresher> logger, Backen
         .Select(td => (WeekDto)td)
         .ToList().AsReadOnly();
 
+    public async Task RefreshCacheAsync(CancellationToken cancellationToken)
+    {
+        List<ITimetableDto> dtos = new();
+
+        try
+        {
+            dtos =
+            [
+                ..(await client.ReceiveTimetable(cancellationToken))!,
+                ..(await client.ReceiveGroups(cancellationToken))!,
+                ..(await client.ReceiveTeachers(cancellationToken))!,
+                ..(await client.ReceiveRooms(cancellationToken))!
+            ];
+        }
+        catch (Exception e)
+        {
+            logger.LogError(e, "Error while receiving timetable");
+            throw;
+        }
+           
+
+        lock (_timetableDtos)
+        {
+            _timetableDtos.Clear();
+            _timetableDtos.AddRange(dtos);
+        }
+    }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         do
         {
-            List<ITimetableDto> dtos = new();
-
-            try
-            {
-                dtos =
-                [
-                    ..(await client.ReceiveTimetable(stoppingToken))!,
-                    ..(await client.ReceiveGroups(stoppingToken))!,
-                    ..(await client.ReceiveTeachers(stoppingToken))!,
-                    ..(await client.ReceiveRooms(stoppingToken))!
-                ];
-            }
-            catch (Exception e)
-            {
-                logger.LogError(e, "Error while receiving timetable");
-                await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken);
-                continue;
-            }
-           
-
-            lock (_timetableDtos)
-            {
-                _timetableDtos.Clear();
-                _timetableDtos.AddRange(dtos);
-            }
+            logger.LogInformation("Refreshing cache");
+            await RefreshCacheAsync(stoppingToken);
             
             await Task.Delay(TimeSpan.FromHours(1), stoppingToken);
         } while (stoppingToken.IsCancellationRequested == false);
