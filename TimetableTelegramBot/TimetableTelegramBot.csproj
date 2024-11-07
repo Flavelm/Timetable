@@ -35,8 +35,4 @@
       </Content>
     </ItemGroup>
 
-    <ItemGroup>
-      <Folder Include="Action\Button\" />
-    </ItemGroup>
-
 </Project>

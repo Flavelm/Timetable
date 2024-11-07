@@ -9,8 +9,8 @@ using TimetableTelegramBot.Model;
 
 namespace TimetableTelegramBot.Action.Commands;
 
-public class CommandRegistry(
-    ILogger<CommandRegistry> logger,
+public class CommandList(
+    ILogger<CommandList> logger,
     IServiceScopeFactory scopeFactory)    
 {
     private readonly Dictionary<string, ICommandInfo?> _lastMatches = new();
@@ -22,30 +22,41 @@ public class CommandRegistry(
     {
         _commands.AddRange(addCommands);
     }
-
-    public async Task Execute(Message message, UpdateType type)
+    
+    public async Task ExecuteAsync(Update update)
     {
-        if (message.Type != MessageType.Text || message.Text is null)
+        string? messageText = null;
+        switch (update)
         {
-            logger.LogInformation("Received an unknown message type {}", message.Type);
+            case { Message: not null }:
+                messageText = update.Message.Text;
+                break;
+            case { CallbackQuery: not null }:
+                messageText = update.CallbackQuery.Data;
+                break;
+        }
+        if (messageText is null)
+        {
+            logger.LogInformation("Received an unknown message type {}", messageText);
             return;
         }
-        if (_lastMatches.TryGetValue(message.Text, out ICommandInfo? cmd) && cmd is { } ncmd)
+        if (_lastMatches.TryGetValue(messageText, out ICommandInfo? cmd) && cmd is { } ncmd)
         {
             using var scope = scopeFactory.CreateScope();
             ICommandAction action = 
-                scope.ServiceProvider.GetRequiredKeyedService<ICommandAction>($"{ncmd.Name}_action");
+                scope.ServiceProvider.GetRequiredKeyedService<ICommandAction>($"{ncmd.Name}_command_action");
             UserContext context = 
                 scope.ServiceProvider.GetRequiredService<UserContext>();
             try
             {
-                
+                CommandMessage? cm = update.ToCommandMessage();
+                if (cm == null)
+                    return;
                 action.Configure(
-                    message, 
-                    type,
+                    cm, 
                     new Lazy<UserSettingsModel?>(() => 
-                        message is { From: not null }
-                            ? context.UserSettings.FirstOrDefault(e => e.TelegramId == message.From.Id)
+                        cm.From is not null
+                            ? context.UserSettings.FirstOrDefault(e => e.TelegramId == cm.From.Id)
                             : null
                     )
                 );
@@ -59,22 +70,24 @@ public class CommandRegistry(
         }
         foreach (ICommandInfo command in _commands)
         {
-            string withOutSymbol = message.Text.StartsWith(command.Symbol) ? message.Text.Substring(1) : message.Text;
+            string withOutSymbol = messageText.StartsWith(command.Symbol) ? messageText.Substring(1) : messageText;
             if (Regex.IsMatch(withOutSymbol, command.Regex))
             {
                 try
                 {
                     using var scope = scopeFactory.CreateScope();
                     ICommandAction action =
-                        scope.ServiceProvider.GetRequiredKeyedService<ICommandAction>($"{command.Name}_action");
+                        scope.ServiceProvider.GetRequiredKeyedService<ICommandAction>($"{command.Name}_command_action");
                     UserContext context = 
                         scope.ServiceProvider.GetRequiredService<UserContext>();
+                    CommandMessage? cm = update.ToCommandMessage();
+                    if (cm == null)
+                        return;
                     action.Configure(
-                        message,
-                        type, 
+                        cm,
                         new Lazy<UserSettingsModel?>(() => 
-                            message is { From: not null }
-                                ? context.UserSettings.FirstOrDefault(e => e.TelegramId == message.From.Id)
+                            cm.From is not null
+                                ? context.UserSettings.FirstOrDefault(e => e.TelegramId == cm.From.Id)
                                 : null
                         )
                     );
@@ -84,7 +97,7 @@ public class CommandRegistry(
                 {
                     logger.LogError(ex, "Error executing command {} {}", command.Name, ex);
                 }
-                _lastMatches.Add(message.Text, command);
+                _lastMatches.Add(messageText, command);
                 return;
             }
         }

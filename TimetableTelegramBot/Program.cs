@@ -59,10 +59,11 @@ services.AddDbContext<UserContext>(opt =>
 services
     .AddTransient<TelegramMessageHandler>()
     .AddTransient<TelegramUserNotifier>()
-    .AddSingleton<CommandRegistry>()
+    .AddSingleton<CommandList>()
     .AddSingleton<TelegramBotClientFactory>()
     .AddSingleton<IBackendResponseCache, BackendCacheRefresher>()
     .AddHostedService<BackendCacheRefresher>(sp => (BackendCacheRefresher)sp.GetRequiredService<IBackendResponseCache>())
+    .AddSingleton<BackendCacheRefresher>(sp => (BackendCacheRefresher)sp.GetRequiredService<IBackendResponseCache>())
     .AddSingleton<ITelegramBotClient>(sp => sp.GetRequiredService<TelegramBotClientFactory>().Create())
     .AddHostedService<TelegramService>();
 
@@ -98,7 +99,7 @@ Dictionary<ICommandInfo, Type> commands = new()
 foreach (var command in commands)
 {
     var cmd = command.Key.Name;
-    var action = $"{command.Key.Name}_action";
+    var action = $"{command.Key.Name}_command_action";
     logger.LogInformation($"Adding command {cmd} with action {action}");
     services.AddKeyedScoped(typeof(ICommandAction), action, command.Value);
     services.AddSingleton(command.Key.GetType());
@@ -127,7 +128,7 @@ app.Logger.LogInformation($"Application started at: {DateTime.Now}");
 
 var sp = app.Services;
 
-var registry = sp.GetRequiredService<CommandRegistry>();
+var registry = sp.GetRequiredService<CommandList>();
 
 registry.AddCommands(commands
     .Select(e => e.Key)

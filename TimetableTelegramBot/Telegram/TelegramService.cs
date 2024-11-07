@@ -12,7 +12,7 @@ public class TelegramService(
     ILogger<TelegramService> logger,
     TelegramBotClientFactory factory,
     TelegramMessageHandler handler,
-    CommandRegistry registry)
+    CommandList registry)
     : IHostedService
 {
     

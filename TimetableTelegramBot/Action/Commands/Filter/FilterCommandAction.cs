@@ -80,7 +80,7 @@ public class FilterCommandAction(
         if (Message.Text is null || Message.From is null)
             return;
         
-        string text = Message.Text;
+        string? text = Message.Text;
 
         IDictionary<string, string>? args;
         try

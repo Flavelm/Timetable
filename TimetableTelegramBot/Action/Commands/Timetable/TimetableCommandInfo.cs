@@ -10,5 +10,14 @@ public class TimetableCommandInfo : ICommandInfo
     public string Regex => "timetable|расписание";
     public bool IsVisible => true;
 
-    public ReadOnlyCollection<CommandArgument>? Arguments => null;
+    public ReadOnlyCollection<CommandArgument>? Arguments { get; } =
+        new(new List<CommandArgument>
+        {
+            new()
+            {
+                Name = "dayOfWeek",
+                Regex = "dayOfWeek",
+                IsRequired = false
+            }
+        });
 }

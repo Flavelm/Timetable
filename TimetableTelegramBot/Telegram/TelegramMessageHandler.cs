@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
@@ -5,7 +6,10 @@ using TimetableTelegramBot.Action.Commands;
 
 namespace TimetableTelegramBot.Telegram;
 
-public class TelegramMessageHandler(CommandRegistry registry) : IDisposable
+public class TelegramMessageHandler(
+    ILogger<TelegramMessageHandler> logger, 
+    TelegramUserNotifier notifier, 
+    CommandList cList) : IDisposable
 {
     private TelegramBotClient? _botClient;
     
@@ -14,16 +18,32 @@ public class TelegramMessageHandler(CommandRegistry registry) : IDisposable
         if (_botClient != null)
             throw new Exception("Already Subscribed");
         _botClient = botClient;
-        _botClient.OnMessage += OnCommand;
+        _botClient.OnUpdate += OnUpdateAsync;
     }
 
-    private async Task OnCommand(Message message, UpdateType type)
+    private async Task OnUpdateAsync(Update update)
     {
-       _ = registry.Execute(message, type);
+        try
+        {
+            switch (update.Type)
+            {
+                case UpdateType.Message:
+                    await cList.ExecuteAsync(update);
+                    break;
+                case UpdateType.CallbackQuery:
+                    await cList.ExecuteAsync(update);
+                    break;
+            }
+        }
+        catch (Exception e)
+        {
+            logger.LogError(e, "Error while handling update");
+            notifier.UnhandledException(e, new UnhandledExceptionEventArgs(e, false));
+        }
     }
-
+    
     public void Dispose()
     {
-        if (_botClient != null) _botClient.OnMessage -= OnCommand;
+        if (_botClient != null) _botClient.OnUpdate += OnUpdateAsync;
     }
 }
