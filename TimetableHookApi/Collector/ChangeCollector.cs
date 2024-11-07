@@ -200,7 +200,7 @@ public class ChangeCollector : IChangeCollector, IChangeNotifier
     public async Task NotifyHooks(CancellationToken cancellationToken)
     {
         var start = DateTime.Now;
-        List<string> changes = new();
+        HashSet<string> changes = new();
         
         lock (_lock)
         {
@@ -208,7 +208,8 @@ public class ChangeCollector : IChangeCollector, IChangeNotifier
             {
                 if (task.IsCompletedSuccessfully)
                 {
-                    changes.Add(JsonSerializer.Serialize(task.Result));
+                    string result = JsonSerializer.Serialize(task.Result);
+                    changes.Add(result);
                 }
                 else
                 {
