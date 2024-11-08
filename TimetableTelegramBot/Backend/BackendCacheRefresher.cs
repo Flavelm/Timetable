@@ -11,7 +11,7 @@ public class BackendCacheRefresher(ILogger<BackendCacheRefresher> logger, Backen
 {
     private readonly List<ITimetableDto> _timetableDtos = new();
 
-    private DateTime _lastReceiveTime;
+    private DateTime _lastReceiveTime = DateTime.UnixEpoch;
     
     private List<ITimetableDto> TimetableDtosSync
     {
