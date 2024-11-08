@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using TimetableDto.Timetable;
 
 namespace TimetableHookApi.Client;
@@ -45,7 +46,7 @@ public class TimetableClient(HttpClient client, IConfiguration configuration) : 
             return await ReceiveTimetableByTeacher(teacherId, filter.WeekDto.StartWeek, ct);
         if (filter.RoomId is { } roomId)
             return await ReceiveTimetableByRoom(roomId, filter.WeekDto.StartWeek, ct);
-        throw new Exception("Unreachable is reached");
+        throw new UnreachableException("Unreachable is reached");
     }
     
     public async Task<List<TimetableLessonDto>> ReceiveTimetableByGroup(int groupId, string startDate, CancellationToken cancellationToken = default)
