@@ -52,10 +52,10 @@ public class MultipleChangeTracker<T>(
         
             DifferenceList<T> result = new(
                 lastReceive.FirstOrDefault()?.Type,
-                _currentUpdate.Except(lastReceive)
-                    .ToList(), //вернёт список групп которые есть в current, но нет в received,
-                LastReceive.Except(_currentUpdate)
-                    .ToList() //вернёт список групп которые есть в received, но нет в current
+                _currentUpdate.Except(lastReceive) //вернёт список групп которые есть в current, но нет в received,
+                    .ToList(),
+                lastReceive.Except(_currentUpdate)   //вернёт список групп которые есть в received, но нет в current
+                    .ToList() 
             );
             _currentUpdate.Clear();
             _currentUpdate.AddRange(lastReceive);
