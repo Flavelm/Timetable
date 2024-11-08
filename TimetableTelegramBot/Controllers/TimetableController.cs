@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using TimetableDto.Hook;
@@ -18,7 +19,10 @@ public class TimetableController(
     public IActionResult Post([FromBody] IUpdate update)
     {
         logger.LogInformation("Received update {}", update.Type);
-
+        
+        if (logger.IsEnabled(LogLevel.Debug))
+            logger.LogDebug("Received update {}", JsonSerializer.Serialize(update));
+        
         _ = notifier.NotifyAboutUpdateAsync(update);
 
         _ = refresher.RefreshCacheAsync(default);
