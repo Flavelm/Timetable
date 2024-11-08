@@ -11,6 +11,8 @@ public class BackendCacheRefresher(ILogger<BackendCacheRefresher> logger, Backen
 {
     private readonly List<ITimetableDto> _timetableDtos = new();
 
+    private DateTime _lastReceiveTime;
+    
     private List<ITimetableDto> TimetableDtosSync
     {
         get
@@ -47,6 +49,9 @@ public class BackendCacheRefresher(ILogger<BackendCacheRefresher> logger, Backen
 
     public async Task RefreshCacheAsync(CancellationToken cancellationToken)
     {
+        if (DateTime.Now - _lastReceiveTime > TimeSpan.FromSeconds(30)) //rate limit
+            return; 
+        
         List<ITimetableDto> dtos = new();
 
         try
@@ -64,7 +69,10 @@ public class BackendCacheRefresher(ILogger<BackendCacheRefresher> logger, Backen
             logger.LogError(e, "Error while receiving timetable");
             throw;
         }
-           
+        finally
+        {
+            _lastReceiveTime = DateTime.Now;
+        }
 
         lock (_timetableDtos)
         {
