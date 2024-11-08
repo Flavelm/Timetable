@@ -26,10 +26,13 @@ public class TimetableController(
 
         if (configuration.GetValue<bool?>("SaveUpdateDumpToFile") is true)
         {
-            string fileName = $"{DateTime.Now:s}_{update.Type}";
+            if (!Directory.Exists("dumps"))
+                Directory.CreateDirectory("dumps");
+            
+            string fileName = $"dumps/{DateTime.Now:s}_{update.Type}";
 
             using FileStream fileStream = System.IO.File.Open(fileName, FileMode.CreateNew);
-            JsonSerializer.SerializeAsync(fileStream, new JsonSerializerOptions
+            JsonSerializer.SerializeAsync(fileStream, update, new JsonSerializerOptions
             {
                 Encoder = JavaScriptEncoder.Create(UnicodeRanges.BasicLatin, UnicodeRanges.Cyrillic),
                 WriteIndented = true
