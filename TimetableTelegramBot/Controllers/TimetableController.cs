@@ -26,12 +26,13 @@ public class TimetableController(
 
         if (configuration.GetValue<bool?>("SaveUpdateDumpToFile") is true)
         {
-            string fileName = $"{DateTimeOffset.Now.ToUnixTimeMilliseconds()}_{update.Type}";
+            string fileName = $"{DateTime.Now:s}_{update.Type}";
 
             using FileStream fileStream = System.IO.File.Open(fileName, FileMode.CreateNew);
             JsonSerializer.SerializeAsync(fileStream, new JsonSerializerOptions
             {
-                Encoder = JavaScriptEncoder.Create(UnicodeRanges.BasicLatin, UnicodeRanges.Cyrillic)
+                Encoder = JavaScriptEncoder.Create(UnicodeRanges.BasicLatin, UnicodeRanges.Cyrillic),
+                WriteIndented = true
             });
             logger.LogInformation("Saving dump to {}", fileName);
         }
