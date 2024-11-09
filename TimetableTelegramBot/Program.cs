@@ -2,6 +2,7 @@
 using System.Text.Json;
 using System.Text.Unicode;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -71,6 +72,8 @@ services
     .AddSingleton<ITelegramBotClient>(sp => sp.GetRequiredService<TelegramBotClientFactory>().Create())
     .AddHostedService<TelegramService>();
 
+services.ConfigureTelegramBot<JsonOptions>(opt => opt.SerializerOptions);
+
 services.AddAuthentication()
     .AddScheme<ApiKeyAuthenticationOptions, ApiKeyAuthenticationHandler>("ApiKey", 
         opt => opt.ApiKey = builder.Configuration["Secret:ApiKey"]);
@@ -85,8 +88,7 @@ services.AddAuthorization(opt =>
 services.AddOptions<SecretOptions>().BindConfiguration("Secret");
 services.AddOptions<Messages>().BindConfiguration("Messages");
 
-services.AddControllers().AddJsonOptions(e => 
-    e.JsonSerializerOptions.Encoder = JavaScriptEncoder.Create(UnicodeRanges.All));
+services.AddControllers();
 
 services.AddEndpointsApiExplorer();
 services.AddSwaggerGen();
