@@ -13,12 +13,12 @@ public class CommandList(
     ILogger<CommandList> logger,
     IServiceScopeFactory scopeFactory)    
 {
-    private readonly Dictionary<string, ICommandInfo?> _lastMatches = new();
-    private readonly List<ICommandInfo> _commands = new();
+    private readonly Dictionary<string, CommandInfo?> _lastMatches = new();
+    private readonly List<CommandInfo> _commands = new();
     
-    public ReadOnlyCollection<ICommandInfo> Commands => _commands.AsReadOnly();
+    public ReadOnlyCollection<CommandInfo> Commands => _commands.AsReadOnly();
 
-    public void AddCommands(params ICommandInfo[] addCommands)
+    public void AddCommands(params CommandInfo[] addCommands)
     {
         _commands.AddRange(addCommands);
     }
@@ -40,11 +40,11 @@ public class CommandList(
             logger.LogInformation("Received an unknown message type {}", messageText);
             return;
         }
-        if (_lastMatches.TryGetValue(messageText, out ICommandInfo? cmd) && cmd is { } ncmd)
+        if (_lastMatches.TryGetValue(messageText, out CommandInfo? cmd) && cmd is { } ncmd)
         {
             using var scope = scopeFactory.CreateScope();
             ICommandAction action = 
-                scope.ServiceProvider.GetRequiredKeyedService<ICommandAction>($"{ncmd.Name}_command_action");
+                scope.ServiceProvider.GetRequiredKeyedService<ICommandAction>($"{ncmd.Action}_command_action");
             UserContext context = 
                 scope.ServiceProvider.GetRequiredService<UserContext>();
             try
@@ -68,7 +68,7 @@ public class CommandList(
             }
             return;
         }
-        foreach (ICommandInfo command in _commands)
+        foreach (CommandInfo command in _commands)
         {
             string withOutSymbol = messageText.StartsWith(command.Symbol) ? messageText.Substring(1) : messageText;
             if (Regex.IsMatch(withOutSymbol, command.Regex))
@@ -77,7 +77,7 @@ public class CommandList(
                 {
                     using var scope = scopeFactory.CreateScope();
                     ICommandAction action =
-                        scope.ServiceProvider.GetRequiredKeyedService<ICommandAction>($"{command.Name}_command_action");
+                        scope.ServiceProvider.GetRequiredKeyedService<ICommandAction>($"{command.Action}_command_action");
                     UserContext context = 
                         scope.ServiceProvider.GetRequiredService<UserContext>();
                     CommandMessage? cm = update.ToCommandMessage();

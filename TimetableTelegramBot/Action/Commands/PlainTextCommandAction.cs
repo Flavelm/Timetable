@@ -35,6 +35,14 @@ public abstract class PlainTextCommandAction(ITelegramBotClient tg) : ICommandAc
     protected void Line(string? text = null) => ReplyText.AppendLine(text);
     protected void Lines(params string[] text) => ReplyText.AppendLine(string.Join(Environment.NewLine, text));
 
+    protected async Task FlushAsync()
+    {
+        if (Message.SourceType == UpdateType.CallbackQuery)
+            _ = EditAsync();
+        else 
+            _ = SendAsync();
+    }
+
     protected async Task SendAsync(ChatId? chatId = null)
     {
         await Client.SendTextMessageAsync(

@@ -11,22 +11,21 @@ using TimetableTelegramBot.Model.Filter;
 namespace TimetableTelegramBot.MessageBuilder;
 
 public class TimetableMessageBuilder(
-    IOptions<Messages> messages,
-    IBackendResponseCache cache,
-    IEventFilter[] filters,
+    TimetableCommandMessages messages,
+    TimetableLessonDto[] lessons,
     DateOnly dateNow
     )
 {
     private readonly ReadOnlyCollection<string> dayOfWeek =
         new(new List<string>
         {
-            messages.Value.Commands.Timetable.Sunday,
-            messages.Value.Commands.Timetable.Monday,
-            messages.Value.Commands.Timetable.Tuesday,
-            messages.Value.Commands.Timetable.Wednesday,
-            messages.Value.Commands.Timetable.Thursday,
-            messages.Value.Commands.Timetable.Friday,
-            messages.Value.Commands.Timetable.Saturday
+            messages.TimetableDayOfWeek.Sunday,
+            messages.TimetableDayOfWeek.Monday,
+            messages.TimetableDayOfWeek.Tuesday,
+            messages.TimetableDayOfWeek.Wednesday,
+            messages.TimetableDayOfWeek.Thursday,
+            messages.TimetableDayOfWeek.Friday,
+            messages.TimetableDayOfWeek.Saturday
         });
     
     private readonly ReadOnlyDictionary<int, KeyValuePair<string, string>> ordinalNumberMondayTime =
@@ -56,10 +55,10 @@ public class TimetableMessageBuilder(
     private readonly ReadOnlyDictionary<MoodleType, string> taskName =
         new(new Dictionary<MoodleType, string>
         {
-            { MoodleType.Resource, messages.Value.Commands.Timetable.Resource },
-            { MoodleType.Task, messages.Value.Commands.Timetable.Task },
-            { MoodleType.Meeting, messages.Value.Commands.Timetable.Meeting },
-            { MoodleType.MeetingRecord, messages.Value.Commands.Timetable.MeetingRecord }
+            { MoodleType.Resource, messages.Moodle.Resource },
+            { MoodleType.Task, messages.Moodle.Task },
+            { MoodleType.Meeting, messages.Moodle.Meeting },
+            { MoodleType.MeetingRecord, messages.Moodle.MeetingRecord }
         });
 
     private string ParseMoodle(string moodle)
@@ -83,7 +82,7 @@ public class TimetableMessageBuilder(
                 date
             ];
             
-            builder.AppendFormat(messages.Value.Commands.Timetable.MoodleFormat, arr);
+            builder.AppendFormat(messages.Moodle.Format, arr);
         }
 
         return builder.ToString();
@@ -91,20 +90,14 @@ public class TimetableMessageBuilder(
     
     public void Build(StringBuilder replyText)
     {
-        TimetableLessonDto[] lessons = 
-            cache.Timetable
-                .Where(lesson => 
-                    filters.Count(ef => ef.Filter(lesson)) == filters.Length)
-                .ToArray();
-        
-        string header = string.Join('\n', messages.Value.Commands.Timetable.TimetableHeader);
+        string header = string.Join('\n', messages.TimetableHeader);
         replyText.AppendLine(string.Format(header,
             dayOfWeek[(int)dateNow.DayOfWeek],
             dateNow.ToString("d", CultureInfo.GetCultureInfo("ru"))));
         
         int appended = 0;
         
-        string lessonText = string.Join('\n', messages.Value.Commands.Timetable.Lesson);
+        string lessonText = string.Join('\n', messages.Lesson);
         foreach (var lesson in lessons)
         {
             DateOnly date = DateOnly.Parse(lesson.Date);
@@ -134,6 +127,6 @@ public class TimetableMessageBuilder(
         }
         
         if (appended == 0)
-            replyText.AppendFormat(messages.Value.Commands.Timetable.DayOff);
+            replyText.AppendFormat(messages.DayOff);
     }
 }

@@ -1,4 +1,5 @@
-﻿using System.Text.Encodings.Web;
+﻿using System.Collections.ObjectModel;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Unicode;
 using Microsoft.AspNetCore.Builder;
@@ -8,12 +9,14 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Telegram.Bot;
 using TimetableHookApi;
 using TimetableTelegramBot;
 using TimetableTelegramBot.Action.Commands;
 using TimetableTelegramBot.Action.Commands.About;
 using TimetableTelegramBot.Action.Commands.Filter;
+using TimetableTelegramBot.Action.Commands.NewFilter;
 using TimetableTelegramBot.Action.Commands.Privacy;
 using TimetableTelegramBot.Action.Commands.Start;
 using TimetableTelegramBot.Action.Commands.Subscribe;
@@ -86,29 +89,60 @@ services.AddAuthorization(opt =>
 services.AddOptions<SecretOptions>().BindConfiguration("Secret");
 services.AddOptions<Messages>().BindConfiguration("Messages");
 
+services.AddOptions<TimetableCommandMessages>().BindConfiguration("Messages:Commands:Timetable");
+services.AddOptions<SubscribeCommandMessages>().BindConfiguration("Messages:Commands:Subscribe");
+services.AddOptions<FilterCommandMessages>().BindConfiguration("Messages:Commands:Filter");
+
 services.AddControllers()
     .AddJsonOptions(opt => JsonBotAPI.Configure(opt.JsonSerializerOptions));
 
 services.AddEndpointsApiExplorer();
 services.AddSwaggerGen();
 
-Dictionary<ICommandInfo, Type> commands = new()
+ReadOnlyCollection<Type> actions =
+new List<Type>
 {
-    { new AboutCommandInfo(),     typeof(AboutCommandAction)     },
-    { new StartCommandInfo(),     typeof(StartCommandAction)     },
-    { new FilterCommandInfo(),    typeof(FilterCommandAction)    },
-    { new PrivacyCommandInfo(),   typeof(PrivacyCommandAction)   },
-    { new SubscribeCommandInfo(), typeof(SubscribeCommandAction) },
-    { new TimetableCommandInfo(), typeof(TimetableCommandAction) }
-};
+    typeof(AboutCommandAction),
+    typeof(StartCommandAction),
+    typeof(FilterCommandAction),
+    typeof(PrivacyCommandAction),
+    typeof(NewFilterCommandAction),
+    typeof(SubscribeCommandAction),
+    typeof(TimetableCommandAction)
+}.AsReadOnly();
 
-foreach (var command in commands)
+ReadOnlyCollection<CommandInfo> commandInfos = (builder.Configuration
+    .GetSection("Commands")
+    .Get<List<CommandInfo>>() ?? [])
+    .AsReadOnly();
+
+if (commandInfos.Count == 0)
+    logger.LogWarning("No commands found!");
+
+CommandInfo? FindCommandInfoByServiceKey(string key)
 {
-    var cmd = command.Key.Name;
-    var action = $"{command.Key.Name}_command_action";
-    logger.LogInformation($"Adding command {cmd} with action {action}");
-    services.AddKeyedScoped(typeof(ICommandAction), action, command.Value);
-    services.AddSingleton(command.Key.GetType());
+    string[] split = key.Split("_");
+    string actionName = split[0];
+    return commandInfos.FirstOrDefault(ci => ci.Action.StartsWith(actionName));
+}
+
+foreach (var command in commandInfos)
+{
+    Type? actionType = actions.FirstOrDefault(actionType => actionType.Name == command.Action);
+    if (actionType is null)
+        throw new Exception($"Action {command.Action} not found");
+    
+    string commandInfoKey = $"{actionType.Name}_command";
+    services.AddKeyedTransient<CommandInfo>(commandInfoKey,
+        (_, key) => (key is string keyStr
+            ? FindCommandInfoByServiceKey(keyStr)
+            : throw new ArgumentException("Invalid key for request"))
+                    ?? throw new InvalidOperationException("Action not found"));
+    
+    string actionKey = $"{actionType.Name}_command_action";
+    services.AddKeyedScoped(typeof(ICommandAction), actionKey, actionType);
+    
+    logger.LogInformation($"Added command {commandInfoKey} with action {actionKey}");
 }
 
 services.AddHttpClient<BackendClient>(opt =>
@@ -136,10 +170,7 @@ var sp = app.Services;
 
 var registry = sp.GetRequiredService<CommandList>();
 
-registry.AddCommands(commands
-    .Select(e => e.Key)
-    .ToArray()
-);
+registry.AddCommands(commandInfos.ToArray());
 
 app.MapControllers();
 

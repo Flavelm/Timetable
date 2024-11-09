@@ -5,8 +5,11 @@ namespace TimetableTelegramBot.Action.Commands;
 
 public static class CommandInfoExtensions
 {
-    public static IDictionary<string, string> ParseArgumentsValues(this ICommandInfo commandInfo, string? text)
+    public static IDictionary<string, string> ParseArgumentsValues(this CommandInfo commandInfo, string? text)
     {
+        if (text == null)
+            return new Dictionary<string, string>();
+        
         string? textWithoutSymbol = text.StartsWith(commandInfo.Symbol) ? text.Substring(1) : text;
         string[] split = textWithoutSymbol.Split(" ");
         

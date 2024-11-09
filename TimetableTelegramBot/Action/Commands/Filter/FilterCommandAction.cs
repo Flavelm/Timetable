@@ -1,5 +1,7 @@
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Telegram.Bot;
@@ -15,33 +17,36 @@ namespace TimetableTelegramBot.Action.Commands.Filter;
 public class FilterCommandAction(
     ILogger<FilterCommandAction> logger,
     UserContext ctx,
-    FilterCommandInfo commandInfo,
+    [FromKeyedServices($"{nameof(FilterCommandAction)}_command")] CommandInfo commandInfo,
     IBackendResponseCache cache,
     IOptions<Messages> messages,
     ITelegramBotClient tg
 ) : PlainTextCommandAction(tg)
 {
-    private Dictionary<Role, string> messageByRole = new()
-    {
-        { Role.Student, messages.Value.Commands.Filter.FilterByGroup },
-        { Role.Teacher, messages.Value.Commands.Filter.FilterByTeacher },
-        { Role.Room, messages.Value.Commands.Filter.FilterByRoom }
-    };
+    private readonly Dictionary<Role, string> _messageByRole = new(
+        new Dictionary<Role, string>
+        {
+            { Role.Student, messages.Value.Commands.Filter.FilterByGroup },
+            { Role.Teacher, messages.Value.Commands.Filter.FilterByTeacher },
+            { Role.Room, messages.Value.Commands.Filter.FilterByRoom }
+        });
     
-    private Dictionary<Role, string> messageNotFoundByRole = new()
-    {
-        { Role.Student, messages.Value.Commands.Filter.GroupNotFound },
-        { Role.Teacher, messages.Value.Commands.Filter.TeacherNotFound },
-        { Role.Room, messages.Value.Commands.Filter.RoomNotFound }
-    };
+    private readonly ReadOnlyDictionary<Role, string> _messageNotFoundByRole = new(
+        new Dictionary<Role, string>
+        {
+            { Role.Student, messages.Value.Commands.Filter.GroupNotFound },
+            { Role.Teacher, messages.Value.Commands.Filter.TeacherNotFound },
+            { Role.Room, messages.Value.Commands.Filter.RoomNotFound }
+        });
     
-    private Dictionary<DtoType, string> messageByMeta = new()
-    {
-        { DtoType.Group, messages.Value.Commands.Filter.FilterByGroupMeta },
-        { DtoType.Teacher, messages.Value.Commands.Filter.FilterByTeacherMeta },
-        { DtoType.Room, messages.Value.Commands.Filter.FilterByRoomMeta },
-        { DtoType.Week, messages.Value.Commands.Filter.FilterByWeeksMeta }
-    };
+    private readonly ReadOnlyDictionary<DtoType, string> _messageByMeta = new(
+        new Dictionary<DtoType, string>
+        {
+            { DtoType.Group, messages.Value.Commands.Filter.FilterByGroupMeta },
+            { DtoType.Teacher, messages.Value.Commands.Filter.FilterByTeacherMeta },
+            { DtoType.Room, messages.Value.Commands.Filter.FilterByRoomMeta },
+            { DtoType.Week, messages.Value.Commands.Filter.FilterByWeeksMeta }
+        });
     
     private string FilterToName(EventFilterByLesson filterByLesson)
     {
@@ -114,10 +119,10 @@ public class FilterCommandAction(
                 switch (filter)
                 {
                     case EventFilterByLesson eventFilter:
-                        Line(string.Format(messageByRole[eventFilter.Role], FilterToName(eventFilter)));
+                        Line(string.Format(_messageByRole[eventFilter.Role], FilterToName(eventFilter)));
                         break;
                     case EventFilterByMeta eventFilter:
-                        Line(messageByMeta[eventFilter.Type]);
+                        Line(_messageByMeta[eventFilter.Type]);
                         break;
                 }
             }
@@ -145,7 +150,7 @@ public class FilterCommandAction(
             if (filter == null)
             {
                 
-                Line(messageNotFoundByRole[role.Value]);
+                Line(_messageNotFoundByRole[role.Value]);
                 _ = SendResponseAsync();
                 return;
 

@@ -26,7 +26,8 @@ public class TelegramService(
         
         if (options.Value is { Hook.Enabled: true, Hook.Endpoint: not null })
         {
-            await bot.SetWebhookAsync(
+            logger.LogInformation("Staring in hook mode");
+            await bot.SetWebhook(
                 options.Value.Hook.Endpoint, 
                 allowedUpdates: [UpdateType.Message, UpdateType.CallbackQuery],
                 secretToken: tokenHolder.Token,
@@ -35,11 +36,12 @@ public class TelegramService(
         }
         else
         {
-            await bot.DeleteWebhookAsync(cancellationToken: cancellationToken);
+            logger.LogInformation("Staring in long polling mode");
+            await bot.DeleteWebhook(cancellationToken: cancellationToken);
             handler.SubscribeToMessages(bot);
         }
         
-        var me = await bot.GetMeAsync(cancellationToken: cancellationToken);
+        var me = await bot.GetMe(cancellationToken: cancellationToken);
         logger.LogInformation($"Hello, World! I am user {me.Id} and my name is {me.FirstName}.");
         
         List<BotCommand> commands = registry.Commands
@@ -47,12 +49,12 @@ public class TelegramService(
             .Select(e => e.AsBotCommand)
             .ToList();
         
-        await bot.SetMyCommandsAsync(commands, cancellationToken: cancellationToken);
+        await bot.SetMyCommands(commands, cancellationToken: cancellationToken);
         logger.LogInformation($"The commands ({string.Join(',', commands.Select(e => e.Command))}) were sent to telegram");
     }
 
     public async Task StopAsync(CancellationToken cancellationToken)
     {
-        await serviceProvider.GetRequiredService<ITelegramBotClient>().CloseAsync(cancellationToken: cancellationToken);
+        await serviceProvider.GetRequiredService<ITelegramBotClient>().Close(cancellationToken: cancellationToken);
     }
 }
