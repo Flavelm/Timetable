@@ -21,7 +21,7 @@ public class TelegramController(
         [FromBody] Update update)
     {
         if (!holder.Validate(token))
-            return Unauthorized();
+            return Unauthorized();      
         
         await handler.OnUpdateAsync(update);
 

@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Telegram.Bot;
 using Telegram.Bot.Types;
+using Telegram.Bot.Types.Enums;
 using TimetableTelegramBot.Action.Commands;
 
 namespace TimetableTelegramBot.Telegram;
@@ -25,11 +26,16 @@ public class TelegramService(
         
         if (options.Value is { Hook.Enabled: true, Hook.Endpoint: not null })
         {
-            await bot.SetWebhookAsync(options.Value.Hook.Endpoint, secretToken: tokenHolder.Token, cancellationToken: cancellationToken);
+            await bot.SetWebhookAsync(
+                options.Value.Hook.Endpoint, 
+                allowedUpdates: [UpdateType.Message, UpdateType.CallbackQuery],
+                secretToken: tokenHolder.Token,
+                cancellationToken: cancellationToken);
             logger.LogInformation("Set hook {} to telegram", options.Value.Hook.Enabled);
         }
         else
         {
+            await bot.DeleteWebhookAsync(cancellationToken: cancellationToken);
             handler.SubscribeToMessages(bot);
         }
         
@@ -43,8 +49,6 @@ public class TelegramService(
         
         await bot.SetMyCommandsAsync(commands, cancellationToken: cancellationToken);
         logger.LogInformation($"The commands ({string.Join(',', commands.Select(e => e.Command))}) were sent to telegram");
-
-        
     }
 
     public async Task StopAsync(CancellationToken cancellationToken)
