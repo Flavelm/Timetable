@@ -1,5 +1,6 @@
 ﻿using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.Unicode;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -85,7 +86,7 @@ services.AddOptions<SecretOptions>().BindConfiguration("Secret");
 services.AddOptions<Messages>().BindConfiguration("Messages");
 
 services.AddControllers().AddJsonOptions(e => 
-    e.JsonSerializerOptions.Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping);
+    e.JsonSerializerOptions.Encoder = JavaScriptEncoder.Create(UnicodeRanges.All));
 
 services.AddEndpointsApiExplorer();
 services.AddSwaggerGen();
