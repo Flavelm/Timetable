@@ -72,8 +72,6 @@ services
     .AddSingleton<ITelegramBotClient>(sp => sp.GetRequiredService<TelegramBotClientFactory>().Create())
     .AddHostedService<TelegramService>();
 
-services.ConfigureTelegramBot<JsonOptions>(opt => opt.SerializerOptions);
-
 services.AddAuthentication()
     .AddScheme<ApiKeyAuthenticationOptions, ApiKeyAuthenticationHandler>("ApiKey", 
         opt => opt.ApiKey = builder.Configuration["Secret:ApiKey"]);
@@ -88,7 +86,8 @@ services.AddAuthorization(opt =>
 services.AddOptions<SecretOptions>().BindConfiguration("Secret");
 services.AddOptions<Messages>().BindConfiguration("Messages");
 
-services.AddControllers();
+services.AddControllers()
+    .AddJsonOptions(opt => JsonBotAPI.Configure(opt.JsonSerializerOptions));
 
 services.AddEndpointsApiExplorer();
 services.AddSwaggerGen();
