@@ -22,7 +22,17 @@ public class TelegramService(
     public async Task StartAsync(CancellationToken cancellationToken)
     {
         var bot = factory.Create(cancellationToken);
-        handler.SubscribeToMessages(bot);        
+        
+        if (options.Value is { Hook.Enabled: true, Hook.Endpoint: not null })
+        {
+            await bot.SetWebhookAsync(options.Value.Hook.Endpoint, secretToken: tokenHolder.Token, cancellationToken: cancellationToken);
+            logger.LogInformation("Set hook {} to telegram", options.Value.Hook.Enabled);
+        }
+        else
+        {
+            handler.SubscribeToMessages(bot);
+        }
+        
         var me = await bot.GetMeAsync(cancellationToken: cancellationToken);
         logger.LogInformation($"Hello, World! I am user {me.Id} and my name is {me.FirstName}.");
         
@@ -34,11 +44,7 @@ public class TelegramService(
         await bot.SetMyCommandsAsync(commands, cancellationToken: cancellationToken);
         logger.LogInformation($"The commands ({string.Join(',', commands.Select(e => e.Command))}) were sent to telegram");
 
-        if (options.Value is { Hook.Enabled: true, Hook.Endpoint: not null })
-        {
-            await bot.SetWebhookAsync(options.Value.Hook.Endpoint, secretToken: tokenHolder.Token);
-            logger.LogInformation("Set hook {} to telegram", options.Value.Hook.Enabled);
-        }
+        
     }
 
     public async Task StopAsync(CancellationToken cancellationToken)
