@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Telegram.Bot.Types;
 using TimetableTelegramBot.Telegram;
@@ -7,6 +8,7 @@ namespace TimetableTelegramBot.Controllers;
 [ApiController]
 [Route("[controller]")]
 [Produces("application/json")]
+[AllowAnonymous]
 public class TelegramController(
     TelegramMessageHandler handler,
     TelegramTokenHolder holder

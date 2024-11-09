@@ -25,6 +25,7 @@ public class TelegramMessageHandler(
     {
         try
         {
+            logger.LogInformation("Received update {}", update.Type);
             switch (update.Type)
             {
                 case UpdateType.Message:
