@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Builder;
+﻿using System.Text.Encodings.Web;
+using System.Text.Json;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -82,7 +84,8 @@ services.AddAuthorization(opt =>
 services.AddOptions<SecretOptions>().BindConfiguration("Secret");
 services.AddOptions<Messages>().BindConfiguration("Messages");
 
-services.AddControllers();
+services.AddControllers().AddJsonOptions(e => 
+    e.JsonSerializerOptions.Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping);
 
 services.AddEndpointsApiExplorer();
 services.AddSwaggerGen();
