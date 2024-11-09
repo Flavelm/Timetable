@@ -15,6 +15,7 @@ public class TelegramController(
     ) : ControllerBase
 {
     [HttpPost("update")]
+    [AllowAnonymous]
     public async Task<IActionResult> HandleUpdate(
         [FromHeader(Name = "X-Telegram-Bot-Api-Secret-Token")] string token,
         [FromBody] Update update)
