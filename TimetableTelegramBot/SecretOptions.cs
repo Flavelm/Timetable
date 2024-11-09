@@ -7,4 +7,11 @@ public class SecretOptions
    public required string TelegramToken { get; set; }
    public string? Proxy { get; set; }
    public string Backend { get; set; }
+   public HookSecretOptions? Hook { get; set; } = new();
+}
+
+public class HookSecretOptions
+{
+   public bool Enabled { get; set; } = false;
+   public string Endpoint { get; set; }
 }

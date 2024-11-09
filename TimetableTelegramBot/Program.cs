@@ -57,7 +57,8 @@ services.AddDbContext<UserContext>(opt =>
 });
 
 services
-    .AddTransient<TelegramMessageHandler>()
+    .AddSingleton<TelegramMessageHandler>()
+    .AddSingleton<TelegramTokenHolder>()
     .AddTransient<TelegramUserNotifier>()
     .AddSingleton<CommandList>()
     .AddSingleton<TelegramBotClientFactory>()

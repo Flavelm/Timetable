@@ -21,7 +21,7 @@ public class TelegramMessageHandler(
         _botClient.OnUpdate += OnUpdateAsync;
     }
 
-    private async Task OnUpdateAsync(Update update)
+    public async Task OnUpdateAsync(Update update)
     {
         try
         {

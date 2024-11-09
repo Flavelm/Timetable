@@ -72,6 +72,6 @@ public class HookController(HookContext ctx) : ControllerBase
         ctx.Hook.Remove(first);
         await ctx.SaveChangesAsync();
         
-        return Ok(model);
+        return NoContent();
     }
 }

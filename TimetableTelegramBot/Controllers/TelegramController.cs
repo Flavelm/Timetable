@@ -1,0 +1,27 @@
+using Microsoft.AspNetCore.Mvc;
+using Telegram.Bot.Types;
+using TimetableTelegramBot.Telegram;
+
+namespace TimetableTelegramBot.Controllers;
+
+[ApiController]
+[Route("[controller]")]
+[Produces("application/json")]
+public class TelegramController(
+    TelegramMessageHandler handler,
+    TelegramTokenHolder holder
+    ) : ControllerBase
+{
+    [HttpPost("update")]
+    public async Task<IActionResult> HandleUpdate(
+        [FromHeader(Name = "X-Telegram-Bot-Api-Secret-Token")] string token,
+        [FromBody] Update update)
+    {
+        if (!holder.Validate(token))
+            return Unauthorized();
+        
+        await handler.OnUpdateAsync(update);
+
+        return Ok();
+    }
+}
