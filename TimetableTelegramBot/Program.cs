@@ -36,14 +36,21 @@ builder.Configuration
 
 var services = builder.Services;
 
-void ConfigureLogger(ILoggingBuilder builder)
+void ConfigureLogger(ILoggingBuilder loggingBuilder)
 {
-    builder.AddSimpleConsole(opt =>
+    if (builder.Environment.IsProduction())
+    {
+        loggingBuilder.AddSystemdConsole(opt =>
+        {
+            opt.IncludeScopes = true;
+        });
+        return;
+    }
+    loggingBuilder.AddSimpleConsole(opt =>
     {
         opt.IncludeScopes = true;
         opt.TimestampFormat = "HH:mm:ss ";
     });
-    builder.SetMinimumLevel(LogLevel.Trace);
 }
 
 using var loggerFactory = LoggerFactory.Create(ConfigureLogger);
