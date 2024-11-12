@@ -38,14 +38,14 @@ var services = builder.Services;
 
 void ConfigureLogger(ILoggingBuilder loggingBuilder)
 {
-    if (builder.Environment.IsProduction())
+    /*if (builder.Environment.IsProduction())
     {
         loggingBuilder.AddSystemdConsole(opt =>
         {
             opt.IncludeScopes = true;
         });
         return;
-    }
+    }*/
     loggingBuilder.AddSimpleConsole(opt =>
     {
         opt.IncludeScopes = true;
