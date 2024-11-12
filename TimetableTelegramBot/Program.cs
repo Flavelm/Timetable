@@ -64,10 +64,7 @@ services.AddDbContext<UserContext>(opt =>
     if (builder.Environment.IsDevelopment())
         opt.UseSqlite(builder.Configuration.GetConnectionString("Sqlite"));
     if (builder.Environment.IsProduction())
-        opt.UseMySql(
-            builder.Configuration.GetConnectionString("MariaDb"),
-            new MariaDbServerVersion(new Version(10, 5, 4))
-        );
+        opt.UseNpgsql(builder.Configuration.GetConnectionString("Npgsql"));
 });
 
 services
