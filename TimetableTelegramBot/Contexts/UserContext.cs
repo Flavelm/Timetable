@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using TimetableTelegramBot.Model;
 using TimetableTelegramBot.Model.Filter;
 

@@ -177,9 +177,11 @@ public class FilterCommandAction(
         {
             profile.Settings = new UserSettingsModel
             {
+                Id = Guid.NewGuid(),
                 IsSubscribed = false,
                 EventFilter = eventFilters.ToArray()
             };
+            profile.SettingsId = profile.Settings.Id;
             ctx.Profile.Update(profile);
         }
         else
