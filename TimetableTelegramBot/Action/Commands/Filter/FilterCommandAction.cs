@@ -19,33 +19,33 @@ public class FilterCommandAction(
     UserContext ctx,
     [FromKeyedServices($"{nameof(FilterCommandAction)}_command")] CommandInfo commandInfo,
     IBackendResponseCache cache,
-    IOptions<Messages> messages,
+    IOptions<FilterCommandMessages> messages,
     ITelegramBotClient tg
 ) : PlainTextCommandAction(tg)
 {
     private readonly Dictionary<Role, string> _messageByRole = new(
         new Dictionary<Role, string>
         {
-            { Role.Student, messages.Value.Commands.Filter.FilterByGroup },
-            { Role.Teacher, messages.Value.Commands.Filter.FilterByTeacher },
-            { Role.Room, messages.Value.Commands.Filter.FilterByRoom }
+            { Role.Student, messages.Value.FilterByGroup },
+            { Role.Teacher, messages.Value.FilterByTeacher },
+            { Role.Room, messages.Value.FilterByRoom }
         });
     
     private readonly ReadOnlyDictionary<Role, string> _messageNotFoundByRole = new(
         new Dictionary<Role, string>
         {
-            { Role.Student, messages.Value.Commands.Filter.GroupNotFound },
-            { Role.Teacher, messages.Value.Commands.Filter.TeacherNotFound },
-            { Role.Room, messages.Value.Commands.Filter.RoomNotFound }
+            { Role.Student, messages.Value.GroupNotFound },
+            { Role.Teacher, messages.Value.TeacherNotFound },
+            { Role.Room, messages.Value.RoomNotFound }
         });
     
     private readonly ReadOnlyDictionary<DtoType, string> _messageByMeta = new(
         new Dictionary<DtoType, string>
         {
-            { DtoType.Group, messages.Value.Commands.Filter.FilterByGroupMeta },
-            { DtoType.Teacher, messages.Value.Commands.Filter.FilterByTeacherMeta },
-            { DtoType.Room, messages.Value.Commands.Filter.FilterByRoomMeta },
-            { DtoType.Week, messages.Value.Commands.Filter.FilterByWeeksMeta }
+            { DtoType.Group, messages.Value.FilterByGroupMeta },
+            { DtoType.Teacher, messages.Value.FilterByTeacherMeta },
+            { DtoType.Room, messages.Value.FilterByRoomMeta },
+            { DtoType.Week, messages.Value.FilterByWeeksMeta }
         });
     
     private string FilterToName(EventFilterByLesson filterByLesson)
@@ -95,26 +95,33 @@ public class FilterCommandAction(
         catch (Exception e)
         {
             logger.LogError(e, "Failed to parse arguments");
-            Line(messages.Value.Commands.Filter.IncorrectArguments);
+            Line(messages.Value.IncorrectArguments);
             _ = SendResponseAsync();
+            return;
+        }
+
+        long senderId = Message.From.Id;
+
+        ProfileModel? profile = ctx.Profile
+            .Include(e => e.Settings)
+            .FirstOrDefault(e => ((TelegramProfileModel)e).ProfileId == senderId);
+
+        if (profile is null)
+        {
+            Line(messages.Value.ProfileNotFound);
             return;
         }
 
         if (args is null or { Count: <= 0 })
         {
-            Lines(messages.Value.Commands.Filter.Help);
-            Line(messages.Value.Commands.Filter.CurrentFilters);
-            UserSettingsModel? settings = await ctx.Profile
-                .Include(e => e.Settings)
-                .Where(e => e.Type == ProfileType.Telegram)
-                .Where(e => ((TelegramProfileModel)e).ProfileId == Message.From.Id)
-                .Select(e => e.Settings)
-                .FirstOrDefaultAsync();
+            Lines(messages.Value.Help);
+            Line(messages.Value.CurrentFilters);
+            UserSettingsModel? settings = profile.Settings;
             if (settings is null 
                 or { EventFilter: null } 
                 or { EventFilter.Length: <= 0 })
             {
-                Line(messages.Value.Commands.Filter.NoFilter);
+                Line(messages.Value.NoFilter);
                 _ = SendResponseAsync();
                 return;
             }
@@ -163,26 +170,16 @@ public class FilterCommandAction(
             eventFilters.Add(filter);
         }
         
-        long senderId = Message.From.Id;
-        UserSettingsModel? settingsModel = await ctx.Profile
-            .Include(e => e.Settings)
-            .Where(e => e.Type == ProfileType.Telegram)
-            .Where(e => ((TelegramProfileModel)e).ProfileId == senderId)
-            .Select(e => e.Settings)
-            .FirstOrDefaultAsync();
+        UserSettingsModel? settingsModel = profile.Settings;
 
         if (settingsModel is null)
         {
-            var newSettingsModel = new UserSettingsModel
+            profile.Settings = new UserSettingsModel
             {
-                Profiles = new List<ProfileModel>
-                {
-                    Message.From.ToProfile()
-                },
                 IsSubscribed = false,
                 EventFilter = eventFilters.ToArray()
             };
-            ctx.UserSettings.Add(newSettingsModel);
+            ctx.Profile.Update(profile);
         }
         else
         {
@@ -192,7 +189,7 @@ public class FilterCommandAction(
         
         _ = ctx.SaveChangesAsync();
         
-        Line(messages.Value.Commands.Filter.Successfully);
+        Line(messages.Value.Successfully);
         _ = SendResponseAsync();
     }
 }

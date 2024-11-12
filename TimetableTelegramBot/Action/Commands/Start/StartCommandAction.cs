@@ -1,13 +1,31 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Telegram.Bot;
+using TimetableTelegramBot.Contexts;
+using TimetableTelegramBot.Model;
 
 namespace TimetableTelegramBot.Action.Commands.Start;
 
-public class StartCommandAction(ITelegramBotClient tg, IOptions<Messages> messages) : PlainTextCommandAction(tg)
+public class StartCommandAction(ITelegramBotClient tg, UserContext context, IOptions<Messages> messages) : PlainTextCommandAction(tg)
 {   
     public override async Task ExecuteAsync()
     {
         ReplyText.AppendJoin('\n', messages.Value.Commands.Start.Welcome);
+        
+        if (Message.From != null)
+        {
+            ProfileModel? profileModel = 
+                await context.Profile
+                .FirstOrDefaultAsync(e =>
+                    e.Type == ProfileType.Telegram
+                    && ((TelegramProfileModel)e).ProfileId == Message.From.Id);
+            if (profileModel is null)
+            {
+                context.AddAsync(Message.From.ToProfile());
+                context.SaveChangesAsync();
+            }
+        }
+        
         await SendResponseAsync();
     }
 }

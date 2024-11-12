@@ -96,6 +96,7 @@ public class FilterCommandMessages
     public string TeacherNotFound { get; set; }
     public string RoomNotFound { get; set; }
     public string Successfully { get; set; }
+    public string ProfileNotFound { get; set; }
 }
 
 public class StartCommandMessages

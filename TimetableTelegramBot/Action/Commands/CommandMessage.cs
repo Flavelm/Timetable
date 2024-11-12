@@ -56,6 +56,7 @@ public static class MessageExtensions
     {
         return new TelegramProfileModel
         {
+            CreatedTimestamp = DateTime.Now,
             ProfileId = user.Id,
             Username = user.Username,
             FirstName = user.FirstName,
