@@ -178,6 +178,7 @@ public class FilterCommandAction(
             var newSettings = new UserSettingsModel
             {
                 Id = Guid.NewGuid(),
+                Profiles = [profile],
                 IsSubscribed = false,
                 EventFilter = eventFilters.ToArray()
             };
