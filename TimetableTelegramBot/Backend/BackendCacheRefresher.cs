@@ -49,9 +49,12 @@ public class BackendCacheRefresher(ILogger<BackendCacheRefresher> logger, Backen
 
     public async Task RefreshCacheAsync(CancellationToken cancellationToken)
     {
-        TimeSpan difference = DateTime.Now - _lastReceiveTime;
-        if (difference < TimeSpan.FromSeconds(30)) //rate limit
-            return; 
+        lock (_timetableDtos)
+        {
+            TimeSpan difference = DateTime.Now - _lastReceiveTime;
+            if (difference < TimeSpan.FromSeconds(30)) //rate limit
+                return; 
+        }
         
         logger.LogInformation("Refreshing cache");
         
