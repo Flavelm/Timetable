@@ -1,10 +1,10 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Telegram.Bot.Types;
-using Telegram.Bot.Types.Enums;
 using TimetableTelegramBot.Contexts;
 using TimetableTelegramBot.Model;
 
@@ -74,9 +74,15 @@ public class CommandList(
             logger.LogInformation("Received an unknown message type {}", messageText);
             return;
         }
-        if (_lastMatches.TryGetValue(messageText, out CommandInfo? cmd) && cmd is { } ncmd)
+
+        string? cacheKey = messageText.Split(" ").FirstOrDefault();
+        if (cacheKey is null)
+            throw new UnreachableException("Key for command cache is null");
+        
+        if (_lastMatches.TryGetValue(cacheKey, out CommandInfo? cmd) && cmd is { } ncmd)
         {
             await ExecuteActionAsync(update, ncmd);
+            return;
         }
         foreach (CommandInfo command in _commands)
         {
@@ -84,7 +90,7 @@ public class CommandList(
             if (Regex.IsMatch(withOutSymbol, command.Regex))
             {
                 await ExecuteActionAsync(update, command);
-                _lastMatches.Add(messageText, command);
+                _lastMatches.Add(cacheKey, command);
                 return;
             }
         }
