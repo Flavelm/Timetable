@@ -21,8 +21,8 @@ public class StartCommandAction(ITelegramBotClient tg, UserContext context, IOpt
                     && ((TelegramProfileModel)e).ProfileId == Message.From.Id);
             if (profileModel is null)
             {
-                context.AddAsync(Message.From.ToProfile());
-                context.SaveChangesAsync();
+                await context.AddAsync(Message.From.ToProfile());
+                await context.SaveChangesAsync();
             }
         }
         
