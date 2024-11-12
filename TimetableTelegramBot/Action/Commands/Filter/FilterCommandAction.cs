@@ -104,8 +104,12 @@ public class FilterCommandAction(
         {
             Lines(messages.Value.Commands.Filter.Help);
             Line(messages.Value.Commands.Filter.CurrentFilters);
-            UserSettingsModel? settings = await ctx.UserSettings
-                .FirstOrDefaultAsync(e => e.TelegramId == Message.From.Id);
+            UserSettingsModel? settings = await ctx.Profile
+                .Include(e => e.Settings)
+                .Where(e => e.Type == ProfileType.Telegram)
+                .Where(e => ((TelegramProfileModel)e).ProfileId == Message.From.Id)
+                .Select(e => e.Settings)
+                .FirstOrDefaultAsync();
             if (settings is null 
                 or { EventFilter: null } 
                 or { EventFilter.Length: <= 0 })
@@ -160,13 +164,21 @@ public class FilterCommandAction(
         }
         
         long senderId = Message.From.Id;
-        UserSettingsModel? settingsModel = await ctx.UserSettings.FirstOrDefaultAsync(e => e.TelegramId == senderId);
+        UserSettingsModel? settingsModel = await ctx.Profile
+            .Include(e => e.Settings)
+            .Where(e => e.Type == ProfileType.Telegram)
+            .Where(e => ((TelegramProfileModel)e).ProfileId == senderId)
+            .Select(e => e.Settings)
+            .FirstOrDefaultAsync();
 
         if (settingsModel is null)
         {
             var newSettingsModel = new UserSettingsModel
             {
-                TelegramId = senderId,
+                Profiles = new List<ProfileModel>
+                {
+                    Message.From.ToProfile()
+                },
                 IsSubscribed = false,
                 EventFilter = eventFilters.ToArray()
             };

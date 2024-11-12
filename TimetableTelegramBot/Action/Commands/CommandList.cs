@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Text.RegularExpressions;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Telegram.Bot.Types;
@@ -22,6 +23,39 @@ public class CommandList(
     {
         _commands.AddRange(addCommands);
     }
+
+    private async Task ExecuteActionAsync(Update update, CommandInfo command)
+    {
+        using var scope = scopeFactory.CreateScope();
+        ICommandAction action = 
+            scope.ServiceProvider.GetRequiredKeyedService<ICommandAction>($"{command.Action}_command_action");
+        UserContext context = 
+            scope.ServiceProvider.GetRequiredService<UserContext>();
+        try
+        {
+            CommandMessage? cm = update.ToCommandMessage();
+            if (cm == null)
+                return;
+            action.Configure(
+                cm, 
+                new Lazy<UserSettingsModel?>(() => 
+                    cm.From is not null
+                        ? context.Profile
+                            .Include(e => e.Settings)
+                            .Where(e => e.Type == ProfileType.Telegram)
+                            .Where(e => ((TelegramProfileModel)e).ProfileId == cm.From.Id)
+                            .Select(e => e.Settings)
+                            .FirstOrDefault()
+                        : null
+                )
+            );
+            await action.ExecuteAsync();
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error executing command {} {}", command.Name, ex);
+        }
+    }
     
     public async Task ExecuteAsync(Update update)
     {
@@ -42,61 +76,14 @@ public class CommandList(
         }
         if (_lastMatches.TryGetValue(messageText, out CommandInfo? cmd) && cmd is { } ncmd)
         {
-            using var scope = scopeFactory.CreateScope();
-            ICommandAction action = 
-                scope.ServiceProvider.GetRequiredKeyedService<ICommandAction>($"{ncmd.Action}_command_action");
-            UserContext context = 
-                scope.ServiceProvider.GetRequiredService<UserContext>();
-            try
-            {
-                CommandMessage? cm = update.ToCommandMessage();
-                if (cm == null)
-                    return;
-                action.Configure(
-                    cm, 
-                    new Lazy<UserSettingsModel?>(() => 
-                        cm.From is not null
-                            ? context.UserSettings.FirstOrDefault(e => e.TelegramId == cm.From.Id)
-                            : null
-                    )
-                );
-                await action.ExecuteAsync();
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Error executing command {} {}", ncmd.Name, ex);
-            }
-            return;
+            await ExecuteActionAsync(update, ncmd);
         }
         foreach (CommandInfo command in _commands)
         {
             string withOutSymbol = messageText.StartsWith(command.Symbol) ? messageText.Substring(1) : messageText;
             if (Regex.IsMatch(withOutSymbol, command.Regex))
             {
-                try
-                {
-                    using var scope = scopeFactory.CreateScope();
-                    ICommandAction action =
-                        scope.ServiceProvider.GetRequiredKeyedService<ICommandAction>($"{command.Action}_command_action");
-                    UserContext context = 
-                        scope.ServiceProvider.GetRequiredService<UserContext>();
-                    CommandMessage? cm = update.ToCommandMessage();
-                    if (cm == null)
-                        return;
-                    action.Configure(
-                        cm,
-                        new Lazy<UserSettingsModel?>(() => 
-                            cm.From is not null
-                                ? context.UserSettings.FirstOrDefault(e => e.TelegramId == cm.From.Id)
-                                : null
-                        )
-                    );
-                    await action.ExecuteAsync();
-                }
-                catch (Exception ex)
-                {
-                    logger.LogError(ex, "Error executing command {} {}", command.Name, ex);
-                }
+                await ExecuteActionAsync(update, command);
                 _lastMatches.Add(messageText, command);
                 return;
             }

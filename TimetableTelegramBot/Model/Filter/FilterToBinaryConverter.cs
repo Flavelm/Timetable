@@ -24,7 +24,7 @@ public class FilterToBinaryConverter
     public static IEventFilter[]? Convert(byte[]? bFilters)
     {
         if (bFilters is null || bFilters.Length == 0)
-            return [];
+            return null;
         
         int filtersCount = BitConverter.ToInt32(bFilters, 0);
         

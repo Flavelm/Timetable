@@ -20,7 +20,7 @@ public class TimetableController(
     TelegramUserNotifier notifier) : ControllerBase
 {
     [HttpPost]
-    public IActionResult Post([FromBody] IUpdate update)
+    public async Task<IActionResult> Post([FromBody] IUpdate update)
     {
         logger.LogInformation("Received update {}", update.Type);
 
@@ -31,8 +31,8 @@ public class TimetableController(
             
             string fileName = $"dumps/{DateTime.Now:s}_{update.Type}";
 
-            using FileStream fileStream = System.IO.File.Open(fileName, FileMode.CreateNew);
-            JsonSerializer.SerializeAsync(fileStream, update, new JsonSerializerOptions
+            await using FileStream fileStream = System.IO.File.Open(fileName, FileMode.CreateNew);
+            await JsonSerializer.SerializeAsync(fileStream, update, new JsonSerializerOptions
             {
                 Encoder = JavaScriptEncoder.Create(UnicodeRanges.BasicLatin, UnicodeRanges.Cyrillic),
                 WriteIndented = true

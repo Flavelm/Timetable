@@ -8,7 +8,7 @@ namespace TimetableTelegramBot.Model;
 public class UserSettingsModel
 {
     [Key] public Guid Id { get; set; }
-    public long TelegramId { get; set; }
+    public ICollection<ProfileModel> Profiles { get; set; }
     public bool IsSubscribed { get; set; }
     public IEventFilter[]? EventFilter { get; set; }
 }

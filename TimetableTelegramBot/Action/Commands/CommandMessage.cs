@@ -1,5 +1,6 @@
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
+using TimetableTelegramBot.Model;
 
 namespace TimetableTelegramBot.Action.Commands;
 
@@ -48,6 +49,17 @@ public static class MessageExtensions
             Chat = query.Message.Chat,
             From = query.From,
             Text = query.Data
+        };
+    }
+    
+    public static TelegramProfileModel ToProfile(this User user)
+    {
+        return new TelegramProfileModel
+        {
+            ProfileId = user.Id,
+            Username = user.Username,
+            FirstName = user.FirstName,
+            LastName = user.LastName
         };
     }
 }
