@@ -15,7 +15,7 @@ namespace TimetableTelegramBot.Controllers;
 [Produces("application/json")]
 public class TimetableController(
     ILogger<TimetableController> logger,
-    BackendCacheRefresher refresher,
+    IBackendResponseCache refresher,
     IConfiguration configuration,
     TelegramUserNotifier notifier) : ControllerBase
 {

@@ -57,7 +57,7 @@ using var loggerFactory = LoggerFactory.Create(ConfigureLogger);
 
 ILogger<Program> logger = loggerFactory.CreateLogger<Program>();
 
-services.AddLogging(ConfigureLogger);
+//services.AddLogging(ConfigureLogger);
 
 services.AddDbContext<UserContext>(opt =>
 {
@@ -77,8 +77,7 @@ services
     .AddSingleton<CommandList>()
     .AddSingleton<TelegramBotClientFactory>()
     .AddSingleton<IBackendResponseCache, BackendCacheRefresher>()
-    .AddHostedService<BackendCacheRefresher>(sp => (BackendCacheRefresher)sp.GetRequiredService<IBackendResponseCache>())
-    .AddSingleton<BackendCacheRefresher>(sp => (BackendCacheRefresher)sp.GetRequiredService<IBackendResponseCache>())
+    .AddHostedService<IBackendResponseCache>(sp => sp.GetRequiredService<IBackendResponseCache>())
     .AddSingleton<ITelegramBotClient>(sp => sp.GetRequiredService<TelegramBotClientFactory>().Create())
     .AddHostedService<TelegramService>();
 
