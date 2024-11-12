@@ -109,6 +109,7 @@ public class FilterCommandAction(
         if (profile is null)
         {
             Line(messages.Value.ProfileNotFound);
+            _ = SendResponseAsync();
             return;
         }
 

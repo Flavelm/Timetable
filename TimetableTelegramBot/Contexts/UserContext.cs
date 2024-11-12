@@ -24,8 +24,7 @@ public sealed class UserContext : DbContext
         modelBuilder.Entity<UserSettingsModel>()
             .HasMany(e => e.Profiles)
             .WithOne(e => e.Settings)
-            .HasForeignKey(e => e.SettingsId)
-            .IsRequired();
+            .HasForeignKey(e => e.SettingsId);
         modelBuilder.Entity<UserSettingsModel>().Property(e => e.EventFilter)
             .HasConversion(
                 e => FilterToBinaryConverter.Convert(e),
