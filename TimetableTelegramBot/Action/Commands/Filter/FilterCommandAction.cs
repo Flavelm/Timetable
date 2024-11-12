@@ -175,13 +175,14 @@ public class FilterCommandAction(
 
         if (settingsModel is null)
         {
-            profile.Settings = new UserSettingsModel
+            var newSettings = new UserSettingsModel
             {
                 Id = Guid.NewGuid(),
                 IsSubscribed = false,
                 EventFilter = eventFilters.ToArray()
             };
-            profile.SettingsId = profile.Settings.Id;
+            ctx.UserSettings.Add(newSettings);
+            profile.SettingsId = newSettings.Id;
             ctx.Profile.Update(profile);
         }
         else
