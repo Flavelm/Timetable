@@ -85,6 +85,8 @@ public class TelegramUserNotifier(
                 }
             }
         }
+        
+        logger.LogInformation("Notification {} users", updates.Count);
 
         HashSet<string> groups = new HashSet<string>();
         HashSet<long> users = new HashSet<long>();
@@ -127,8 +129,8 @@ public class TelegramUserNotifier(
             await telegramBot.SendMessage(userRelatedUpdate.Key, text.ToString());
         }
         
-        logger.LogInformation("Notified users {}", string.Join(" ", users));
-        logger.LogInformation("Notified groups {}", string.Join(" ", groups));
+        logger.LogInformation("Notified users ({})", users.Count);
+        logger.LogInformation("Notified groups ({})", groups.Count);
     }
 
     public async Task NotifyUsersAsync(long[] telegramIds, string text)

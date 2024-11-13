@@ -68,14 +68,14 @@ services.AddDbContext<UserContext>(opt =>
 });
 
 services
+    .AddTransient<TelegramUserNotifier>()
     .AddSingleton<TelegramMessageHandler>()
     .AddSingleton<TelegramTokenHolder>()
-    .AddTransient<TelegramUserNotifier>()
     .AddSingleton<CommandList>()
     .AddSingleton<TelegramBotClientFactory>()
     .AddSingleton<IBackendResponseCache, BackendCacheRefresher>()
-    .AddHostedService<IBackendResponseCache>(sp => sp.GetRequiredService<IBackendResponseCache>())
     .AddSingleton<ITelegramBotClient>(sp => sp.GetRequiredService<TelegramBotClientFactory>().Create())
+    .AddHostedService<IBackendResponseCache>(sp => sp.GetRequiredService<IBackendResponseCache>())
     .AddHostedService<TelegramService>();
 
 services.AddAuthentication()
