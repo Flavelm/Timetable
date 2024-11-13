@@ -100,23 +100,53 @@ public class TelegramUserNotifier(
             switch (userRelatedUpdate.Value)
             {
                 case { Type: DtoType.Timetable } differenceList:
-                    foreach (var timetableDto in differenceList.Cast<TimetableLessonDto>().Removed)
+                    List<TimetableLessonDto> added = differenceList.Cast<TimetableLessonDto>().Added;
+                    List<TimetableLessonDto> removed = differenceList.Cast<TimetableLessonDto>().Removed;
+                    //From To
+                    Dictionary<TimetableLessonDto, TimetableLessonDto?> replaced =
+                        added.ToDictionary(
+                            e => e,
+                            e => removed.FirstOrDefault(i => i.GroupName == e.GroupName 
+                                                             && i.OrdinalNumber == e.OrdinalNumber
+                                                             && i.Date == e.Date)
+                        );
+                    
+                    foreach (var timetableDto in replaced)
                     {
+                        if (timetableDto.Value is null)
+                            continue;
                         text.AppendFormat(
-                            string.Join('\n', messages.Value.Broadcast.Lesson.Removed),
+                            string.Join('\n', messages.Value.Broadcast.Lesson.Replaced),
+                            timetableDto.Key.OrdinalNumber,
+                            timetableDto.Value.SubjectName,
+                            timetableDto.Key.SubjectName,
+                            timetableDto.Key.Date
+                            );
+                        groups.Add(timetableDto.Key.GroupName);
+                    }
+                    
+                    text.AppendLine();
+                    foreach (var timetableDto in removed)
+                    {
+                        if (replaced.ContainsKey(timetableDto) || replaced.ContainsValue(timetableDto))
+                            continue;
+                        text.AppendFormat(
+                            string.Join('\n', messages.Value.Broadcast.Lesson.Added),
+                            timetableDto.OrdinalNumber,
                             timetableDto.SubjectName,
-                            timetableDto.Date,
-                            timetableDto.OrdinalNumber);
+                            timetableDto.Date);
                         groups.Add(timetableDto.GroupName);
                     }
 
                     text.AppendLine();
-                    foreach (var timetableDto in differenceList.Cast<TimetableLessonDto>().Added)
+                    foreach (var timetableDto in added)
                     {
+                        if (replaced.ContainsKey(timetableDto) || replaced.ContainsValue(timetableDto))
+                            continue;
                         text.AppendFormat(
-                            string.Join('\n', messages.Value.Broadcast.Lesson.Added),
-                            timetableDto.SubjectName,
+                            string.Join('\n', messages.Value.Broadcast.Lesson.Removed),
                             timetableDto.OrdinalNumber,
+                            timetableDto.SubjectName,
                             timetableDto.Date);
                         groups.Add(timetableDto.GroupName);
                     }
