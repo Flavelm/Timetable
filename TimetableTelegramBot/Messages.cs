@@ -116,9 +116,9 @@ public class BroadcastMessages
 
 public class LessonMessages
 {
-    public object[] Removed { get; set; }
-    public object[] Added { get; set; }
-    public object[] Replaced { get; set; }
+    public string[] Removed { get; set; }
+    public string[] Added { get; set; }
+    public string[] Replaced { get; set; }
 }
 
 
