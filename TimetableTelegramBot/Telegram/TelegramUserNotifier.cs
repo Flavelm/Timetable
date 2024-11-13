@@ -109,6 +109,8 @@ public class TelegramUserNotifier(
                             timetableDto.OrdinalNumber);
                         groups.Add(timetableDto.GroupName);
                     }
+
+                    text.AppendLine();
                     foreach (var timetableDto in differenceList.Cast<TimetableLessonDto>().Added)
                     {
                         text.AppendFormat(
@@ -126,7 +128,7 @@ public class TelegramUserNotifier(
                     throw new NotSupportedException("Unsupported type of IUpdate");
             }
             
-            await telegramBot.SendMessage(userRelatedUpdate.Key, text.ToString());
+            _ = telegramBot.SendMessage(userRelatedUpdate.Key, text.ToString());
         }
         
         logger.LogInformation("Notified users ({})", users.Count);
