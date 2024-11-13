@@ -40,9 +40,9 @@ public class TimetableController(
             logger.LogInformation("Saving dump to {}", fileName);
         }
         
-        _ = notifier.NotifyAboutUpdateAsync(update);
+        await notifier.NotifyAboutUpdateAsync(update);
 
-        _ = refresher.RefreshCacheAsync(default);
+        await refresher.RefreshCacheAsync(default);
         
         return Ok();
     }

@@ -52,7 +52,7 @@ public class BackendCacheRefresher(ILogger<BackendCacheRefresher> logger, Backen
         lock (_timetableDtos)
         {
             TimeSpan difference = DateTime.Now - _lastReceiveTime;
-            if (difference < TimeSpan.FromSeconds(30)) //rate limit
+            if (difference < TimeSpan.FromMinutes(5)) //rate limit
                 return; 
         }
         
