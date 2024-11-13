@@ -10,6 +10,6 @@ public class AboutCommandAction(ITelegramBotClient tg, IOptions<Messages> messag
     {
         ReplyText.AppendJoin('\n', messages.Value.Commands.About.Message);
         ParseMode = ParseMode.Markdown;
-        await SendResponseAsync();
+        await FlushAsync();
     }
 }

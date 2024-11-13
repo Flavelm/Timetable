@@ -26,6 +26,6 @@ public class StartCommandAction(ITelegramBotClient tg, UserContext context, IOpt
             }
         }
         
-        await SendResponseAsync();
+        await FlushAsync();
     }
 }

@@ -8,6 +8,6 @@ public class PrivacyCommandAction(ITelegramBotClient tg, IOptions<Messages> mess
     public override async Task ExecuteAsync()
     {
         Line("Everything is secret, even the privacy policy");
-        await SendResponseAsync();
+        await FlushAsync();
     }
 }

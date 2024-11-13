@@ -192,7 +192,7 @@ public class FilterCommandAction(
             ctx.UserSettings.Update(settingsModel);
         }
         
-        _ = ctx.SaveChangesAsync();
+        await ctx.SaveChangesAsync();
         
         Line(messages.Value.Successfully);
         _ = SendResponseAsync();
