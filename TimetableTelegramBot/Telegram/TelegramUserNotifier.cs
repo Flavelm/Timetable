@@ -102,14 +102,11 @@ public class TelegramUserNotifier(
                 case { Type: DtoType.Timetable } differenceList:
                     List<TimetableLessonDto> added = differenceList.Cast<TimetableLessonDto>().Added;
                     List<TimetableLessonDto> removed = differenceList.Cast<TimetableLessonDto>().Removed;
-                    //From To
-                    Dictionary<TimetableLessonDto, TimetableLessonDto?> replaced =
-                        added.ToDictionary(
-                            e => e,
-                            e => removed.FirstOrDefault(i => i.GroupName == e.GroupName 
-                                                             && i.OrdinalNumber == e.OrdinalNumber
-                                                             && i.Date == e.Date)
-                        );
+                    //<From To>
+                    Dictionary<TimetableLessonDto, TimetableLessonDto?> replaced = added
+                            .Select(AsKeyValuePair)
+                            .Where(e => e.Value != default)
+                            .ToDictionary(e => e.Key, e => e.Value);
                     
                     foreach (var timetableDto in replaced)
                     {
@@ -126,7 +123,7 @@ public class TelegramUserNotifier(
                     }
                     
                     text.AppendLine();
-                    foreach (var timetableDto in removed)
+                    foreach (var timetableDto in added)
                     {
                         if (replaced.ContainsKey(timetableDto) || replaced.ContainsValue(timetableDto))
                             continue;
@@ -139,7 +136,7 @@ public class TelegramUserNotifier(
                     }
 
                     text.AppendLine();
-                    foreach (var timetableDto in added)
+                    foreach (var timetableDto in removed)
                     {
                         if (replaced.ContainsKey(timetableDto) || replaced.ContainsValue(timetableDto))
                             continue;
@@ -151,6 +148,14 @@ public class TelegramUserNotifier(
                         groups.Add(timetableDto.GroupName);
                     }
                     break;
+                
+                    KeyValuePair<TimetableLessonDto, TimetableLessonDto?> AsKeyValuePair(TimetableLessonDto e)
+                    {
+                        return new KeyValuePair<TimetableLessonDto, TimetableLessonDto?>(e, removed.FirstOrDefault(i =>
+                            i.GroupName == e.GroupName
+                            && i.OrdinalNumber == e.OrdinalNumber
+                            && i.Date == e.Date));
+                    }
                 case { Type: not DtoType.Timetable } differenceList:
                     //TODO
                     break;
@@ -163,6 +168,7 @@ public class TelegramUserNotifier(
         
         logger.LogInformation("Notified users ({})", users.Count);
         logger.LogInformation("Notified groups ({})", groups.Count);
+        return;
     }
 
     public async Task NotifyUsersAsync(long[] telegramIds, string text)
