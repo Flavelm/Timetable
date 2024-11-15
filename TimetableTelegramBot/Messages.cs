@@ -4,6 +4,7 @@ public class Messages
 {
     public string InternalError { get; set; }
     public string InternalErrorAdmin { get; set; }
+    public string IncorrectArguments { get; set; }
     public CommandMessages Commands { get; set; }
     public BroadcastMessages Broadcast { get; set; }
     public BackendMessages Backend { get; set; }
@@ -91,7 +92,6 @@ public class FilterCommandMessages
     public string FilterByTeacherMeta { get; set; }
     public string FilterByRoomMeta { get; set; }
     public string FilterByWeeksMeta { get; set; }
-    public string IncorrectArguments { get; set; }
     public string GroupNotFound { get; set; }
     public string TeacherNotFound { get; set; }
     public string RoomNotFound { get; set; }

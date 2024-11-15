@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace TimetableTelegramBot.Action.Commands;
@@ -11,7 +12,7 @@ public static class CommandInfoExtensions
             return new Dictionary<string, string>();
         
         string? textWithoutSymbol = text.StartsWith(commandInfo.Symbol) ? text.Substring(1) : text;
-        string[] split = textWithoutSymbol.Split(" ");
+        string[] split = textWithoutSymbol.SplitWithQuotationMark(' ');
         
         List<string> args = (Regex.IsMatch(split[0], commandInfo.Regex) ? split.Skip(1) : split).ToList();
         
@@ -50,5 +51,52 @@ public static class CommandInfoExtensions
                 throw new FormatException($"Required argument {arg} not found");
 
         return values;
+    }
+
+    private static string[] SplitWithQuotationMark(this string str, char symbol)
+    {
+        List<StringBuilder> result = [];
+
+        StringBuilder pieceOfStr = new StringBuilder();
+        bool isInQuotation = false;
+        bool isEscaping = false;
+        foreach (var charInStr in str)
+        {
+            if (charInStr == '\\')
+            {
+                isEscaping = true;
+                continue;
+            }
+
+            if (isEscaping)
+            {
+                pieceOfStr.Append(charInStr != 'n' ? charInStr : Environment.NewLine);
+                isEscaping = false;
+                continue;
+            }
+
+            if (charInStr is '"' or '\'')
+            {
+                isInQuotation = !isInQuotation;
+                continue;
+            }
+            
+            if (isInQuotation)
+            {
+                pieceOfStr.Append(charInStr);
+                continue;
+            } 
+
+            if (charInStr == symbol)
+            {
+                result.Add(pieceOfStr);
+                pieceOfStr = new StringBuilder();
+                continue;
+            }
+            
+            pieceOfStr.Append(charInStr);
+        }
+
+        return result.Select(e => e.ToString()).ToArray();
     }
 }

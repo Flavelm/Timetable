@@ -20,6 +20,7 @@ public class FilterCommandAction(
     [FromKeyedServices($"{nameof(FilterCommandAction)}_command")] CommandInfo commandInfo,
     IBackendResponseCache cache,
     IOptions<FilterCommandMessages> messages,
+    IOptions<Messages> gMessages,
     ITelegramBotClient tg
 ) : PlainTextCommandAction(tg)
 {
@@ -95,7 +96,7 @@ public class FilterCommandAction(
         catch (Exception e)
         {
             logger.LogError(e, "Failed to parse arguments");
-            Line(messages.Value.IncorrectArguments);
+            Line(gMessages.Value.IncorrectArguments);
             _ = SendResponseAsync();
             return;
         }
