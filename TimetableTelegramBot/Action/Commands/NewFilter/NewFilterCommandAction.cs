@@ -108,7 +108,7 @@ public class NewFilterCommandAction(
     
     private void TeacherOrRoomRoleConstructor(IDictionary<string, string> args)
     {
-        Line("По");
+        Line(cmdMessages.Value.NotImplemented);
     }
 
     private void NoRole()
