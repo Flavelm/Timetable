@@ -30,14 +30,26 @@ public abstract class PlainTextCommandAction(ITelegramBotClient tg) : ICommandAc
     
     protected void Line(string? text = null) => ReplyText.AppendLine(text);
     protected void Lines(params string[] text) => ReplyText.AppendLine(string.Join(Environment.NewLine, text));
-    
-    protected void NextButtonRow() => Buttons.Add([]);
+
+    protected void NextButtonRow()
+    {
+        switch (Buttons.Count)
+        {
+            case 0:
+                Buttons.Add([]);
+                break;
+            case > 0:
+                if (Buttons[^1].Count != 0)
+                    Buttons.Add([]);
+                break;
+        }
+    }
 
     protected void BtnCallback(string text, string callbackData, bool newLine = false)
     {
         if (Buttons.Count == 0)
             NextButtonRow();
-        if (Buttons.Count != 1 && newLine) 
+        if (newLine) 
             NextButtonRow();
         Buttons[^1].Add(InlineKeyboardButton.WithCallbackData(text, callbackData));
     }
