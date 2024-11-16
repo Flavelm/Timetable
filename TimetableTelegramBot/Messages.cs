@@ -21,6 +21,7 @@ public class BackendMessages
 public class CommandMessages
 {
     public StartCommandMessages Start { get; set; }
+    public NewFilterCommandMessages NewFilter { get; set; }
     public FilterCommandMessages Filter { get; set; }
     public SubscribeCommandMessages Subscribe { get; set; }
     public TimetableCommandMessages Timetable { get; set; }
@@ -79,6 +80,31 @@ public class MoodleMessages
     public string Meeting { get; set; }
     public string MeetingRecord { get; set; }
 }
+
+public class NewFilterCommandMessages
+{
+    public string NotImplemented { get; set; }
+    public string GroupNotFound { get; set; }
+    public NewFilterCommandSelectMessages Select { get; set; }
+    public NewFilterCommandRolesMessages Roles { get; set; }
+}
+
+public class NewFilterCommandSelectMessages
+{
+    public string Role { get; set; }
+    public string AdmissionYear { get; set; }
+    public string СourseName { get; set; }
+    public string Group { get; set; }
+}
+
+public class NewFilterCommandRolesMessages
+{
+    public string Student { get; set; }
+    public string Teacher { get; set; }
+    public string Room { get; set; }
+}
+
+
 
 public class FilterCommandMessages
 {
