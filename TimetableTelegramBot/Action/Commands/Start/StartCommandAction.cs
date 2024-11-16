@@ -6,7 +6,10 @@ using TimetableTelegramBot.Model;
 
 namespace TimetableTelegramBot.Action.Commands.Start;
 
-public class StartCommandAction(ITelegramBotClient tg, UserContext context, IOptions<Messages> messages) : PlainTextCommandAction(tg)
+public class StartCommandAction(
+    ITelegramBotClient tg,
+    UserContext context,
+    IOptions<Messages> messages) : PlainTextCommandAction(tg)
 {   
     public override async Task ExecuteAsync()
     {

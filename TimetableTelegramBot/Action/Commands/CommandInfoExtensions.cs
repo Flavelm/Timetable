@@ -14,7 +14,9 @@ public static class CommandInfoExtensions
         string? textWithoutSymbol = text.StartsWith(commandInfo.Symbol) ? text.Substring(1) : text;
         string[] split = textWithoutSymbol.SplitWithQuotationMark(' ');
         
-        List<string> args = (Regex.IsMatch(split[0], commandInfo.Regex) ? split.Skip(1) : split).ToList();
+        List<string> args = [];
+        if (split.Length != 0)
+            args = (Regex.IsMatch(split[0], commandInfo.Regex) ? split.Skip(1) : split).ToList();
         
         if (args.Count % 2 != 0 || commandInfo.Arguments is not { Count: > 0 })
             return new Dictionary<string, string>();
@@ -38,6 +40,7 @@ public static class CommandInfoExtensions
             }
             if (!values.TryAdd(argument, arg))
                 values[argument] = arg;
+            argument = null;
             CONTINUE: ;
         }
         
@@ -51,6 +54,45 @@ public static class CommandInfoExtensions
                 throw new FormatException($"Required argument {arg} not found");
 
         return values;
+    }
+
+    public static string ToText(this CommandInfo commandInfo, IDictionary<string, string>? dictArgs = null, params string[][] args)
+    {
+        StringBuilder builder = new StringBuilder();
+
+        builder.Append(commandInfo.Symbol);
+        builder.Append(commandInfo.Name);
+        builder.Append(' ');
+
+        if (dictArgs == null)
+            dictArgs = new Dictionary<string, string>(0);
+
+        void AddToBuilder(KeyValuePair<string, string> keyValuePair)
+        {
+            builder.Append(keyValuePair.Key);
+            builder.Append(' ');
+            if (keyValuePair.Value.Contains(' '))
+                builder.Append('"');
+            builder.Append(keyValuePair.Value);
+            if (keyValuePair.Value.Contains(' '))
+                builder.Append('"');
+        }
+        
+        foreach (var keyPair in dictArgs)
+        {
+            AddToBuilder(keyPair);
+            builder.Append(' ');
+        }
+        
+        foreach (var keyPair in args)
+        {
+            if (keyPair.Length != 2)
+                throw new ArgumentException();
+            AddToBuilder(new(keyPair[0], keyPair[1]));
+            builder.Append(' ');
+        }
+        
+        return builder.ToString();
     }
 
     private static string[] SplitWithQuotationMark(this string str, char symbol)
@@ -96,6 +138,9 @@ public static class CommandInfoExtensions
             
             pieceOfStr.Append(charInStr);
         }
+        
+        if (pieceOfStr.Length != 0)
+            result.Add(pieceOfStr);
 
         return result.Select(e => e.ToString()).ToArray();
     }

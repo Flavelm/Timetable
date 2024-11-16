@@ -15,7 +15,7 @@ public abstract class PlainTextCommandAction(ITelegramBotClient tg) : ICommandAc
     protected StringBuilder ReplyText { get; } = new();
     protected ITelegramBotClient Client { get; } = tg;
 
-    protected ParseMode ParseMode { get; set; } = ParseMode.Markdown;
+    protected ParseMode ParseMode { get; set; } = ParseMode.Html;
     protected CommandMessage Message { get; private set; }
     protected List<List<InlineKeyboardButton>> Buttons => _lazyButtons ??= new List<List<InlineKeyboardButton>>();
     protected UserSettingsModel? UserSettings => _lazyUserSettingsModel.Value;
@@ -27,13 +27,20 @@ public abstract class PlainTextCommandAction(ITelegramBotClient tg) : ICommandAc
     }
     
     public abstract Task ExecuteAsync();
-    public void Configure(Message message, UpdateType updateType, Lazy<UserSettingsModel?> settingsModel)
-    {
-        throw new NotImplementedException();
-    }
-
+    
     protected void Line(string? text = null) => ReplyText.AppendLine(text);
     protected void Lines(params string[] text) => ReplyText.AppendLine(string.Join(Environment.NewLine, text));
+    
+    protected void NextButtonRow() => Buttons.Add([]);
+
+    protected void BtnCallback(string text, string callbackData, bool newLine = false)
+    {
+        if (Buttons.Count == 0)
+            NextButtonRow();
+        if (Buttons.Count != 1 && newLine) 
+            NextButtonRow();
+        Buttons[^1].Add(InlineKeyboardButton.WithCallbackData(text, callbackData));
+    }
 
     protected async Task FlushAsync()
     {

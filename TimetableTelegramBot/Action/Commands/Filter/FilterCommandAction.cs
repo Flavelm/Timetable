@@ -74,7 +74,7 @@ public class FilterCommandAction(
         switch (role)
         {
             case Role.Student: dto = cache.Groups.FirstOrDefault(e => e.Name == name); break;
-            case Role.Teacher: dto = cache.Teachers.FirstOrDefault(e => e.Name.Contains(name)); break;
+            case Role.Teacher: dto = cache.Teachers.FirstOrDefault(e => name.Contains(e.Name)); break;
             case Role.Room: dto = cache.Rooms.FirstOrDefault(e => e.Name == name); break;
         }
 
@@ -196,6 +196,6 @@ public class FilterCommandAction(
         await ctx.SaveChangesAsync();
         
         Line(messages.Value.Successfully);
-        _ = SendResponseAsync();
+        await FlushAsync();
     }
 }

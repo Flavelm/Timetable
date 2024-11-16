@@ -86,7 +86,9 @@ public class CommandList(
         }
         foreach (CommandInfo command in _commands)
         {
-            string withOutSymbol = messageText.StartsWith(command.Symbol) ? messageText.Substring(1) : messageText;
+            string? withOutSymbol = (messageText.StartsWith(command.Symbol) ? messageText.Substring(1) : messageText).Split(' ').FirstOrDefault();
+            if (withOutSymbol == null)
+                throw new UnreachableException();
             if (Regex.IsMatch(withOutSymbol, command.Regex))
             {
                 await ExecuteActionAsync(update, command);

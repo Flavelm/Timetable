@@ -94,6 +94,7 @@ services.AddOptions<Messages>().BindConfiguration("Messages");
 
 services.AddOptions<TimetableCommandMessages>().BindConfiguration("Messages:Commands:Timetable");
 services.AddOptions<SubscribeCommandMessages>().BindConfiguration("Messages:Commands:Subscribe");
+services.AddOptions<NewFilterCommandMessages>().BindConfiguration("Messages:Commands:NewFilter");
 services.AddOptions<FilterCommandMessages>().BindConfiguration("Messages:Commands:Filter");
 
 services.AddControllers()
