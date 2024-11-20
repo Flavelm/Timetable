@@ -2,7 +2,7 @@
 USER $APP_UID
 WORKDIR /app
 
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS buildr
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 COPY ["TimetableTelegramBot/TimetableTelegramBot.csproj", "TimetableTelegramBot/"]
@@ -14,7 +14,7 @@ RUN dotnet build "TimetableTelegramBot.csproj" -c $BUILD_CONFIGURATION -o /app/b
 
 FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
-RUN dotnet publish "TimetableTelegramBot.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "TimetableTelegramBot.csproj" --self-contained -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
 FROM base AS final
 WORKDIR /app
