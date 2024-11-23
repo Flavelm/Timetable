@@ -2,26 +2,37 @@ using TimetableHookApi.Collector;
 
 namespace TimetableHookApi;
 
-public class TimerTrigger(IChangeCollector collector, IChangeNotifier notifier, IConfiguration configuration) : BackgroundService
+public class TimerTrigger(IChangeCollector collector, IChangeNotifier notifier, IConfiguration configuration) : IHostedService
 {
+    private Timer _timer;
     private bool _firstRun = true;
-    
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+
+    private void DoWork(object? state)
     {
-        do
-        {
-            TimeSpan? delay = configuration.GetValue<TimeSpan?>("DelayBetweenComparisons");
+        if (state is not CancellationToken ct)
+            throw new ArgumentException();
+        
+        collector.CollectChanges(ct).ConfigureAwait(true).GetAwaiter().GetResult();
             
-            if (!delay.HasValue)
-                throw new ArgumentException("Delay between comparisons have not been configured", nameof(delay));
-            
-            await collector.CollectChanges(stoppingToken);
-            
-            if (!_firstRun)
-                await notifier.NotifyHooks(stoppingToken);
-            else _firstRun = false;
-            
-            await Task.Delay(delay.Value, stoppingToken);
-        } while (stoppingToken.IsCancellationRequested is false);
+        if (!_firstRun)
+            notifier.NotifyHooks(ct).ConfigureAwait(true).GetAwaiter().GetResult();
+        else _firstRun = false;
+    }
+
+    public Task StartAsync(CancellationToken cancellationToken)
+    {
+        TimeSpan? delay = configuration.GetValue<TimeSpan?>("DelayBetweenComparisons");
+        
+        if (!delay.HasValue)
+            throw new ArgumentException("Delay between comparisons have not been configured", nameof(delay));
+        
+        _timer = new(DoWork, cancellationToken, TimeSpan.Zero, delay.Value);
+        return Task.CompletedTask;
+    }
+
+    public Task StopAsync(CancellationToken cancellationToken)
+    {
+        _timer.Dispose();
+        return Task.CompletedTask;
     }
 }
