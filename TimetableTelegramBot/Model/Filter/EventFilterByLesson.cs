@@ -1,3 +1,4 @@
+using System;
 using TimetableDto.Hook;
 using TimetableDto.Timetable;
 

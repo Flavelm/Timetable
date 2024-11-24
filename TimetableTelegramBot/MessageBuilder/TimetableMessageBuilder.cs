@@ -1,12 +1,11 @@
+using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
-using Microsoft.Extensions.Options;
 using TimetableDto.Timetable;
 using TimetableDto.Types;
-using TimetableTelegramBot.Backend;
-using TimetableTelegramBot.Model.Filter;
 
 namespace TimetableTelegramBot.MessageBuilder;
 

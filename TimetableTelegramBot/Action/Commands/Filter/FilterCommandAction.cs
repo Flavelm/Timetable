@@ -1,5 +1,9 @@
+using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -184,7 +188,7 @@ public class FilterCommandAction(
             {
                 Id = Guid.NewGuid(),
                 Profiles = [profile],
-                IsSubscribed = false,
+                IsSubscribed = true,
                 EventFilter = eventFilters.ToArray()
             };
             ctx.UserSettings.Add(newSettings);

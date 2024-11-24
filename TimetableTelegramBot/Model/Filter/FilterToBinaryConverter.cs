@@ -1,3 +1,7 @@
+using System;
+using System.IO;
+using System.Linq;
+
 namespace TimetableTelegramBot.Model.Filter;
 
 public class FilterToBinaryConverter

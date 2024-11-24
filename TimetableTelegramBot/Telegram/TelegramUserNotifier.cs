@@ -1,4 +1,8 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Text;
+using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -162,6 +166,8 @@ public class TelegramUserNotifier(
                 default:
                     throw new NotSupportedException("Unsupported type of IUpdate");
             }
+
+            text.AppendLine(messages.Value.Broadcast.NotificationFooter);
             
             _ = telegramBot.SendMessage(userRelatedUpdate.Key, text.ToString());
         }

@@ -143,6 +143,7 @@ public class AboutCommandMessages
 public class BroadcastMessages
 {
     public LessonMessages Lesson { get; set; }
+    public string NotificationFooter { get; set; }
 }
 
 public class LessonMessages

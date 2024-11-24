@@ -1,6 +1,6 @@
+using System.Threading.Tasks;
 using Microsoft.Extensions.Options;
 using Telegram.Bot;
-using Telegram.Bot.Types.Enums;
 
 namespace TimetableTelegramBot.Action.Commands.About;
 

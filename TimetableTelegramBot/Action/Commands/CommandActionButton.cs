@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace TimetableTelegramBot.Action.Commands;
 
 public class CommandActionButton
