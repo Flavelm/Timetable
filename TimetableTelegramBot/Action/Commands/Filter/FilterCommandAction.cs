@@ -22,7 +22,7 @@ public class FilterCommandAction(
     IOptions<FilterCommandMessages> messages,
     IOptions<Messages> gMessages,
     ITelegramBotClient tg
-) : PlainTextCommandAction(tg)
+) : PlainTextCommandAction(tg, commandInfo)
 {
     private readonly Dictionary<Role, string> _messageByRole = new(
         new Dictionary<Role, string>
@@ -48,7 +48,9 @@ public class FilterCommandAction(
             { DtoType.Room, messages.Value.FilterByRoomMeta },
             { DtoType.Week, messages.Value.FilterByWeeksMeta }
         });
-    
+
+    private readonly CommandInfo _commandInfo = commandInfo;
+
     private string FilterToName(EventFilterByLesson filterByLesson)
     {
         switch (filterByLesson.Role)
@@ -91,7 +93,7 @@ public class FilterCommandAction(
         IDictionary<string, string>? args;
         try
         {
-            args = commandInfo.ParseArgumentsValues(text);
+            args = _commandInfo.ParseArgumentsValues(text);
         }
         catch (Exception e)
         {
