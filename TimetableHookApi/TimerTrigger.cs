@@ -9,10 +9,13 @@ public class TimerTrigger(IChangeCollector collector, IChangeNotifier notifier, 
 
     private void DoWork(object? state)
     {
-        collector.CollectChanges(default).ConfigureAwait(true).GetAwaiter().GetResult();
+        if (state is not CancellationToken ct)
+            throw new ArgumentException();
+        
+        collector.CollectChanges(ct).ConfigureAwait(true).GetAwaiter().GetResult();
             
         if (!_firstRun)
-            notifier.NotifyHooks(default).ConfigureAwait(true).GetAwaiter().GetResult();
+            notifier.NotifyHooks(ct).ConfigureAwait(true).GetAwaiter().GetResult();
         else _firstRun = false;
     }
 
@@ -23,7 +26,7 @@ public class TimerTrigger(IChangeCollector collector, IChangeNotifier notifier, 
         if (!delay.HasValue)
             throw new ArgumentException("Delay between comparisons have not been configured", nameof(delay));
         
-        _timer = new(DoWork, null, TimeSpan.Zero, delay.Value);
+        _timer = new(DoWork, cancellationToken, TimeSpan.Zero, delay.Value);
         return Task.CompletedTask;
     }
 

@@ -7,6 +7,7 @@ public class HookClient(ILogger<HookClient> logger, HttpClient client, IServiceP
     public Task BroadcastToHooks(string[] serializedChanges, CancellationToken cancellationToken)
     {
         using IServiceScope scope = sp.CreateScope();
+        
         HookContext context = scope.ServiceProvider.GetRequiredService<HookContext>();
             
         var start = DateTime.Now;
@@ -21,7 +22,21 @@ public class HookClient(ILogger<HookClient> logger, HttpClient client, IServiceP
                 try
                 {
                     logger.LogInformation("Sending changes to {}", hook.Url);
-                    sendTasks.Add(SendChanges(hook.AsHttpRequest, serializedChange, cancellationToken));
+
+                    async Task SendChangesAsync()
+                    {
+                        CancellationTokenSource tokenSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                        try
+                        {
+                            await SendChanges(hook.AsHttpRequest, serializedChange, tokenSource.Token);
+                        }
+                        catch (Exception e)
+                        {
+                            logger.LogWarning(e, "Failed send changes to {}", hook.Url);
+                        }
+                    }
+                    
+                    sendTasks.Add(SendChangesAsync());
                 }
                 catch (Exception e)
                 {
@@ -31,8 +46,10 @@ public class HookClient(ILogger<HookClient> logger, HttpClient client, IServiceP
 
             hooksCount++;
         }
+
+        CancellationTokenSource tokenSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         
-        Task.WaitAll(sendTasks.ToArray(), cancellationToken);
+        Task.WaitAll(sendTasks.ToArray(), tokenSource.Token);
         
         logger.LogInformation("Milliseconds spent on sending {} to {} hooks", (DateTime.Now - start).TotalMilliseconds, hooksCount);
         return Task.CompletedTask;
