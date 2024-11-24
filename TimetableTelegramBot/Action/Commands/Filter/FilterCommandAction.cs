@@ -126,9 +126,11 @@ public class FilterCommandAction(
                 or { EventFilter.Length: <= 0 })
             {
                 Line(messages.Value.NoFilter);
+                AppendButton(messages.Value.NewFilterButton);
                 _ = SendResponseAsync();
                 return;
             }
+            AppendButton(messages.Value.ReplaceFilterButton);
             foreach (var filter in settings.EventFilter)
             {
                 switch (filter)

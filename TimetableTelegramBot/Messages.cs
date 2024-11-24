@@ -1,3 +1,5 @@
+using TimetableTelegramBot.Action.Commands;
+
 namespace TimetableTelegramBot;
 
 public class Messages
@@ -123,6 +125,8 @@ public class FilterCommandMessages
     public string RoomNotFound { get; set; }
     public string Successfully { get; set; }
     public string ProfileNotFound { get; set; }
+    public CommandActionButton NewFilterButton { get; set; }
+    public CommandActionButton ReplaceFilterButton { get; set; }
 }
 
 public class StartCommandMessages

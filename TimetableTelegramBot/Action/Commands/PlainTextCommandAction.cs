@@ -37,17 +37,22 @@ public abstract class PlainTextCommandAction(ITelegramBotClient tg, CommandInfo?
             NextButtonRow();
             foreach (var staticButton in staticButtonRow)
             {
-                string line = new CommandInfo
-                {
-                    Symbol = staticButton.Symbol,
-                    Name = staticButton.Command
-                }.ToText(staticButton.Arguments);
-                BtnCallback(staticButton.DisplayText, line);
+                AppendButton(staticButton);
             }
         }
     }
     
     public abstract Task ExecuteAsync();
+    
+    protected void AppendButton(CommandActionButton actionForButton)
+    {
+        string line = new CommandInfo
+        {
+            Symbol = actionForButton.Symbol,
+            Name = actionForButton.Command
+        }.ToText(actionForButton.Arguments);
+        BtnCallback(actionForButton.DisplayText, line);
+    }
     
     protected void Line(string? text = null) => ReplyText.AppendLine(text);
     protected void Lines(params string[] text) => ReplyText.AppendLine(string.Join(Environment.NewLine, text));

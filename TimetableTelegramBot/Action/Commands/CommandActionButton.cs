@@ -1,6 +1,6 @@
 namespace TimetableTelegramBot.Action.Commands;
 
-public class CommandStaticActionButton
+public class CommandActionButton
 {
     public string Symbol { get; set; }
     public string Command { get; set; }
