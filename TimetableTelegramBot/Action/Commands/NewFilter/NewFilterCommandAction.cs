@@ -21,8 +21,10 @@ public class NewFilterCommandAction(
     [FromKeyedServices($"{nameof(NewFilterCommandAction)}_command")] CommandInfo cmdInfo,
     [FromKeyedServices($"{nameof(FilterCommandAction)}_command")]  CommandInfo filterCommandInfo,
     ITelegramBotClient tg
-    ) : PlainTextCommandAction(tg)
+    ) : PlainTextCommandAction(tg, cmdInfo)
 {
+    private readonly CommandInfo _cmdInfo = cmdInfo;
+
     private void StudentRoleConstructor(IDictionary<string, string> args)
     {
         args.TryGetValue("admissionYear", out var admissionYear);
@@ -76,7 +78,7 @@ public class NewFilterCommandAction(
             foreach (var keyPair in courseNums)
                 BtnCallback(
                     $"{keyPair.Value + 1} курс", 
-                    cmdInfo.ToText(dictArgs: args, args: ["admissionYear", keyPair.Key.ToString()]),
+                    _cmdInfo.ToText(dictArgs: args, args: ["admissionYear", keyPair.Key.ToString()]),
                     true
                     );
             return;
@@ -98,7 +100,7 @@ public class NewFilterCommandAction(
                 }
                 BtnCallback(
                     courseName0,
-                    cmdInfo.ToText(dictArgs: args, args: ["courseName", courseName0])
+                    _cmdInfo.ToText(dictArgs: args, args: ["courseName", courseName0])
                 );
                 j++;
             }
@@ -106,9 +108,21 @@ public class NewFilterCommandAction(
         }
     }
     
-    private void TeacherOrRoomRoleConstructor(IDictionary<string, string> args)
+    private void TeacherRoleConstructor(IDictionary<string, string> args)
     {
+        args.TryGetValue("teacherFirstChar", out var teacherFirstChar);
+
+        if (teacherFirstChar != null)
+        {
+            
+        }
+        
         Line(cmdMessages.Value.NotImplemented);
+    }
+    
+    private void RoomRoleConstructor(IDictionary<string, string> args)
+    {
+        
     }
 
     private void NoRole()
@@ -116,15 +130,15 @@ public class NewFilterCommandAction(
         Line(cmdMessages.Value.Select.Role);
         BtnCallback(
             cmdMessages.Value.Roles.Student, 
-            cmdInfo.ToText(args: ["role", ((int)Role.Student).ToString()]), true
+            _cmdInfo.ToText(args: ["role", ((int)Role.Student).ToString()]), true
             );
         BtnCallback(
             cmdMessages.Value.Roles.Teacher,
-            cmdInfo.ToText(args: ["role", ((int)Role.Teacher).ToString()]), true
+            _cmdInfo.ToText(args: ["role", ((int)Role.Teacher).ToString()]), true
             );
         BtnCallback(
             cmdMessages.Value.Roles.Room, 
-            cmdInfo.ToText(args: ["role", ((int)Role.Room).ToString()]), true
+            _cmdInfo.ToText(args: ["role", ((int)Role.Room).ToString()]), true
             );
     }
     
@@ -134,7 +148,7 @@ public class NewFilterCommandAction(
         
         try
         {
-            args = cmdInfo.ParseArgumentsValues(Message.Text);
+            args = _cmdInfo.ParseArgumentsValues(Message.Text);
         }
         catch (Exception e)
         {
@@ -152,7 +166,8 @@ public class NewFilterCommandAction(
         switch (role)
         {
             case Role.Student: StudentRoleConstructor(args); break;
-            case Role.Teacher or Role.Room: TeacherOrRoomRoleConstructor(args); break;
+            case Role.Teacher: TeacherRoleConstructor(args); break;
+            case Role.Room: RoomRoleConstructor(args); break;
             case null: NoRole(); break;
             default: NoRole(); break;
         }
