@@ -47,6 +47,12 @@ public class TelegramUserNotifier(
             default:
                 throw new NotSupportedException("Unsupported type of IUpdate");
         }
+        
+        if (dlist.Removed.Count == 0 && dlist.Added.Count == 0)
+        {
+            logger.LogInformation("No one to notify");
+            return;
+        }
 
         List<UserSettingsModel> userSettingsModels;
         using (IServiceScope scope = scopeFactory.CreateScope())
@@ -89,7 +95,11 @@ public class TelegramUserNotifier(
                 }
             }
         }
-        
+
+        updates = updates
+            .Where(e => e.Value is { Added.Count: <= 0, Removed.Count: <= 0 })
+            .ToDictionary(e => e.Key, e => e.Value);
+       
         logger.LogInformation("Notification {} users", updates.Count);
 
         HashSet<string> groups = new HashSet<string>();
@@ -97,6 +107,8 @@ public class TelegramUserNotifier(
 
         foreach (var userRelatedUpdate in updates)
         {
+            if (userRelatedUpdate.Value is { Added.Count: <= 0, Removed.Count: <= 0 })
+                return;
             StringBuilder text = new StringBuilder();
 
             users.Add(userRelatedUpdate.Key);
