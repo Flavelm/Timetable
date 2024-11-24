@@ -127,6 +127,7 @@ public class FilterCommandMessages
     public string ProfileNotFound { get; set; }
     public CommandActionButton NewFilterButton { get; set; }
     public CommandActionButton ReplaceFilterButton { get; set; }
+    public CommandActionButton[] FilterSuccessfullyAppliedButton { get; set; }
 }
 
 public class StartCommandMessages

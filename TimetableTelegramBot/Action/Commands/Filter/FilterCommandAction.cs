@@ -200,6 +200,12 @@ public class FilterCommandAction(
         await ctx.SaveChangesAsync();
         
         Line(messages.Value.Successfully);
+
+        foreach (var filterSuccessfullyAppliedButton in messages.Value.FilterSuccessfullyAppliedButton)
+        {
+            AppendButton(filterSuccessfullyAppliedButton);
+        }
+        
         await FlushAsync();
     }
 }
