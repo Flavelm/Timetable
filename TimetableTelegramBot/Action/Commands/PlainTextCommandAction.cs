@@ -7,13 +7,14 @@ using TimetableTelegramBot.Model;
 
 namespace TimetableTelegramBot.Action.Commands;
 
-public abstract class PlainTextCommandAction(ITelegramBotClient tg) : ICommandAction
+public abstract class PlainTextCommandAction(ITelegramBotClient tg, CommandInfo? commandInfo = null) : ICommandAction
 {
     private List<List<InlineKeyboardButton>>? _lazyButtons;
     private Lazy<UserSettingsModel?> _lazyUserSettingsModel;
     
     protected StringBuilder ReplyText { get; } = new();
     protected ITelegramBotClient Client { get; } = tg;
+    protected CommandInfo? CommandInfo { get; } = commandInfo;
 
     protected ParseMode ParseMode { get; set; } = ParseMode.Html;
     protected CommandMessage Message { get; private set; }
@@ -24,6 +25,26 @@ public abstract class PlainTextCommandAction(ITelegramBotClient tg) : ICommandAc
     {
         Message = update;
         _lazyUserSettingsModel = userSettings;
+    }
+
+    private void AppendStaticButtons()
+    {
+        if (CommandInfo is null or { StaticButtons: null })
+            return;
+        
+        foreach (var staticButtonRow in CommandInfo.StaticButtons)
+        {
+            NextButtonRow();
+            foreach (var staticButton in staticButtonRow)
+            {
+                string line = new CommandInfo
+                {
+                    Symbol = staticButton.Symbol,
+                    Name = staticButton.Command
+                }.ToText(staticButton.Arguments);
+                BtnCallback(staticButton.DisplayText, line);
+            }
+        }
     }
     
     public abstract Task ExecuteAsync();
@@ -64,7 +85,8 @@ public abstract class PlainTextCommandAction(ITelegramBotClient tg) : ICommandAc
 
     protected async Task SendAsync(ChatId? chatId = null)
     {
-        await Client.SendTextMessageAsync(
+        AppendStaticButtons();
+        await Client.SendMessage(
             chatId ?? Message.Chat.Id,
             ReplyText.ToString(),
             replyMarkup: new InlineKeyboardMarkup(Buttons),
@@ -73,7 +95,8 @@ public abstract class PlainTextCommandAction(ITelegramBotClient tg) : ICommandAc
     
     protected async Task SendResponseAsync()
     {
-        await Client.SendTextMessageAsync(Message.Chat.Id, ReplyText.ToString(), replyParameters: new ReplyParameters
+        AppendStaticButtons();
+        await Client.SendMessage(Message.Chat.Id, ReplyText.ToString(), replyParameters: new ReplyParameters
         {
             MessageId = Message.Id,
             AllowSendingWithoutReply = false
@@ -84,7 +107,8 @@ public abstract class PlainTextCommandAction(ITelegramBotClient tg) : ICommandAc
     
     protected async Task EditAsync()
     {
-        await Client.EditMessageTextAsync(
+        AppendStaticButtons();
+        await Client.EditMessageText(
             Message.Chat.Id,
             Message.Id, 
             ReplyText.ToString(), 

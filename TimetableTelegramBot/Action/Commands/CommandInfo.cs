@@ -11,6 +11,7 @@ public class CommandInfo
     public string Regex { get; set; }
     public bool IsVisible { get; set; }
     public IList<CommandArgument>? Arguments { get; set; }
+    public IList<IList<CommandStaticActionButton>>? StaticButtons { get; set; }
     
     public BotCommand AsBotCommand => new()
     {

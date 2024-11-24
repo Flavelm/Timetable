@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Telegram.Bot;
 using TimetableTelegramBot.Contexts;
@@ -9,7 +10,8 @@ namespace TimetableTelegramBot.Action.Commands.Start;
 public class StartCommandAction(
     ITelegramBotClient tg,
     UserContext context,
-    IOptions<Messages> messages) : PlainTextCommandAction(tg)
+    [FromKeyedServices($"{nameof(StartCommandAction)}_command")] CommandInfo commandInfo,
+    IOptions<Messages> messages) : PlainTextCommandAction(tg, commandInfo)
 {   
     public override async Task ExecuteAsync()
     {
