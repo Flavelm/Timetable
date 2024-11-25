@@ -48,7 +48,7 @@ public class TelegramUserNotifier(
                 throw new NotSupportedException("Unsupported type of IUpdate");
         }
         
-        if (dlist.Removed.Count == 0 && dlist.Added.Count == 0)
+        if (dlist is  { Added.Count: <= 0, Removed.Count: <= 0 })
         {
             logger.LogInformation("No one to notify");
             return;
@@ -97,7 +97,7 @@ public class TelegramUserNotifier(
         }
 
         updates = updates
-            .Where(e => e.Value is { Added.Count: <= 0, Removed.Count: <= 0 })
+            .Where(e => e.Value is not { Added.Count: <= 0, Removed.Count: <= 0 })
             .ToDictionary(e => e.Key, e => e.Value);
        
         logger.LogInformation("Notification {} users", updates.Count);
