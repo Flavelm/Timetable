@@ -108,7 +108,7 @@ public class TelegramUserNotifier(
         foreach (var userRelatedUpdate in updates)
         {
             if (userRelatedUpdate.Value is { Added.Count: <= 0, Removed.Count: <= 0 })
-                return;
+                continue;
             StringBuilder text = new StringBuilder();
 
             users.Add(userRelatedUpdate.Key);
