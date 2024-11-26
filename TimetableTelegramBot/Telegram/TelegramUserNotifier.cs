@@ -179,6 +179,7 @@ public class TelegramUserNotifier(
                     throw new NotSupportedException("Unsupported type of IUpdate");
             }
 
+            text.AppendLine();
             text.AppendLine(messages.Value.Broadcast.NotificationFooter);
             
             _ = telegramBot.SendMessage(userRelatedUpdate.Key, text.ToString());
