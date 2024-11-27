@@ -138,7 +138,7 @@ public class TelegramUserNotifier(
                         groups.Add(timetableDto.Key.GroupName);
                     }
                     
-                    text.AppendLine();
+                    if (added.Count > 0) text.AppendLine();
                     foreach (var timetableDto in added)
                     {
                         if (replaced.ContainsKey(timetableDto) || replaced.ContainsValue(timetableDto))
@@ -151,7 +151,7 @@ public class TelegramUserNotifier(
                         groups.Add(timetableDto.GroupName);
                     }
 
-                    text.AppendLine();
+                    if (removed.Count > 0) text.AppendLine();
                     foreach (var timetableDto in removed)
                     {
                         if (replaced.ContainsKey(timetableDto) || replaced.ContainsValue(timetableDto))

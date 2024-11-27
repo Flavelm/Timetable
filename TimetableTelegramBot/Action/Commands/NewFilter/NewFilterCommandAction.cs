@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -25,10 +26,39 @@ public class NewFilterCommandAction(
 {
     private readonly CommandInfo _cmdInfo = cmdInfo;
 
+    private void ToButtons<T>(IEnumerable<T> objects, 
+        Func<T, string> name,
+        Func<T, string> callback,
+        int elementsPerRow = 3)
+    {
+        int j = 0;
+        foreach (var obj in objects)
+        {
+            if (j == elementsPerRow)
+            {
+                NextButtonRow();
+                j = 0;
+            }
+            BtnCallback(name(obj), callback(obj));
+            j++;
+        }
+    }
+    
+    private void NameableToButtons(string arg, IEnumerable<INameable> nameless, CommandInfo info)
+    {
+        ToButtons(
+            nameless,
+            nameable => nameable.Name,
+            nameable => info.ToText(args: [arg, nameable.Name]),
+            2);
+    }
+    
     private void StudentRoleConstructor(IDictionary<string, string> args)
     {
-        args.TryGetValue("admissionYear", out var admissionYear);
-        args.TryGetValue("courseName", out var courseName);
+        const string admissionYearArg = "admissionYear";
+        const string courseNameArg = "courseName";
+        args.TryGetValue(admissionYearArg, out var admissionYear);
+        args.TryGetValue(courseNameArg, out var courseName);
         
         if (courseName != null 
             && admissionYear != null
@@ -44,25 +74,9 @@ public class NewFilterCommandAction(
                 return;
             }
             Line(cmdMessages.Value.Select.Group);
-            GroupDto? before = null;
-            foreach (var group in groups)
-            {
-                if (before == null)
-                {
-                    before = group;
-                    continue;
-                }
-                NextButtonRow();
-                BtnCallback(before.Name, filterCommandInfo.ToText(args: ["group", before.Name]));
-                BtnCallback(group.Name, filterCommandInfo.ToText(args: ["group", group.Name]));
-                before = null;
-            }
-            if (before is {})
-                BtnCallback(before.Name, filterCommandInfo.ToText(args: ["group", before.Name]), true);
-            return;
+            NameableToButtons("group", groups, filterCommandInfo); 
         }
-
-        if (admissionYear == null)
+        else if (admissionYear == null)
         {
             List<int> admissionYears = cache.Groups
                 .Select(e => e.AsGroupName.AdmissionYear)
@@ -75,54 +89,94 @@ public class NewFilterCommandAction(
                 .Select((e, i) => new KeyValuePair<int, int>(e, i))
                 .ToDictionary(e => e.Key, e => e.Value);
             Line(cmdMessages.Value.Select.AdmissionYear);
-            foreach (var keyPair in courseNums)
-                BtnCallback(
-                    $"{keyPair.Value + 1} курс", 
-                    _cmdInfo.ToText(dictArgs: args, args: ["admissionYear", keyPair.Key.ToString()]),
-                    true
-                    );
-            return;
+            ToButtons(courseNums,
+                e => $"{e.Value + 1} курс",
+                e => _cmdInfo.ToText(dictArgs: args, args: [admissionYearArg, e.Key.ToString()]),
+                1);
         }
-        
-        if (courseName == null)
+        else if (courseName == null)
         {
             HashSet<string> courseNames = cache.Groups
                 .Select(e => e.AsGroupName.СourseName)
                 .ToHashSet();
             Line(cmdMessages.Value.Select.СourseName);
-            int j = 0;
-            foreach (var courseName0 in courseNames)
-            {
-                if (j == 3)
-                {
-                    NextButtonRow();
-                    j = 0;
-                }
-                BtnCallback(
-                    courseName0,
-                    _cmdInfo.ToText(dictArgs: args, args: ["courseName", courseName0])
-                );
-                j++;
-            }
-            return;
+            ToButtons(courseNames, 
+                e => e, 
+                e => _cmdInfo.ToText(dictArgs: args, args: [courseNameArg, e])
+            );
         }
     }
     
     private void TeacherRoleConstructor(IDictionary<string, string> args)
     {
-        args.TryGetValue("teacherFirstChar", out var teacherFirstChar);
+        const string teacherFirstCharArg = "teacherFirstChar";
+        args.TryGetValue(teacherFirstCharArg, out var teacherFirstStr);
 
-        if (teacherFirstChar != null)
+        if (teacherFirstStr != null)
         {
-            
+            HashSet<TeacherDto> teachers = cache.Teachers
+                .Where(g => g.Name.StartsWith(teacherFirstStr))
+                .ToHashSet();
+            if (teachers.Count == 0)
+            {
+                Line(cmdMessages.Value.TeacherNotFound);
+                return;
+            }
+            Line(cmdMessages.Value.Select.Surname);
+            NameableToButtons("teacher", teachers, filterCommandInfo);
         }
-        
-        Line(cmdMessages.Value.NotImplemented);
+        else
+        {
+            HashSet<char> firstChars = cache.Teachers
+                .Select(e => e.Name[0])
+                .ToHashSet();
+            if (firstChars.Count == 0)
+            {
+                Line(cmdMessages.Value.TeacherNotFound);
+                return;
+            }
+            Line(cmdMessages.Value.Select.SurnameFirstChar);
+            ToButtons(
+                firstChars,
+                e => e.ToString(),
+                e => _cmdInfo.ToText(dictArgs: args, args: [teacherFirstCharArg, e.ToString()]));
+        }
     }
     
     private void RoomRoleConstructor(IDictionary<string, string> args)
     {
-        
+        const string roomFirstCharArg = "roomFirstChar";
+        args.TryGetValue(roomFirstCharArg, out var roomFirstStr);
+
+        if (roomFirstStr != null)
+        {
+            HashSet<RoomDto> rooms = cache.Rooms
+                .Where(g => g.Name.StartsWith(roomFirstStr))
+                .ToHashSet();
+            if (rooms.Count == 0)
+            {
+                Line(cmdMessages.Value.RoomNotFound);
+                return;
+            }
+            Line(cmdMessages.Value.Select.Room);
+            NameableToButtons("room", rooms, filterCommandInfo);
+        }
+        else
+        {
+            HashSet<char> firstChars = cache.Rooms
+                .Select(e => e.Name[0])
+                .ToHashSet();
+            if (firstChars.Count == 0)
+            {
+                Line(cmdMessages.Value.RoomNotFound);
+                return;
+            }
+            Line(cmdMessages.Value.Select.RoomFirstChar);
+            ToButtons(
+                firstChars,
+                e => e.ToString(),
+                e => _cmdInfo.ToText(dictArgs: args, args: [roomFirstCharArg, e.ToString()]));
+        }
     }
 
     private void NoRole()

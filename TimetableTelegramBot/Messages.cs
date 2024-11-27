@@ -87,6 +87,8 @@ public class NewFilterCommandMessages
 {
     public string NotImplemented { get; set; }
     public string GroupNotFound { get; set; }
+    public string TeacherNotFound { get; set; }
+    public string RoomNotFound { get; set; }
     public NewFilterCommandSelectMessages Select { get; set; }
     public NewFilterCommandRolesMessages Roles { get; set; }
 }
@@ -97,6 +99,10 @@ public class NewFilterCommandSelectMessages
     public string AdmissionYear { get; set; }
     public string СourseName { get; set; }
     public string Group { get; set; }
+    public string SurnameFirstChar { get; set; }
+    public string Surname { get; set; }
+    public string RoomFirstChar { get; set; }
+    public string Room { get; set; }
 }
 
 public class NewFilterCommandRolesMessages
