@@ -80,7 +80,7 @@ public class TimetableMessageBuilder(
                 moodleDto.Url,
                 date
             ];
-            
+
             builder.AppendFormat(messages.Moodle.Format, arr);
         }
 
@@ -118,7 +118,7 @@ public class TimetableMessageBuilder(
                 lesson.TeacherSurname.Replace("\n", string.Empty),
                 lesson.TeacherName.Replace("\n", string.Empty),
                 lesson.TeacherSecondname.Replace("\n", string.Empty),
-                lesson.Moodle != null ? ParseMoodle(lesson.Moodle) : string.Empty //OPTIONAL
+                !string.IsNullOrWhiteSpace(lesson.Moodle) ? ParseMoodle(lesson.Moodle) : string.Empty //OPTIONAL
             ];
             
             replyText.AppendFormat(lessonText, toFormat);
