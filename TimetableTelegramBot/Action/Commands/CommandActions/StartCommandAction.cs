@@ -1,12 +1,12 @@
-using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Telegram.Bot;
 using TimetableTelegramBot.Contexts;
 using TimetableTelegramBot.Model;
+using TimetableTelegramBot.Options;
 
-namespace TimetableTelegramBot.Action.Commands.Start;
+namespace TimetableTelegramBot.Action.Commands.CommandActions;
 
 public class StartCommandAction(
     ITelegramBotClient tg,

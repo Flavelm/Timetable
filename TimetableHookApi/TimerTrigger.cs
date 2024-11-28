@@ -1,8 +1,9 @@
+using TimetableDto.Backend;
 using TimetableHookApi.Collector;
 
 namespace TimetableHookApi;
 
-public class TimerTrigger(IChangeCollector collector, IChangeNotifier notifier, IConfiguration configuration) : IHostedService
+public class TimerTrigger(StatusReport statusReport, IChangeCollector collector, IChangeNotifier notifier, IConfiguration configuration) : IHostedService
 {
     private Timer _timer;
     private bool _firstRun = true;
@@ -11,12 +12,19 @@ public class TimerTrigger(IChangeCollector collector, IChangeNotifier notifier, 
     {
         if (state is not CancellationToken ct)
             throw new ArgumentException();
-        
-        collector.CollectChanges(ct).ConfigureAwait(true).GetAwaiter().GetResult();
-            
-        if (!_firstRun)
-            notifier.NotifyHooks(ct).ConfigureAwait(true).GetAwaiter().GetResult();
-        else _firstRun = false;
+
+        try
+        {
+            collector.CollectChanges(ct).ConfigureAwait(true).GetAwaiter().GetResult();
+
+            if (!_firstRun)
+                notifier.NotifyHooks(ct).ConfigureAwait(true).GetAwaiter().GetResult();
+            else _firstRun = false;
+        }
+        catch (Exception e)
+        {
+            statusReport.Report(BackendStatus.OtherException, e);
+        }
     }
 
     public Task StartAsync(CancellationToken cancellationToken)

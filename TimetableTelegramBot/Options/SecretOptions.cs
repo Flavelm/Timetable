@@ -1,4 +1,4 @@
-namespace TimetableTelegramBot;
+namespace TimetableTelegramBot.Options;
 
 public class SecretOptions
 {

@@ -1,23 +1,21 @@
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Linq;
-using System.Threading.Tasks;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Telegram.Bot;
-using Telegram.Bot.Types.Enums;
 using Telegram.Bot.Types.ReplyMarkups;
 using TimetableDto.Hook;
 using TimetableDto.Timetable;
 using TimetableTelegramBot.Backend;
 using TimetableTelegramBot.MessageBuilder;
 using TimetableTelegramBot.Model.Filter;
+using TimetableTelegramBot.Options;
 
-namespace TimetableTelegramBot.Action.Commands.Timetable;
+namespace TimetableTelegramBot.Action.Commands.CommandActions;
 
 public class TimetableCommandAction(
     ITelegramBotClient tg, 
+    IConfiguration configuration,
     IOptions<TimetableCommandMessages> messages,
     IOptions<SubscribeCommandMessages> messages1,
     IBackendResponseCache cache,
@@ -45,33 +43,45 @@ public class TimetableCommandAction(
             _ = SendAsync();
             return;
         }
-
-        DateOnly neededDate = DateOnly.FromDateTime(DateTime.Now);
+        
+        TimeSpan serverOffset = TimeSpan.Zero;
+        TimeSpan offset = TimeSpan.Zero;
+        if (configuration.GetValue<TimeSpan?>("ServerTimeOffset") is { } o)
+            serverOffset = o;
+        
+        DateOnly neededDateWithoutOffset = DateOnly.FromDateTime(DateTimeOffset.UtcNow.Add(serverOffset).DateTime);
         
         if (Message.Text is {  } text)
         {
             var parsed = commandInfo.ParseArgumentsValues(text);
-            if (parsed.Count > 1)
-            {
-                Line(messages.Value.ArgumentsCombinedError);
-                _ = SendAsync();
-                return;
-            }
+            
             if (parsed.TryGetValue("dayOfWeek", out var dayOfWeekStr))
             {
                 if (int.TryParse(dayOfWeekStr, out int dayOfWeek))
                 {
-                    DateOnly now = DateOnly.FromDateTime(DateTime.Now);
+                    DateOnly now = DateOnly.FromDateTime(DateTimeOffset.UtcNow.Add(serverOffset).DateTime);
                     while (now.DayOfWeek != DayOfWeek.Sunday)
                         now = now.AddDays(1);
-                    neededDate = now.AddDays(dayOfWeek - 6);
+                    neededDateWithoutOffset = now.AddDays(dayOfWeek - 6);
                 }
             }
-            if (parsed.TryGetValue("date", out var dateStr))
+            else if (parsed.TryGetValue("date", out var dateStr))
             {
-                DateOnly.TryParse(dateStr, out neededDate);
+                DateOnly.TryParse(dateStr, out neededDateWithoutOffset);
+            }
+            if (parsed.TryGetValue("offset", out var offsetStr))
+            {
+                if (TimeSpan.TryParse(offsetStr, out var parsedOffset))
+                    offset += parsedOffset;
             }
         }
+        
+        DateTimeOffset neededDateTimeOffsetWithoutOffset =
+            neededDateWithoutOffset.ToDateTime(TimeOnly.FromDateTime(DateTimeOffset.UtcNow.Add(serverOffset).DateTime));
+        
+        DateTimeOffset neededDateTimeOffset = neededDateTimeOffsetWithoutOffset.Add(offset); 
+        
+        DateOnly neededDate = DateOnly.FromDateTime(neededDateTimeOffset.DateTime);
 
         List<TimetableLessonDto> neededDateLessons = new List<TimetableLessonDto>();
         

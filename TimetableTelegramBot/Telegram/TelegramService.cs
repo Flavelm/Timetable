@@ -11,6 +11,7 @@ using Telegram.Bot;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 using TimetableTelegramBot.Action.Commands;
+using TimetableTelegramBot.Options;
 
 namespace TimetableTelegramBot.Telegram;
 

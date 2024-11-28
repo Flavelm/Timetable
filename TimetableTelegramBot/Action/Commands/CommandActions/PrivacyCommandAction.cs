@@ -1,8 +1,8 @@
-using System.Threading.Tasks;
 using Microsoft.Extensions.Options;
 using Telegram.Bot;
+using TimetableTelegramBot.Options;
 
-namespace TimetableTelegramBot.Action.Commands.Privacy;
+namespace TimetableTelegramBot.Action.Commands.CommandActions;
 
 public class PrivacyCommandAction(ITelegramBotClient tg, IOptions<Messages> messages) : PlainTextCommandAction(tg)
 {   

@@ -6,6 +6,7 @@ using System.Text;
 using System.Text.Json;
 using TimetableDto.Timetable;
 using TimetableDto.Types;
+using TimetableTelegramBot.Options;
 
 namespace TimetableTelegramBot.MessageBuilder;
 

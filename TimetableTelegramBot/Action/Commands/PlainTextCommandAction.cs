@@ -46,6 +46,8 @@ public abstract class PlainTextCommandAction(ITelegramBotClient tg, CommandInfo?
     }
     
     public abstract Task ExecuteAsync();
+
+    protected virtual IReplyMarkup ReplyMarkup(IEnumerable<IEnumerable<InlineKeyboardButton>> inlineKeyboard) => new InlineKeyboardMarkup(inlineKeyboard);
     
     protected void AppendButton(CommandActionButton actionForButton)
     {
@@ -97,7 +99,7 @@ public abstract class PlainTextCommandAction(ITelegramBotClient tg, CommandInfo?
         await Client.SendMessage(
             chatId ?? Message.Chat.Id,
             ReplyText.ToString(),
-            replyMarkup: new InlineKeyboardMarkup(Buttons),
+            replyMarkup: ReplyMarkup(Buttons),
             parseMode: ParseMode);
     }
     
@@ -110,7 +112,7 @@ public abstract class PlainTextCommandAction(ITelegramBotClient tg, CommandInfo?
             AllowSendingWithoutReply = false
         }, 
             parseMode: ParseMode,
-            replyMarkup: new InlineKeyboardMarkup(Buttons));
+            replyMarkup: ReplyMarkup(Buttons));
     }
     
     protected async Task EditAsync()

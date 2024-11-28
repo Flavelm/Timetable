@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using Telegram.Bot;
 using TimetableDto.Backend;
+using TimetableTelegramBot.Options;
 using TimetableTelegramBot.Telegram;
 
 namespace TimetableTelegramBot.Controllers;

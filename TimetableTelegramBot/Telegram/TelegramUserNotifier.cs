@@ -12,6 +12,7 @@ using TimetableDto.Hook;
 using TimetableDto.Timetable;
 using TimetableTelegramBot.Contexts;
 using TimetableTelegramBot.Model;
+using TimetableTelegramBot.Options;
 
 namespace TimetableTelegramBot.Telegram;
 

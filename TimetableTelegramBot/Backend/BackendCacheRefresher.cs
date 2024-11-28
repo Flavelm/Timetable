@@ -1,18 +1,14 @@
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using TimetableDto.Hook;
 using TimetableDto.Timetable;
 using TimetableTelegramBot.Client;
+using TimetableTelegramBot.Telegram;
 
 namespace TimetableTelegramBot.Backend;
 
-public class BackendCacheRefresher(ILogger<BackendCacheRefresher> logger, BackendClient client) : BackgroundService, IBackendResponseCache
+public class BackendCacheRefresher(ILogger<BackendCacheRefresher> logger, TelegramUserNotifier notifier, BackendClient client) : BackgroundService, IBackendResponseCache
 {
     private readonly List<ITimetableDto> _timetableDtos = new();
 
@@ -78,7 +74,8 @@ public class BackendCacheRefresher(ILogger<BackendCacheRefresher> logger, Backen
         catch (Exception e)
         {
             logger.LogError(e, "Error while receiving timetable");
-            throw;
+            notifier.UnhandledException(e, new UnhandledExceptionEventArgs(e, false));
+            return;
         }
         finally
         {

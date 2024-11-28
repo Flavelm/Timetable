@@ -1,13 +1,11 @@
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Telegram.Bot;
 using Telegram.Bot.Types.ReplyMarkups;
 using TimetableTelegramBot.Contexts;
+using TimetableTelegramBot.Options;
 
-namespace TimetableTelegramBot.Action.Commands.Subscribe;
+namespace TimetableTelegramBot.Action.Commands.CommandActions;
 
 public class SubscribeCommandAction(
     IOptions<SubscribeCommandMessages> messages,

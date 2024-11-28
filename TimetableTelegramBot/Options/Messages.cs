@@ -1,6 +1,6 @@
 using TimetableTelegramBot.Action.Commands;
 
-namespace TimetableTelegramBot;
+namespace TimetableTelegramBot.Options;
 
 public class Messages
 {

@@ -11,16 +11,11 @@ using Microsoft.Extensions.Logging;
 using Telegram.Bot;
 using TimetableTelegramBot;
 using TimetableTelegramBot.Action.Commands;
-using TimetableTelegramBot.Action.Commands.About;
-using TimetableTelegramBot.Action.Commands.Filter;
-using TimetableTelegramBot.Action.Commands.NewFilter;
-using TimetableTelegramBot.Action.Commands.Privacy;
-using TimetableTelegramBot.Action.Commands.Start;
-using TimetableTelegramBot.Action.Commands.Subscribe;
-using TimetableTelegramBot.Action.Commands.Timetable;
+using TimetableTelegramBot.Action.Commands.CommandActions;
 using TimetableTelegramBot.Backend;
 using TimetableTelegramBot.Client;
 using TimetableTelegramBot.Contexts;
+using TimetableTelegramBot.Options;
 using TimetableTelegramBot.Telegram;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -87,6 +82,7 @@ services.AddAuthorization(opt =>
 });
 
 services.AddOptions<SecretOptions>().BindConfiguration("Secret");
+services.AddOptions<List<CommandTemplate>>().BindConfiguration("CommandTemplates");
 services.AddOptions<Messages>().BindConfiguration("Messages");
 
 services.AddOptions<TimetableCommandMessages>().BindConfiguration("Messages:Commands:Timetable");
@@ -107,6 +103,7 @@ new List<Type>
     typeof(StartCommandAction),
     typeof(FilterCommandAction),
     typeof(PrivacyCommandAction),
+    typeof(ButtonsCommandAction),
     typeof(NewFilterCommandAction),
     typeof(SubscribeCommandAction),
     typeof(TimetableCommandAction)

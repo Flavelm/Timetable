@@ -1,18 +1,13 @@
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Telegram.Bot;
 using TimetableDto.Timetable;
-using TimetableTelegramBot.Action.Commands.Filter;
 using TimetableTelegramBot.Backend;
 using TimetableTelegramBot.Model.Filter;
+using TimetableTelegramBot.Options;
 
-namespace TimetableTelegramBot.Action.Commands.NewFilter;
+namespace TimetableTelegramBot.Action.Commands.CommandActions;
 
 public class NewFilterCommandAction(
     ILogger<NewFilterCommandAction> logger,

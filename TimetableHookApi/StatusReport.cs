@@ -7,11 +7,13 @@ using TimetableDto.Backend;
 
 namespace TimetableHookApi;
 
-public class StatusReport : IHostedService
+public class StatusReport : IStatus, IHostedService
 {
     private readonly ILogger<StatusReport> _logger;
     private readonly HttpClient _client = new();
     private readonly Dictionary<string, string>? _links;
+
+    public BackendStatusDto Status { get; private set; }
 
     public StatusReport(IConfiguration conf, ILogger<StatusReport> logger)
     {
@@ -31,7 +33,7 @@ public class StatusReport : IHostedService
         Report(BackendStatus.Stopping, ct: cancellationToken);
         return Task.CompletedTask;
     }
-    
+
     public void Report(BackendStatus status, object? exception = default)
     {
         Report(status, text: exception?.ToString(), ct: default);
@@ -46,6 +48,7 @@ public class StatusReport : IHostedService
             Status = status,
             Comment = text
         };
+        Status = dto;
         var body = JsonSerializer.Serialize(dto);
         
         StringContent content = new StringContent(body, Encoding.UTF8, "application/json");
@@ -57,7 +60,7 @@ public class StatusReport : IHostedService
             try
             {
                 _logger.LogError($"Report {body}");
-                _client.SendAsync(req, ct);
+                _client.SendAsync(req, ct).ConfigureAwait(true).GetAwaiter().GetResult();
             }
             catch (Exception ex)
             {

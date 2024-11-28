@@ -1,9 +1,5 @@
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
-using System.Linq;
-using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -15,8 +11,9 @@ using TimetableTelegramBot.Backend;
 using TimetableTelegramBot.Contexts;
 using TimetableTelegramBot.Model;
 using TimetableTelegramBot.Model.Filter;
+using TimetableTelegramBot.Options;
 
-namespace TimetableTelegramBot.Action.Commands.Filter;
+namespace TimetableTelegramBot.Action.Commands.CommandActions;
 
 public class FilterCommandAction(
     ILogger<FilterCommandAction> logger,

@@ -8,16 +8,20 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Telegram.Bot.Types;
 using TimetableTelegramBot.Contexts;
 using TimetableTelegramBot.Model;
+using TimetableTelegramBot.Options;
 
 namespace TimetableTelegramBot.Action.Commands;
 
 public class CommandList(
     ILogger<CommandList> logger,
+    IOptions<List<CommandTemplate>> templates,
     IServiceScopeFactory scopeFactory)    
 {
+    private readonly Dictionary<string, string> _lastTemplateMatches = new();
     private readonly Dictionary<string, CommandInfo?> _lastMatches = new();
     private readonly List<CommandInfo> _commands = new();
     
@@ -79,9 +83,27 @@ public class CommandList(
             return;
         }
 
+        string? cacheTemplateKey = messageText;
+        if (_lastTemplateMatches.TryGetValue(cacheTemplateKey, out var replace))
+            messageText = replace;
+        else 
+            foreach (var template in templates.Value)
+                if (Regex.IsMatch(cacheTemplateKey, template.FromRegex))
+                    _lastTemplateMatches.TryAdd(cacheTemplateKey, messageText = template.To);
+
         string? cacheKey = messageText.Split(" ").FirstOrDefault();
         if (cacheKey is null)
             throw new UnreachableException("Key for command cache is null");
+        
+        switch (update)
+        {
+            case { Message: not null }:
+                update.Message.Text = messageText;
+                break;
+            case { CallbackQuery: not null }:
+                update.CallbackQuery.Data = messageText;
+                break;
+        }
         
         if (_lastMatches.TryGetValue(cacheKey, out CommandInfo? cmd) && cmd is { } ncmd)
         {
