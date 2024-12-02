@@ -38,7 +38,7 @@ public class TimetableController(ILogger<TimetableController> logger, IChangeCol
     public IActionResult GetRooms()
     {
         var roc = collector.Rooms;
-        logger.LogDebug("Teachers count: {}", roc.Count);
+        logger.LogDebug("Rooms count: {}", roc.Count);
         return Ok(roc);
     }
 
@@ -46,7 +46,7 @@ public class TimetableController(ILogger<TimetableController> logger, IChangeCol
     public IActionResult GetWeeks()
     {
         var roc = collector.Weeks;
-        logger.LogDebug("Teachers count: {}", roc.Count);
+        logger.LogDebug("Weeks count: {}", roc.Count);
         return Ok(roc);
     }
 }
