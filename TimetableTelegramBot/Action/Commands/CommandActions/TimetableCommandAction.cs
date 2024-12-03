@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -7,14 +8,15 @@ using Telegram.Bot.Types.ReplyMarkups;
 using TimetableDto.Hook;
 using TimetableDto.Timetable;
 using TimetableTelegramBot.Backend;
-using TimetableTelegramBot.MessageBuilder;
 using TimetableTelegramBot.Model.Filter;
 using TimetableTelegramBot.Options;
+using TimetableTelegramBot.Services.MessageBuilder;
 
 namespace TimetableTelegramBot.Action.Commands.CommandActions;
 
 public class TimetableCommandAction(
     ITelegramBotClient tg, 
+    IServiceProvider serviceProvider,
     IConfiguration configuration,
     IOptions<TimetableCommandMessages> messages,
     IOptions<SubscribeCommandMessages> messages1,
@@ -103,10 +105,25 @@ public class TimetableCommandAction(
                 neededDateLessons.Add(lesson);
             }
         }
-        
-        TimetableMessageBuilder messageBuilder = new(messages.Value, neededDateLessons.ToArray(), neededDate);
-        
-        messageBuilder.Build(ReplyText);
+
+        neededDateLessons = neededDateLessons
+            .Where(e => DateOnly.Parse(e.Date) == neededDate)
+            .ToList();
+        neededDateLessons.Sort((e0, e1) => e0.OrdinalNumber - e1.OrdinalNumber);
+
+        LessonMessageBuilder messageBuilder = serviceProvider.GetRequiredService<LessonMessageBuilder>();
+        messageBuilder.Date(neededDateTimeOffset.DateTime);
+        Role[] byRole = filters
+            .OfType<EventFilterByRole>()
+            .Select(e => e.Role)
+            .ToArray();
+        if (neededDateLessons.Count > 0)
+            foreach (var lesson in neededDateLessons)
+                messageBuilder.Lesson(byRole, lesson);
+        else
+            messageBuilder.NoLessons();
+
+        ReplyText.Append(messageBuilder.Build());
 
         List<InlineKeyboardButton> firstLine = new();
         if (neededDate > earlyLimitDate)

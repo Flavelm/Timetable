@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Linq;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
@@ -16,6 +17,8 @@ using TimetableTelegramBot.Backend;
 using TimetableTelegramBot.Client;
 using TimetableTelegramBot.Contexts;
 using TimetableTelegramBot.Options;
+using TimetableTelegramBot.Services;
+using TimetableTelegramBot.Services.MessageBuilder;
 using TimetableTelegramBot.Telegram;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -25,6 +28,17 @@ builder.Configuration
     .AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.json", optional: true, reloadOnChange: true)
     .AddJsonFile("appsettings.secrets.json")
     .AddEnvironmentVariables();
+
+void SetCulture(string? culture)
+{
+    if (culture is null) 
+        return;
+    CultureInfo cultureInfo = CultureInfo.GetCultureInfo(culture);
+    CultureInfo.DefaultThreadCurrentCulture = cultureInfo;
+    CultureInfo.CurrentCulture = cultureInfo;
+}
+
+SetCulture(builder.Configuration["Culture"]);
 
 var services = builder.Services;
 
@@ -61,11 +75,15 @@ services.AddDbContext<UserContext>(opt =>
 
 services
     .AddTransient<TelegramUserNotifier>()
+    .AddTransient<LessonMessageBuilder>()
+    .AddTransient<TextBuilder>(e => new TextBuilder(e.GetRequiredService<IConfiguration>(), "Model:Format:"))
     .AddSingleton<TelegramMessageHandler>()
     .AddSingleton<TelegramTokenHolder>()
     .AddSingleton<CommandList>()
     .AddSingleton<TelegramBotClientFactory>()
     .AddSingleton<IBackendResponseCache, BackendCacheRefresher>()
+    .AddSingleton<ILessonTimeService, LessonTimeService>()
+    .AddSingleton<ILessonCache, LessonMemoryCache>()
     .AddSingleton<ITelegramBotClient>(sp => sp.GetRequiredService<TelegramBotClientFactory>().Create())
     .AddHostedService<IBackendResponseCache>(sp => sp.GetRequiredService<IBackendResponseCache>())
     .AddHostedService<TelegramService>();
@@ -84,6 +102,8 @@ services.AddAuthorization(opt =>
 services.AddOptions<SecretOptions>().BindConfiguration("Secret");
 services.AddOptions<List<CommandTemplate>>().BindConfiguration("CommandTemplates");
 services.AddOptions<Messages>().BindConfiguration("Messages");
+services.AddOptions<TimeModelOptions>().BindConfiguration("Model:Time");
+services.AddOptions<FormatOptions>().BindConfiguration("Model:Format");
 
 services.AddOptions<TimetableCommandMessages>().BindConfiguration("Messages:Commands:Timetable");
 services.AddOptions<SubscribeCommandMessages>().BindConfiguration("Messages:Commands:Subscribe");

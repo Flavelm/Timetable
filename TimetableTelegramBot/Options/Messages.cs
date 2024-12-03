@@ -42,25 +42,8 @@ public class SubscribeCommandMessages
 public class TimetableCommandMessages
 {
     public string ArgumentsCombinedError { get; set; }
-    public string[] TimetableHeader { get; set; }
-    public string FilterByTeacherOrRoom { get; set; }
-    public string DayOff { get; set; }
-    public string[] Lesson { get; set; }
     public string Today { get; set; }
-    public TimetableDayOfWeekMessages TimetableDayOfWeek { get; set; }
     public DayOfWeekButtons DayOfWeekButtons { get; set; }
-    public MoodleMessages Moodle { get; set; }
-}
-
-public class TimetableDayOfWeekMessages
-{
-    public string Monday { get; set; }
-    public string Tuesday { get; set; }
-    public string Wednesday { get; set; }
-    public string Thursday { get; set; }
-    public string Friday { get; set; }
-    public string Saturday { get; set; }
-    public string Sunday { get; set; }
 }
 
 public class DayOfWeekButtons
@@ -72,15 +55,6 @@ public class DayOfWeekButtons
     public string Friday { get; set; }
     public string Saturday { get; set; }
     public string Sunday { get; set; }
-}
-
-public class MoodleMessages
-{
-    public string Format { get; set; }
-    public string Resource { get; set; }
-    public string Task { get; set; }
-    public string Meeting { get; set; }
-    public string MeetingRecord { get; set; }
 }
 
 public class NewFilterCommandMessages

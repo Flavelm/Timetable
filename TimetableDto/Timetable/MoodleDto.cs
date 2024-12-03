@@ -10,6 +10,7 @@ public class MoodleDto : IEquatable<MoodleDto>
     public MoodleType Type { get; init; }
     [JsonPropertyName("url")] public string Url { get; init; }
     [JsonPropertyName("date")] public string Date { get; init; }
+    [JsonPropertyName("time")] public string? Time { get; init; }
 
     public bool Equals(MoodleDto? other)
     {

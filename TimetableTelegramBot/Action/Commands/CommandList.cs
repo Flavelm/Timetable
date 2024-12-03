@@ -13,12 +13,14 @@ using Telegram.Bot.Types;
 using TimetableTelegramBot.Contexts;
 using TimetableTelegramBot.Model;
 using TimetableTelegramBot.Options;
+using TimetableTelegramBot.Telegram;
 
 namespace TimetableTelegramBot.Action.Commands;
 
 public class CommandList(
     ILogger<CommandList> logger,
     IOptions<List<CommandTemplate>> templates,
+    TelegramUserNotifier userNotifier,
     IServiceScopeFactory scopeFactory)    
 {
     private readonly Dictionary<string, string> _lastTemplateMatches = new();
@@ -44,6 +46,7 @@ public class CommandList(
             CommandMessage? cm = update.ToCommandMessage();
             if (cm == null)
                 return;
+            logger.LogInformation("Configure action {}", action.GetType().Name);
             action.Configure(
                 cm, 
                 new Lazy<UserSettingsModel?>(() => 
@@ -57,11 +60,13 @@ public class CommandList(
                         : null
                 )
             );
+            logger.LogInformation("Execute action {}", action.GetType().Name);
             await action.ExecuteAsync();
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Error executing command {} {}", command.Name, ex);
+            await userNotifier.NotifyAdminsAsync($"Error executing command {command.Name} {ex.Message}");
         }
     }
     

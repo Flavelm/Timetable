@@ -52,7 +52,7 @@ public class FilterCommandAction(
 
     private readonly CommandInfo _commandInfo = commandInfo;
 
-    private string FilterToName(EventFilterByLesson filterByLesson)
+    private string FilterToName(EventFilterByRole filterByLesson)
     {
         switch (filterByLesson.Role)
         {
@@ -70,7 +70,7 @@ public class FilterCommandAction(
         }
     }
 
-    private EventFilterByLesson? NameToFilter(Role role, string name)
+    private EventFilterByRole? NameToFilter(Role role, string name)
     {
         INameable? dto = null;
         
@@ -81,7 +81,7 @@ public class FilterCommandAction(
             case Role.Room: dto = cache.Rooms.FirstOrDefault(e => e.Name == name); break;
         }
 
-        return dto is null ? null : new EventFilterByLesson(role, dto.Id);
+        return dto is null ? null : new EventFilterByRole(role, dto.Id);
     }
     
     public override async Task ExecuteAsync()
@@ -136,7 +136,7 @@ public class FilterCommandAction(
             {
                 switch (filter)
                 {
-                    case EventFilterByLesson eventFilter:
+                    case EventFilterByRole eventFilter:
                         Line(string.Format(_messageByRole[eventFilter.Role], FilterToName(eventFilter)));
                         break;
                     case EventFilterByMeta eventFilter:

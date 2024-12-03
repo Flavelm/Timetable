@@ -12,18 +12,18 @@ public class TimetableLessonDto : ITimetableDto
     [JsonPropertyName("subgroup")] public int Subgroup { get; set; }
     [JsonPropertyName("group_name")] public string GroupName { get; set; }
     [JsonPropertyName("group_study_form")] public int GroupStudyForm { get; set; }
-    [JsonPropertyName("room_id")] public int? RoomId { get; set; } //Nullable хз
-    [JsonPropertyName("room_name")] public string RoomName { get; set; }
+    [JsonPropertyName("room_id")] public int? RoomId { get; set; } //Nullable (ex Производственная практика)
+    [JsonPropertyName("room_name")] public string? RoomName { get; set; }
     [JsonPropertyName("subject_id")] public int SubjectId { get; set; }
     [JsonPropertyName("subject_name")] public string SubjectName { get; set; }
     [JsonPropertyName("short_name")] public string ShortName { get; set; }
     [JsonPropertyName("index")] public string Index { get; set; }
     [JsonPropertyName("num")] public int OrdinalNumber { get; set; }
     [JsonPropertyName("moodle")] public string? Moodle { get; set; }
-    [JsonPropertyName("teacher_id")] public int? TeacherId { get; set; } //Nullable уволен
-    [JsonPropertyName("teacher_surname")] public string TeacherSurname { get; set; }
-    [JsonPropertyName("teacher_name")] public string TeacherName { get; set; }
-    [JsonPropertyName("teacher_secondname")] public string TeacherSecondname { get; set; }
+    [JsonPropertyName("teacher_id")] public int? TeacherId { get; set; } //Nullable (ex Производственная практика)
+    [JsonPropertyName("teacher_surname")] public string? TeacherSurname { get; set; }
+    [JsonPropertyName("teacher_name")] public string? TeacherName { get; set; }
+    [JsonPropertyName("teacher_secondname")] public string? TeacherSecondname { get; set; }
     [JsonPropertyName("note")] public string? Note { get; set; }
 
     public bool Equals(TimetableLessonDto? other)

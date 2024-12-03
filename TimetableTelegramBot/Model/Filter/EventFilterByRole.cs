@@ -4,7 +4,7 @@ using TimetableDto.Timetable;
 
 namespace TimetableTelegramBot.Model.Filter;
 
-public class EventFilterByLesson(Role role, int roleId) : IEventFilter
+public class EventFilterByRole(Role role, int roleId) : IEventFilter
 {
     public const byte Id = 0;
 
@@ -43,19 +43,19 @@ public class EventFilterByLesson(Role role, int roleId) : IEventFilter
         return [Id, (byte)Role, ..BitConverter.GetBytes(RoleId)];
     }
     
-    internal static EventFilterByLesson Parse(byte[] blob)
+    internal static EventFilterByRole Parse(byte[] blob)
     {
         if (blob.Length != 5)
             throw new FormatException();
         
         int roleId = BitConverter.ToInt32(blob, 1);
 
-        return new EventFilterByLesson((Role) blob[0], roleId);
+        return new EventFilterByRole((Role) blob[0], roleId);
     }
 
     public bool Equals(IEventFilter? other)
     {
-        return other is EventFilterByLesson byLesson
+        return other is EventFilterByRole byLesson
                && Type == byLesson.Type 
                && Role == byLesson.Role
                && RoleId == byLesson.RoleId;
@@ -66,7 +66,7 @@ public class EventFilterByLesson(Role role, int roleId) : IEventFilter
         if (obj is null) return false;
         if (ReferenceEquals(this, obj)) return true;
         if (obj.GetType() != GetType()) return false;
-        return Equals((EventFilterByLesson)obj);
+        return Equals((EventFilterByRole)obj);
     }
 
     public override int GetHashCode()

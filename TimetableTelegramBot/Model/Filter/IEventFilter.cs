@@ -17,7 +17,7 @@ public interface IEventFilter : IEquatable<IEventFilter>
     private static ReadOnlyDictionary<byte, Func<byte[], IEventFilter>> _filters =
         new Dictionary<byte, Func<byte[], IEventFilter>>
             {
-                { EventFilterByLesson.Id, EventFilterByLesson.Parse },
+                { EventFilterByRole.Id, EventFilterByRole.Parse },
                 { EventFilterByMeta.Id,   EventFilterByMeta.Parse   }
             }.AsReadOnly();
     
