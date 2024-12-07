@@ -188,8 +188,10 @@ app.UseAuthorization();
 
 var sp = app.Services;
 
-var userCtx = sp.GetRequiredService<UserContext>();
-userCtx.Database.EnsureCreated();
+using (var userCtx = sp.GetRequiredService<UserContext>())
+{
+    userCtx.Database.EnsureCreated();
+}
 
 var registry = sp.GetRequiredService<CommandList>();
 registry.AddCommands(commandInfos.ToArray());
