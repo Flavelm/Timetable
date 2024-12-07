@@ -188,8 +188,10 @@ app.UseAuthorization();
 
 var sp = app.Services;
 
-using (var userCtx = sp.GetRequiredService<UserContext>())
+using (var scope = sp.CreateScope())
 {
+    var scopeSp = scope.ServiceProvider;
+    var userCtx = scopeSp.GetRequiredService<UserContext>();
     userCtx.Database.EnsureCreated();
 }
 
