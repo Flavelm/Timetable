@@ -73,6 +73,8 @@ services.AddDbContext<UserContext>(opt =>
         opt.UseNpgsql(builder.Configuration.GetConnectionString("Npgsql"));
 });
 
+//services.AddStackExchangeRedisCache()
+
 services
     .AddTransient<TelegramUserNotifier>()
     .AddTransient<LessonMessageBuilder>()
@@ -87,6 +89,12 @@ services
     .AddSingleton<ITelegramBotClient>(sp => sp.GetRequiredService<TelegramBotClientFactory>().Create())
     .AddHostedService<IBackendResponseCache>(sp => sp.GetRequiredService<IBackendResponseCache>())
     .AddHostedService<TelegramService>();
+
+services.AddHttpClient<BackendClient>(opt =>
+{
+    opt.BaseAddress = new Uri(builder.Configuration["Secret:Backend"]);
+    opt.DefaultRequestHeaders.Add("ApiKey", builder.Configuration["Secret:BackendSecret"]);
+});
 
 services.AddAuthentication()
     .AddScheme<ApiKeyAuthenticationOptions, ApiKeyAuthenticationHandler>("ApiKey", 
@@ -163,11 +171,7 @@ foreach (var command in commandInfos)
     logger.LogInformation($"Added command {commandInfoKey} with action {actionKey}");
 }
 
-services.AddHttpClient<BackendClient>(opt =>
-{
-    opt.BaseAddress = new Uri(builder.Configuration["Secret:Backend"]);
-    opt.DefaultRequestHeaders.Add("ApiKey", builder.Configuration["Secret:BackendSecret"]);
-});
+logger.LogInformation($"Build finished at: {DateTime.Now}");
 
 var app = builder.Build();
 
@@ -182,14 +186,16 @@ if (app.Environment.IsDevelopment())
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.Logger.LogInformation($"Application started at: {DateTime.Now}");
-
 var sp = app.Services;
 
-var registry = sp.GetRequiredService<CommandList>();
+var userCtx = sp.GetRequiredService<UserContext>();
+userCtx.Database.EnsureCreated();
 
+var registry = sp.GetRequiredService<CommandList>();
 registry.AddCommands(commandInfos.ToArray());
 
 app.MapControllers();
+
+logger.LogInformation($"Application started at: {DateTime.Now}");
 
 app.Run();
