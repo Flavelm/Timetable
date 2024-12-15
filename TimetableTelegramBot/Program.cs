@@ -13,7 +13,6 @@ using Telegram.Bot;
 using TimetableTelegramBot;
 using TimetableTelegramBot.Action.Commands;
 using TimetableTelegramBot.Action.Commands.CommandActions;
-using TimetableTelegramBot.Backend;
 using TimetableTelegramBot.Client;
 using TimetableTelegramBot.Contexts;
 using TimetableTelegramBot.Options;
@@ -26,7 +25,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Configuration
     .AddJsonFile("appsettings.json")
     .AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.json", optional: true, reloadOnChange: true)
-    .AddJsonFile("appsettings.secrets.json")
+    .AddJsonFile("appsettings.secrets.json", optional: true, reloadOnChange: true)
     .AddEnvironmentVariables();
 
 void SetCulture(string? culture)
@@ -44,14 +43,6 @@ var services = builder.Services;
 
 void ConfigureLogger(ILoggingBuilder loggingBuilder)
 {
-    /*if (builder.Environment.IsProduction())
-    {
-        loggingBuilder.AddSystemdConsole(opt =>
-        {
-            opt.IncludeScopes = true;
-        });
-        return;
-    }*/
     loggingBuilder.AddSimpleConsole(opt =>
     {
         opt.IncludeScopes = true;
@@ -73,22 +64,40 @@ services.AddDbContext<UserContext>(opt =>
         opt.UseNpgsql(builder.Configuration.GetConnectionString("Npgsql"));
 });
 
-//services.AddStackExchangeRedisCache()
+services.AddDbContext<LessonContext>(opt =>
+{
+    if (builder.Environment.IsDevelopment())
+    {
+        opt.UseSqlite(builder.Configuration.GetConnectionString("Sqlite"));
+        opt.EnableSensitiveDataLogging();
+    }
+    if (builder.Environment.IsProduction())
+        opt.UseNpgsql(builder.Configuration.GetConnectionString("Npgsql"));
+});
 
-services
-    .AddTransient<TelegramUserNotifier>()
-    .AddTransient<LessonMessageBuilder>()
-    .AddTransient<TextBuilder>(e => new TextBuilder(e.GetRequiredService<IConfiguration>(), "Model:Format:"))
-    .AddSingleton<TelegramMessageHandler>()
-    .AddSingleton<TelegramTokenHolder>()
-    .AddSingleton<CommandList>()
-    .AddSingleton<TelegramBotClientFactory>()
-    .AddSingleton<IBackendResponseCache, BackendCacheRefresher>()
-    .AddSingleton<ILessonTimeService, LessonTimeService>()
-    .AddSingleton<ILessonCache, LessonMemoryCache>()
-    .AddSingleton<ITelegramBotClient>(sp => sp.GetRequiredService<TelegramBotClientFactory>().Create())
-    .AddHostedService<IBackendResponseCache>(sp => sp.GetRequiredService<IBackendResponseCache>())
-    .AddHostedService<TelegramService>();
+/*if (builder.Configuration.GetConnectionString("Redis") is {} conStr)
+    services.AddStackExchangeRedisCache(opt => opt.Configuration = conStr);
+else
+    services.AddDistributedMemoryCache();*/
+
+services.AddTransient<LessonMessageBuilder>()
+        .AddTransient<ModelFormatter>();
+
+//Cache
+services.AddSingleton<ILessonCache, BackendCache>()
+        .AddSingleton<ITimetableCache>(sp => (ITimetableCache)sp.GetRequiredService<ILessonCache>())
+        .AddSingleton<ILessonTimeService, LessonTimeService>()
+        .AddSingleton<TimetableDownloader>()
+        .AddHostedService<TimetableDownloader>(sp => sp.GetRequiredService<TimetableDownloader>());
+
+//Telegram
+services.AddTransient<TelegramUserNotifier>()
+        .AddSingleton<TelegramMessageHandler>()
+        .AddSingleton<TelegramTokenHolder>()
+        .AddSingleton<TelegramBotClientFactory>()
+        .AddSingleton<CommandActionExecutor>()
+        .AddSingleton<ITelegramBotClient>(sp => sp.GetRequiredService<TelegramBotClientFactory>().Create())
+        .AddHostedService<TelegramService>();
 
 services.AddHttpClient<BackendClient>(opt =>
 {
@@ -99,6 +108,7 @@ services.AddHttpClient<BackendClient>(opt =>
 services.AddAuthentication()
     .AddScheme<ApiKeyAuthenticationOptions, ApiKeyAuthenticationHandler>("ApiKey", 
         opt => opt.ApiKey = builder.Configuration["Secret:ApiKey"]);
+
 services.AddAuthorization(opt =>
 {
     opt.AddPolicy("ApiToken",
@@ -124,8 +134,7 @@ services.AddControllers()
 services.AddEndpointsApiExplorer();
 services.AddSwaggerGen();
 
-ReadOnlyCollection<Type> actions =
-new List<Type>
+ReadOnlyCollection<Type> actions = new List<Type>
 {
     typeof(AboutCommandAction),
     typeof(StartCommandAction),
@@ -175,7 +184,8 @@ logger.LogInformation($"Build finished at: {DateTime.Now}");
 
 var app = builder.Build();
 
-AppDomain.CurrentDomain.UnhandledException += app.Services.GetRequiredService<TelegramUserNotifier>().UnhandledException;
+var notifier = app.Services.GetRequiredService<TelegramUserNotifier>();
+AppDomain.CurrentDomain.UnhandledException += notifier.UnhandledException;
     
 if (app.Environment.IsDevelopment())
 {
@@ -193,9 +203,19 @@ using (var scope = sp.CreateScope())
     var scopeSp = scope.ServiceProvider;
     var userCtx = scopeSp.GetRequiredService<UserContext>();
     userCtx.Database.EnsureCreated();
+    if (app.Environment.IsProduction())
+        userCtx.Database.Migrate();
+    
+    var lessonCtx = scopeSp.GetRequiredService<LessonContext>();
+    lessonCtx.Database.EnsureCreated();
+    if (app.Environment.IsProduction())
+        lessonCtx.Database.Migrate();
+
+    var lessonCache = scopeSp.GetRequiredService<ILessonCache>();
+    await lessonCache.RefreshCacheIfNeeded();
 }
 
-var registry = sp.GetRequiredService<CommandList>();
+var registry = sp.GetRequiredService<CommandActionExecutor>();
 registry.AddCommands(commandInfos.ToArray());
 
 app.MapControllers();

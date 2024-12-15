@@ -1,20 +1,20 @@
-namespace TimetableDto.Timetable;
+namespace TimetableTelegramBot.Model.Timetable;
 
-public class GroupName : IEquatable<GroupName>
+public class GroupNameModel : IEquatable<GroupNameModel>
 {
     public int AdmissionYear { get; set; }
     public string СourseName  { get; set; }
     public int? GroupNumber { get; set; }
     public char[] Flags { get; set; }
     
-    public static implicit operator string(GroupName groupName) => groupName.ToString();
+    public static implicit operator string(GroupNameModel groupName) => groupName.ToString();
 
     public override string ToString()
     {
         return $"{AdmissionYear}{СourseName}{GroupNumber}{string.Join(string.Empty, Flags)}";
     }
 
-    public static GroupName Parse(string groupName)
+    public static GroupNameModel Parse(string groupName)
     {
         if (string.IsNullOrEmpty(groupName)
             || string.IsNullOrWhiteSpace(groupName)
@@ -42,7 +42,7 @@ public class GroupName : IEquatable<GroupName>
         }
 
         flags.Reverse();
-        return new GroupName
+        return new GroupNameModel
         {
             AdmissionYear = admissionYear,
             СourseName = courseName,
@@ -51,7 +51,7 @@ public class GroupName : IEquatable<GroupName>
         };
     }
     
-    public bool Equals(GroupName? other)
+    public bool Equals(GroupNameModel? other)
     {
         if (other is null) return false;
         if (ReferenceEquals(this, other)) return true;
@@ -66,7 +66,7 @@ public class GroupName : IEquatable<GroupName>
         if (obj is null) return false;
         if (ReferenceEquals(this, obj)) return true;
         if (obj.GetType() != GetType()) return false;
-        return Equals((GroupName)obj);
+        return Equals((GroupNameModel)obj);
     }
 
     public override int GetHashCode()

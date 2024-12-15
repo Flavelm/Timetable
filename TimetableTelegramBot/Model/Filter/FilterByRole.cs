@@ -4,12 +4,12 @@ using TimetableDto.Timetable;
 
 namespace TimetableTelegramBot.Model.Filter;
 
-public class EventFilterByRole(Role role, int roleId) : IEventFilter
+public class FilterByRole(LessonRole role, int roleId) : IFilter
 {
     public const byte Id = 0;
 
     public DtoType Type => DtoType.Timetable;
-    public Role Role { get; } = role;
+    public LessonRole Role { get; } = role;
     public int RoleId { get; } = roleId;
 
     public bool Filter(ITimetableDto dto)
@@ -21,13 +21,13 @@ public class EventFilterByRole(Role role, int roleId) : IEventFilter
         
         switch (Role)
         {
-            case Role.Student:
+            case LessonRole.Student:
                 idIsEquals = lessonDto.GroupId == RoleId;
                 break;
-            case Role.Teacher:
+            case LessonRole.Teacher:
                 idIsEquals = lessonDto.TeacherId == RoleId;
                 break;
-            case Role.Room:
+            case LessonRole.Room:
                 idIsEquals = lessonDto.RoomId == RoleId;
                 break;
             default:
@@ -43,19 +43,19 @@ public class EventFilterByRole(Role role, int roleId) : IEventFilter
         return [Id, (byte)Role, ..BitConverter.GetBytes(RoleId)];
     }
     
-    internal static EventFilterByRole Parse(byte[] blob)
+    internal static FilterByRole Parse(byte[] blob)
     {
         if (blob.Length != 5)
             throw new FormatException();
         
         int roleId = BitConverter.ToInt32(blob, 1);
 
-        return new EventFilterByRole((Role) blob[0], roleId);
+        return new FilterByRole((LessonRole) blob[0], roleId);
     }
 
-    public bool Equals(IEventFilter? other)
+    public bool Equals(IFilter? other)
     {
-        return other is EventFilterByRole byLesson
+        return other is FilterByRole byLesson
                && Type == byLesson.Type 
                && Role == byLesson.Role
                && RoleId == byLesson.RoleId;
@@ -66,18 +66,11 @@ public class EventFilterByRole(Role role, int roleId) : IEventFilter
         if (obj is null) return false;
         if (ReferenceEquals(this, obj)) return true;
         if (obj.GetType() != GetType()) return false;
-        return Equals((EventFilterByRole)obj);
+        return Equals((FilterByRole)obj);
     }
 
     public override int GetHashCode()
     {
         return HashCode.Combine((int)Role, RoleId);
     }
-}
-
-public enum Role
-{
-    Student = 0,
-    Teacher = 1,
-    Room = 2
 }

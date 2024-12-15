@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using TimetableTelegramBot.Model;
 using TimetableTelegramBot.Model.Filter;
+using TimetableTelegramBot.Model.Timetable;
 
 namespace TimetableTelegramBot.Contexts;
 

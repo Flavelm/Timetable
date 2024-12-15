@@ -1,12 +1,8 @@
-using System;
-using System.IO;
-using System.Linq;
-
 namespace TimetableTelegramBot.Model.Filter;
 
 public class FilterToBinaryConverter
 {
-    public static byte[]? Convert(IEventFilter[]? filters)
+    public static byte[]? Convert(IFilter[]? filters)
     {
         if (filters is null || filters.Length == 0)
             return null;
@@ -15,7 +11,7 @@ public class FilterToBinaryConverter
         
         stream.Write(BitConverter.GetBytes(filters.Length));
 
-        foreach (IEventFilter filter in filters)
+        foreach (IFilter filter in filters)
         {
             byte[] bFilter = filter.ToBlob();
             stream.Write(BitConverter.GetBytes(bFilter.Length));
@@ -25,14 +21,14 @@ public class FilterToBinaryConverter
         return stream.ToArray();
     }
     
-    public static IEventFilter[]? Convert(byte[]? bFilters)
+    public static IFilter[]? Convert(byte[]? bFilters)
     {
         if (bFilters is null || bFilters.Length == 0)
             return null;
         
         int filtersCount = BitConverter.ToInt32(bFilters, 0);
         
-        IEventFilter[] filters = new IEventFilter[filtersCount];
+        IFilter[] filters = new IFilter[filtersCount];
 
         MemoryStream stream = new(bFilters.Skip(4).ToArray());
         
@@ -49,7 +45,7 @@ public class FilterToBinaryConverter
             if (readLen0 != bFilter.Length)
                 throw new FormatException("Invalid length");
             
-            filters[i] = IEventFilter.Parse(bFilter);
+            filters[i] = IFilter.Parse(bFilter);
         }
 
         return filters;

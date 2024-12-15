@@ -7,7 +7,6 @@ using Microsoft.Extensions.Options;
 using Telegram.Bot;
 using TimetableDto.Hook;
 using TimetableDto.Timetable;
-using TimetableTelegramBot.Backend;
 using TimetableTelegramBot.Contexts;
 using TimetableTelegramBot.Model;
 using TimetableTelegramBot.Model.Filter;
@@ -19,26 +18,26 @@ public class FilterCommandAction(
     ILogger<FilterCommandAction> logger,
     UserContext ctx,
     [FromKeyedServices($"{nameof(FilterCommandAction)}_command")] CommandInfo commandInfo,
-    IBackendResponseCache cache,
+    /*IBackendResponseCache cache,*/
     IOptions<FilterCommandMessages> messages,
     IOptions<Messages> gMessages,
     ITelegramBotClient tg
 ) : PlainTextCommandAction(tg, commandInfo)
 {
-    private readonly Dictionary<Role, string> _messageByRole = new(
-        new Dictionary<Role, string>
+    private readonly Dictionary<LessonRole, string> _messageByRole = new(
+        new Dictionary<LessonRole, string>
         {
-            { Role.Student, messages.Value.FilterByGroup },
-            { Role.Teacher, messages.Value.FilterByTeacher },
-            { Role.Room, messages.Value.FilterByRoom }
+            { LessonRole.Student, messages.Value.FilterByGroup },
+            { LessonRole.Teacher, messages.Value.FilterByTeacher },
+            { LessonRole.Room, messages.Value.FilterByRoom }
         });
     
-    private readonly ReadOnlyDictionary<Role, string> _messageNotFoundByRole = new(
-        new Dictionary<Role, string>
+    private readonly ReadOnlyDictionary<LessonRole, string> _messageNotFoundByRole = new(
+        new Dictionary<LessonRole, string>
         {
-            { Role.Student, messages.Value.GroupNotFound },
-            { Role.Teacher, messages.Value.TeacherNotFound },
-            { Role.Room, messages.Value.RoomNotFound }
+            { LessonRole.Student, messages.Value.GroupNotFound },
+            { LessonRole.Teacher, messages.Value.TeacherNotFound },
+            { LessonRole.Room, messages.Value.RoomNotFound }
         });
     
     private readonly ReadOnlyDictionary<DtoType, string> _messageByMeta = new(
@@ -52,36 +51,36 @@ public class FilterCommandAction(
 
     private readonly CommandInfo _commandInfo = commandInfo;
 
-    private string FilterToName(EventFilterByRole filterByLesson)
+    private string FilterToName(FilterByRole filterByLesson)
     {
         switch (filterByLesson.Role)
         {
-            case Role.Student:
+            /*case LessonRole.Student:
                 var group = cache.Groups.FirstOrDefault(e => e.Id == filterByLesson.RoleId);
                 return group?.Name ?? filterByLesson.RoleId.ToString();
-            case Role.Teacher:
+            case LessonRole.Teacher:
                 var teacher = cache.Teachers.FirstOrDefault(e => e.Id == filterByLesson.RoleId);
                 return teacher?.Name ?? filterByLesson.RoleId.ToString();
-            case Role.Room:
+            case LessonRole.Room:
                 var room = cache.Rooms.FirstOrDefault(e => e.Id == filterByLesson.RoleId);
-                return room?.Name ?? filterByLesson.RoleId.ToString();
+                return room?.Name ?? filterByLesson.RoleId.ToString();*/
             default:
                 throw new ArgumentOutOfRangeException();
         }
     }
 
-    private EventFilterByRole? NameToFilter(Role role, string name)
+    private FilterByRole? NameToFilter(LessonRole role, string name)
     {
         INameable? dto = null;
-        
-        switch (role)
-        {
-            case Role.Student: dto = cache.Groups.FirstOrDefault(e => e.Name == name); break;
-            case Role.Teacher: dto = cache.Teachers.FirstOrDefault(e => e.Name.Contains(name)); break;
-            case Role.Room: dto = cache.Rooms.FirstOrDefault(e => e.Name == name); break;
-        }
 
-        return dto is null ? null : new EventFilterByRole(role, dto.Id);
+        /*switch (role)
+        {
+            case LessonRole.Student: dto = cache.Groups.FirstOrDefault(e => e.Name == name); break;
+            case LessonRole.Teacher: dto = cache.Teachers.FirstOrDefault(e => e.Name.Contains(name)); break;
+            case LessonRole.Room: dto = cache.Rooms.FirstOrDefault(e => e.Name == name); break;
+        }*/
+
+        return dto is null ? null : new FilterByRole(role, dto.Id);
     }
     
     public override async Task ExecuteAsync()
@@ -136,10 +135,10 @@ public class FilterCommandAction(
             {
                 switch (filter)
                 {
-                    case EventFilterByRole eventFilter:
+                    case FilterByRole eventFilter:
                         Line(string.Format(_messageByRole[eventFilter.Role], FilterToName(eventFilter)));
                         break;
-                    case EventFilterByMeta eventFilter:
+                    case FilterByMeta eventFilter:
                         Line(_messageByMeta[eventFilter.Type]);
                         break;
                 }
@@ -148,17 +147,17 @@ public class FilterCommandAction(
             return;
         }
         
-        List<IEventFilter> eventFilters = new List<IEventFilter>(3);
+        List<IFilter> eventFilters = new List<IFilter>(3);
 
         foreach (var keyPair in args)
         {
-            Role? role = null;
+            LessonRole? role = null;
             
             switch (keyPair.Key)
             { 
-                case "group": role = Role.Student; break; 
-                case "teacher": role = Role.Teacher; break;
-                case "room": role = Role.Room; break;
+                case "group": role = LessonRole.Student; break; 
+                case "teacher": role = LessonRole.Teacher; break;
+                case "room": role = LessonRole.Room; break;
             }
             
             if (role == null)

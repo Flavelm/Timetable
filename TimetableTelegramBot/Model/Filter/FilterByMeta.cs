@@ -3,7 +3,7 @@ using TimetableDto.Timetable;
 
 namespace TimetableTelegramBot.Model.Filter;
 
-public class EventFilterByMeta(DtoType type) : IEventFilter
+public class FilterByMeta(DtoType type) : IFilter
 {
     public const byte Id = 1;
 
@@ -19,14 +19,14 @@ public class EventFilterByMeta(DtoType type) : IEventFilter
         return [Id, (byte)Type];
     }
 
-    public static IEventFilter Parse(byte[] arg)
+    public static IFilter Parse(byte[] arg)
     {
-        return new EventFilterByMeta((DtoType) arg[0]);
+        return new FilterByMeta((DtoType) arg[0]);
     }
 
-    public bool Equals(IEventFilter? other)
+    public bool Equals(IFilter? other)
     {
-        return other is EventFilterByMeta && Type == other.Type;
+        return other is FilterByMeta && Type == other.Type;
     }
 
     public override bool Equals(object? obj)
@@ -34,7 +34,7 @@ public class EventFilterByMeta(DtoType type) : IEventFilter
         if (obj is null) return false;
         if (ReferenceEquals(this, obj)) return true;
         if (obj.GetType() != GetType()) return false;
-        return Equals((IEventFilter)obj);
+        return Equals((IFilter)obj);
     }
 
     public override int GetHashCode()

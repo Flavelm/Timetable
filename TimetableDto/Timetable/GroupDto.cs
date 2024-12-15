@@ -1,20 +1,13 @@
 using System.Text.Json.Serialization;
-using TimetableDto.Converters;
 using TimetableDto.Hook;
 
 namespace TimetableDto.Timetable;
 
 public class GroupDto : ITimetableDto, INameable
 {
-    [JsonIgnore] public GroupName AsGroupName { get; set; }
-    
     [JsonPropertyName("type")] public DtoType Type => DtoType.Group;
     [JsonPropertyName("id")] public int Id { get; set; }
-    [JsonPropertyName("name")] public string Name
-    {
-        get => AsGroupName.ToString();
-        init => AsGroupName = GroupName.Parse(value);
-    }
+    [JsonPropertyName("name")] public string Name { get; init; }
     [JsonPropertyName("curator_id")] public int? CuratorId { get; init; }
     [JsonPropertyName("curator_name")] public string? CuratorName { get; init; }
     [JsonPropertyName("start_date")] public string StartDate { get; init; }

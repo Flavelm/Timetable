@@ -11,7 +11,7 @@ namespace TimetableTelegramBot.Telegram;
 public class TelegramMessageHandler(
     ILogger<TelegramMessageHandler> logger, 
     TelegramUserNotifier notifier, 
-    CommandList cList) : IDisposable
+    CommandActionExecutor cList) : IDisposable
 {
     private TelegramBotClient? _botClient;
     

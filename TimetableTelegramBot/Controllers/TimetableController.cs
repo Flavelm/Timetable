@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Unicode;
@@ -8,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using TimetableDto.Hook;
-using TimetableTelegramBot.Backend;
+using TimetableTelegramBot.Services;
 using TimetableTelegramBot.Telegram;
 
 namespace TimetableTelegramBot.Controllers;
@@ -18,7 +19,7 @@ namespace TimetableTelegramBot.Controllers;
 [Produces("application/json")]
 public class TimetableController(
     ILogger<TimetableController> logger,
-    IBackendResponseCache refresher,
+    ILessonCache refresher,
     IConfiguration configuration,
     TelegramUserNotifier notifier) : ControllerBase
 {
@@ -27,25 +28,32 @@ public class TimetableController(
     {
         logger.LogInformation("Received update {}", update.Type);
 
-        if (configuration.GetValue<bool?>("SaveUpdateDumpToFile") is true)
+        var writeTask = Task.Run(async () =>
         {
-            if (!Directory.Exists("dumps"))
-                Directory.CreateDirectory("dumps");
-            
-            string fileName = $"dumps/{DateTime.Now:s}_{update.Type}";
-
-            await using FileStream fileStream = System.IO.File.Open(fileName, FileMode.CreateNew);
-            await JsonSerializer.SerializeAsync(fileStream, update, new JsonSerializerOptions
+            if (configuration.GetValue<bool?>("SaveUpdateDumpToFile") is true)
             {
-                Encoder = JavaScriptEncoder.Create(UnicodeRanges.BasicLatin, UnicodeRanges.Cyrillic),
-                WriteIndented = true
-            });
-            logger.LogInformation("Saving dump to {}", fileName);
-        }
+                if (!Directory.Exists("dumps"))
+                    Directory.CreateDirectory("dumps");
+
+                string fileName = $"dumps/{DateTime.Now:s}_{update.Type}";
+
+                await using FileStream fileStream = System.IO.File.Open(fileName, FileMode.CreateNew);
+                await JsonSerializer.SerializeAsync(fileStream, update, new JsonSerializerOptions
+                {
+                    Encoder = JavaScriptEncoder.Create(UnicodeRanges.BasicLatin, UnicodeRanges.Cyrillic),
+                    WriteIndented = true
+                });
+                byte[] newLine = Encoding.Unicode.GetBytes("\n");
+                await fileStream.WriteAsync(newLine, 0, newLine.Length);
+                logger.LogInformation("Saving dump to {}", fileName);
+            }
+        });
         
         await notifier.NotifyAboutUpdateAsync(update);
 
-        await refresher.RefreshCacheAsync(default);
+        await refresher.RefreshCacheIfNeeded();
+
+        await writeTask;
         
         return Ok();
     }

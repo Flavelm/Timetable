@@ -12,6 +12,7 @@ public class LessonTimeService : ILessonTimeService, IDisposable
     public IDictionary<DayOfWeek, string> DayOfWeekName { get; private set; }
     public LessonDayModel Default { get; private set; }
     public IDictionary<DayOfWeek, LessonDayModel> Days { get; private set; }
+    public TimeSpan Offset { get; private set; }
 
     public LessonTimeService(IOptionsMonitor<TimeModelOptions> options)
     {
@@ -35,6 +36,10 @@ public class LessonTimeService : ILessonTimeService, IDisposable
                 e => Enum.Parse<DayOfWeek>(e.Key),
                 e => LessonDayModel.From(e.Value)
             );
+        if (opt.ServerTimeOffset is { } o)
+            Offset = TimeSpan.Parse(o);
+        else
+            Offset = TimeSpan.Zero;
     }
     
     public LessonTimeModel? GetTime(DayOfWeek dayOfWeek, int ordinalNumber)
@@ -45,7 +50,9 @@ public class LessonTimeService : ILessonTimeService, IDisposable
         LessonTimeModel? lessonTime = null;
         if (lessonDay.TimeModels.TryGetValue(ordinalNumber, out var lessonTimeValue))
             lessonTime = lessonTimeValue;
-        return lessonTime;
+        if (lessonTime is not null)
+            return lessonTime.Value.Add(Offset);
+        return null;
     }
 
     private void OptionsOnChange(TimeModelOptions opt, string? name)

@@ -1,8 +1,12 @@
+using TimetableTelegramBot.Model.Filter;
 using TimetableTelegramBot.Model.Timetable;
 
 namespace TimetableTelegramBot.Services;
 
 public interface ILessonCache
 {
-    public LessonModel[] GetByDay(DateOnly date);
+    public DateOnly EarlyLimitDate { get; }
+    public DateOnly LaterLimitDate { get; }
+    public Task RefreshCacheIfNeeded();
+    public LessonModel[] GetByFilter(FilterByRole filter, DateOnly dateOnly);
 }

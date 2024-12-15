@@ -43,6 +43,8 @@ public class TimetableCommandMessages
 {
     public string ArgumentsCombinedError { get; set; }
     public string Today { get; set; }
+    public string ArrowRight { get; set; }
+    public string ArrowLeft { get; set; }
     public DayOfWeekButtons DayOfWeekButtons { get; set; }
 }
 

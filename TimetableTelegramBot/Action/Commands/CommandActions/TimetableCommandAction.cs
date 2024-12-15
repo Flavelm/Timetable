@@ -7,9 +7,10 @@ using Telegram.Bot;
 using Telegram.Bot.Types.ReplyMarkups;
 using TimetableDto.Hook;
 using TimetableDto.Timetable;
-using TimetableTelegramBot.Backend;
 using TimetableTelegramBot.Model.Filter;
+using TimetableTelegramBot.Model.Timetable;
 using TimetableTelegramBot.Options;
+using TimetableTelegramBot.Services;
 using TimetableTelegramBot.Services.MessageBuilder;
 
 namespace TimetableTelegramBot.Action.Commands.CommandActions;
@@ -20,7 +21,7 @@ public class TimetableCommandAction(
     IConfiguration configuration,
     IOptions<TimetableCommandMessages> messages,
     IOptions<SubscribeCommandMessages> messages1,
-    IBackendResponseCache cache,
+    ILessonCache cache,
     [FromKeyedServices($"{nameof(TimetableCommandAction)}_command")] CommandInfo commandInfo
     ) : PlainTextCommandAction(tg)
 {
@@ -61,10 +62,14 @@ public class TimetableCommandAction(
             {
                 if (int.TryParse(dayOfWeekStr, out int dayOfWeek))
                 {
-                    DateOnly now = DateOnly.FromDateTime(DateTimeOffset.UtcNow.Add(serverOffset).DateTime);
-                    while (now.DayOfWeek != DayOfWeek.Sunday)
-                        now = now.AddDays(1);
-                    neededDateWithoutOffset = now.AddDays(dayOfWeek - 6);
+                    DateOnly GetFutureDateForDayOfWeek(DayOfWeek desiredDay)
+                    {
+                        DateOnly today = DateOnly.FromDateTime(DateTime.Today);
+                        int daysToAdd = ((int)desiredDay - (int)today.DayOfWeek + 7) % 7;
+                        // Если дни прошли и результат 0, значит это тот же день на следующей неделе, иначе текущая неделя
+                        return today.AddDays(daysToAdd == 0 ? 0 : daysToAdd);
+                    }
+                    neededDateWithoutOffset = GetFutureDateForDayOfWeek((DayOfWeek)dayOfWeek);
                 }
             }
             else if (parsed.TryGetValue("date", out var dateStr))
@@ -85,41 +90,30 @@ public class TimetableCommandAction(
         
         DateOnly neededDate = DateOnly.FromDateTime(neededDateTimeOffset.DateTime);
 
-        List<TimetableLessonDto> neededDateLessons = new List<TimetableLessonDto>();
+        List<LessonModel> neededDateLessons = new();
         
-        DateOnly earlyLimitDate = DateOnly.FromDateTime(DateTime.Now);
-        DateOnly laterLimitDate = DateOnly.FromDateTime(DateTime.Now);
+        DateOnly earlyLimitDate = cache.EarlyLimitDate;
+        DateOnly laterLimitDate = cache.LaterLimitDate;
 
-        IEventFilter[] filters = UserSettings.EventFilter;
-        foreach (var lesson in cache.Timetable)
-        {
-            if (DateOnly.TryParse(lesson.Date, out var lessonDate))
-            {
-                if (lessonDate < earlyLimitDate)
-                    earlyLimitDate = lessonDate;
-                if (lessonDate > laterLimitDate)
-                    laterLimitDate = lessonDate;
-            }
-            if (filters.Count(ef => ef.Filter(lesson) && ef.Type == DtoType.Timetable) == filters.Length)
-            {
-                neededDateLessons.Add(lesson);
-            }
-        }
+        IFilter[] filters = UserSettings.EventFilter;
+        foreach (var filter in filters)
+            if (filter is FilterByRole filterByRole)
+                neededDateLessons.AddRange(cache.GetByFilter(filterByRole, neededDate));
 
         neededDateLessons = neededDateLessons
-            .Where(e => DateOnly.Parse(e.Date) == neededDate)
+            .Where(e => e.Date == neededDate)
             .ToList();
         neededDateLessons.Sort((e0, e1) => e0.OrdinalNumber - e1.OrdinalNumber);
 
         LessonMessageBuilder messageBuilder = serviceProvider.GetRequiredService<LessonMessageBuilder>();
         messageBuilder.Date(neededDateTimeOffset.DateTime);
-        Role[] byRole = filters
-            .OfType<EventFilterByRole>()
+        LessonRole[] byRole = filters
+            .OfType<FilterByRole>()
             .Select(e => e.Role)
             .ToArray();
         if (neededDateLessons.Count > 0)
             foreach (var lesson in neededDateLessons)
-                messageBuilder.Lesson(byRole, lesson);
+                messageBuilder.Lesson(byRole, lesson.ToDto());
         else
             messageBuilder.NoLessons();
 
@@ -127,13 +121,13 @@ public class TimetableCommandAction(
 
         List<InlineKeyboardButton> firstLine = new();
         if (neededDate > earlyLimitDate)
-            firstLine.Add(InlineKeyboardButton.WithCallbackData("<-", 
+            firstLine.Add(InlineKeyboardButton.WithCallbackData(messages.Value.ArrowLeft, 
                 $"{commandInfo.Name} date {neededDate.AddDays(-1).ToString("d")}"));
-        if (neededDate == DateOnly.FromDateTime(DateTime.Now))
+        if (neededDate != DateOnly.FromDateTime(DateTimeOffset.UtcNow.Add(serverOffset).DateTime))
             firstLine.Add(InlineKeyboardButton.WithCallbackData(messages.Value.Today, 
                 $"{commandInfo.Name} date {neededDate.ToString("d")}"));
         if (neededDate < laterLimitDate)
-            firstLine.Add(InlineKeyboardButton.WithCallbackData("->",
+            firstLine.Add(InlineKeyboardButton.WithCallbackData(messages.Value.ArrowRight,
                 $"{commandInfo.Name} date {neededDate.AddDays(1).ToString("d")}"));
         Buttons.Add(firstLine);
         

@@ -1,9 +1,6 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -13,11 +10,13 @@ using TimetableDto.Timetable;
 using TimetableTelegramBot.Contexts;
 using TimetableTelegramBot.Model;
 using TimetableTelegramBot.Options;
+using TimetableTelegramBot.Services.MessageBuilder;
 
 namespace TimetableTelegramBot.Telegram;
 
 public class TelegramUserNotifier(
     ILogger<TelegramUserNotifier> logger,
+    IConfiguration configuration,
     IOptions<SecretOptions> secretOptions, 
     IOptions<Messages> messages,
     ITelegramBotClient telegramBot,
@@ -204,8 +203,34 @@ public class TelegramUserNotifier(
         await NotifyUsersAsync(secretOptions.Value.Admin, messageText);
     }
 
-    public void UnhandledException(object obj, UnhandledExceptionEventArgs e)
+    public void UnhandledException(object obj, UnhandledExceptionEventArgs eventArgs)
     {
-        _ = NotifyAdminsAsync(string.Format(messages.Value.InternalErrorAdmin, e.ExceptionObject.GetType().Name));
+        IConfigurationSection section = configuration.GetSection("Model:Format:ExceptionModel");
+
+        Task task = null;
+        if (eventArgs.ExceptionObject is Exception exception)
+        {
+            var formatter = new ModelFormatter(configuration);
+            string messageModel =
+                formatter.BuildModel(
+                    new ExceptionModel(exception),
+                    section.Get<ModelFormatOptions>()!
+                );
+            task = NotifyAdminsAsync(messageModel);
+        }
+        else
+        {
+            task = NotifyAdminsAsync(messages.Value.InternalError);
+        }
+
+        try
+        {
+            Task.WhenAll(task);
+        }
+        catch (Exception e)
+        {
+            logger.LogError(e, "Fatal! Cannot report to admins...");
+            Environment.Exit(127);
+        }
     }
 }

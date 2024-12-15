@@ -1,27 +1,24 @@
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Linq;
 using TimetableDto.Hook;
 using TimetableDto.Timetable;
 
 namespace TimetableTelegramBot.Model.Filter;
 
-public interface IEventFilter : IEquatable<IEventFilter>
+public interface IFilter : IEquatable<IFilter>
 {
     public DtoType Type { get; }
 
     public bool Filter(ITimetableDto dto);
     public byte[] ToBlob();
 
-    private static ReadOnlyDictionary<byte, Func<byte[], IEventFilter>> _filters =
-        new Dictionary<byte, Func<byte[], IEventFilter>>
+    private static ReadOnlyDictionary<byte, Func<byte[], IFilter>> _filters =
+        new Dictionary<byte, Func<byte[], IFilter>>
             {
-                { EventFilterByRole.Id, EventFilterByRole.Parse },
-                { EventFilterByMeta.Id,   EventFilterByMeta.Parse   }
+                { FilterByRole.Id, FilterByRole.Parse },
+                { FilterByMeta.Id,   FilterByMeta.Parse   }
             }.AsReadOnly();
     
-    public static IEventFilter Parse(byte[] blob)
+    public static IFilter Parse(byte[] blob)
     {
         _ = blob ?? throw new ArgumentNullException(nameof(blob));
         

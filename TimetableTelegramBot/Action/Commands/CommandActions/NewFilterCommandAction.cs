@@ -3,9 +3,10 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Telegram.Bot;
 using TimetableDto.Timetable;
-using TimetableTelegramBot.Backend;
 using TimetableTelegramBot.Model.Filter;
+using TimetableTelegramBot.Model.Timetable;
 using TimetableTelegramBot.Options;
+using TimetableTelegramBot.Services;
 
 namespace TimetableTelegramBot.Action.Commands.CommandActions;
 
@@ -13,7 +14,7 @@ public class NewFilterCommandAction(
     ILogger<NewFilterCommandAction> logger,
     IOptions<Messages> messages,
     IOptions<NewFilterCommandMessages> cmdMessages,
-    IBackendResponseCache cache,
+    ITimetableCache cache,
     [FromKeyedServices($"{nameof(NewFilterCommandAction)}_command")] CommandInfo cmdInfo,
     [FromKeyedServices($"{nameof(FilterCommandAction)}_command")]  CommandInfo filterCommandInfo,
     ITelegramBotClient tg
@@ -60,21 +61,21 @@ public class NewFilterCommandAction(
             && int.TryParse(admissionYear, out var admissionYearInt))
         {
             List<GroupDto> groups = cache.Groups
-                    .Where(g => g.AsGroupName.AdmissionYear == admissionYearInt)
-                    .Where(g => g.AsGroupName.СourseName == courseName)
-                    .ToList();
+                .Where(g => GroupNameModel.Parse(g.Name).AdmissionYear == admissionYearInt)
+                .Where(g => GroupNameModel.Parse(g.Name).СourseName == courseName)
+                .ToList();
             if (groups.Count == 0)
             {
                 Line(cmdMessages.Value.GroupNotFound);
                 return;
             }
             Line(cmdMessages.Value.Select.Group);
-            NameableToButtons("group", groups, filterCommandInfo); 
+            NameableToButtons("group", groups, filterCommandInfo);
         }
         else if (admissionYear == null)
         {
-            List<int> admissionYears = cache.Groups
-                .Select(e => e.AsGroupName.AdmissionYear)
+            List<int> admissionYears = [];cache.Groups
+                .Select(e => GroupNameModel.Parse(e.Name).AdmissionYear)
                 .ToHashSet()
                 .ToList();
             admissionYears.Sort();
@@ -92,7 +93,7 @@ public class NewFilterCommandAction(
         else if (courseName == null)
         {
             HashSet<string> courseNames = cache.Groups
-                .Select(e => e.AsGroupName.СourseName)
+                .Select(e => GroupNameModel.Parse(e.Name).СourseName)
                 .ToHashSet();
             Line(cmdMessages.Value.Select.СourseName);
             ToButtons(courseNames, 
@@ -109,7 +110,7 @@ public class NewFilterCommandAction(
 
         if (teacherFirstStr != null)
         {
-            HashSet<TeacherDto> teachers = cache.Teachers
+           HashSet<TeacherDto> teachers = cache.Teachers
                 .Where(g => g.Name.StartsWith(teacherFirstStr))
                 .ToHashSet();
             if (teachers.Count == 0)
@@ -145,7 +146,7 @@ public class NewFilterCommandAction(
 
         if (roomFirstStr != null)
         {
-            HashSet<RoomDto> rooms = cache.Rooms
+           HashSet<RoomDto> rooms = cache.Rooms
                 .Where(g => g.Name.StartsWith(roomFirstStr))
                 .ToHashSet();
             if (rooms.Count == 0)
@@ -179,15 +180,15 @@ public class NewFilterCommandAction(
         Line(cmdMessages.Value.Select.Role);
         BtnCallback(
             cmdMessages.Value.Roles.Student, 
-            _cmdInfo.ToText(args: ["role", ((int)Role.Student).ToString()]), true
+            _cmdInfo.ToText(args: ["role", ((int)LessonRole.Student).ToString()]), true
             );
         BtnCallback(
             cmdMessages.Value.Roles.Teacher,
-            _cmdInfo.ToText(args: ["role", ((int)Role.Teacher).ToString()]), true
+            _cmdInfo.ToText(args: ["role", ((int)LessonRole.Teacher).ToString()]), true
             );
         BtnCallback(
             cmdMessages.Value.Roles.Room, 
-            _cmdInfo.ToText(args: ["role", ((int)Role.Room).ToString()]), true
+            _cmdInfo.ToText(args: ["role", ((int)LessonRole.Room).ToString()]), true
             );
     }
     
@@ -207,16 +208,16 @@ public class NewFilterCommandAction(
             return;
         }
 
-        Role? role = null;
+        LessonRole? role = null;
         if (args.TryGetValue("role", out var roleStr))
             if (int.TryParse(roleStr, out var roleInt))
-                role = (Role)roleInt;
+                role = (LessonRole)roleInt;
         
         switch (role)
         {
-            case Role.Student: StudentRoleConstructor(args); break;
-            case Role.Teacher: TeacherRoleConstructor(args); break;
-            case Role.Room: RoomRoleConstructor(args); break;
+            case LessonRole.Student: StudentRoleConstructor(args); break;
+            case LessonRole.Teacher: TeacherRoleConstructor(args); break;
+            case LessonRole.Room: RoomRoleConstructor(args); break;
             case null: NoRole(); break;
             default: NoRole(); break;
         }

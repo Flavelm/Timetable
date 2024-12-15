@@ -22,7 +22,7 @@ public class TelegramService(
     TelegramMessageHandler handler,
     IOptions<SecretOptions> options,
     TelegramTokenHolder tokenHolder,
-    CommandList registry)
+    CommandActionExecutor registry)
     : IHostedService
 {
     

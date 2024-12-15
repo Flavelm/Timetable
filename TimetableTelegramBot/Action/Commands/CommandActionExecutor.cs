@@ -1,10 +1,6 @@
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
-using System.Linq;
 using System.Text.RegularExpressions;
-using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -17,8 +13,8 @@ using TimetableTelegramBot.Telegram;
 
 namespace TimetableTelegramBot.Action.Commands;
 
-public class CommandList(
-    ILogger<CommandList> logger,
+public class CommandActionExecutor(
+    ILogger<CommandActionExecutor> logger,
     IOptions<List<CommandTemplate>> templates,
     TelegramUserNotifier userNotifier,
     IServiceScopeFactory scopeFactory)    
@@ -46,6 +42,8 @@ public class CommandList(
             CommandMessage? cm = update.ToCommandMessage();
             if (cm == null)
                 return;
+            Stopwatch stopwatch = new();
+            stopwatch.Start();
             logger.LogInformation("Configure action {}", action.GetType().Name);
             action.Configure(
                 cm, 
@@ -60,8 +58,23 @@ public class CommandList(
                         : null
                 )
             );
-            logger.LogInformation("Execute action {}", action.GetType().Name);
+            if (cm.From is { Username: not null })
+            {
+                logger.LogInformation("Execute action {} by {} ({})",
+                    action.GetType().Name,
+                    cm.From.Username,
+                    cm.From.Id);
+            }
+            else
+            {
+                logger.LogInformation("Execute action {} by {} ({})",
+                    action.GetType().Name,
+                    "(username not found)",
+                    "id not found");
+            }
             await action.ExecuteAsync();
+            stopwatch.Stop();
+            logger.LogInformation("Action {} finished in {} milliseconds", action.GetType().Name, stopwatch.Elapsed.TotalMilliseconds);
         }
         catch (Exception ex)
         {
