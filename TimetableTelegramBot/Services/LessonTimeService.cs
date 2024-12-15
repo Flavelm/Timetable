@@ -50,9 +50,11 @@ public class LessonTimeService : ILessonTimeService, IDisposable
         LessonTimeModel? lessonTime = null;
         if (lessonDay.TimeModels.TryGetValue(ordinalNumber, out var lessonTimeValue))
             lessonTime = lessonTimeValue;
-        if (lessonTime is not null)
-            return lessonTime.Value.Add(Offset);
-        return null;
+        //Ну ты конченый? Ну какой offset? В конфиге статика!
+        /*if (lessonTime is not null)
+            return lessonTime.Value.Add(Offset);*/
+        //return null;
+        return lessonTime;
     }
 
     private void OptionsOnChange(TimeModelOptions opt, string? name)
