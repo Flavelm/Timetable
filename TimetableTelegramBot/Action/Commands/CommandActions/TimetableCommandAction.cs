@@ -125,7 +125,7 @@ public class TimetableCommandAction(
                 $"{commandInfo.Name} date {neededDate.AddDays(-1).ToString("d")}"));
         if (neededDate != DateOnly.FromDateTime(DateTimeOffset.UtcNow.Add(serverOffset).DateTime))
             firstLine.Add(InlineKeyboardButton.WithCallbackData(messages.Value.Today, 
-                $"{commandInfo.Name} date {neededDate.ToString("d")}"));
+                commandInfo.Name));
         if (neededDate < laterLimitDate)
             firstLine.Add(InlineKeyboardButton.WithCallbackData(messages.Value.ArrowRight,
                 $"{commandInfo.Name} date {neededDate.AddDays(1).ToString("d")}"));
@@ -135,7 +135,7 @@ public class TimetableCommandAction(
             .Select(e =>
                 InlineKeyboardButton.WithCallbackData(
                     e.Value,
-                    $"{commandInfo.Name} dayOfWeek {(int)e.Key - 1}"))
+                    $"{commandInfo.Name} dayOfWeek {(int)e.Key}"))
             .ToList();
         
         Buttons.Add(daysOfWeek.Slice(0, 4));
