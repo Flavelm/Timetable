@@ -91,20 +91,16 @@ public class BackendCache : ILessonCache, ITimetableCache
         }
 
         DateOnly earlyInNew = toUpdate.Min(model => model.Date);
-
-        HashSet<Guid> toReplaceIds = toUpdate.Select(model => model.Id).ToHashSet();
-        IEnumerable<LessonModel> toRemove = ctx.Lessons
-            .Where(m => m.Date >= earlyInNew)
-            .AsEnumerable()
-            .Where(m => toReplaceIds.Contains(m.Id));
-        ctx.Lessons.RemoveRange(toRemove);
+        
+        ctx.Lessons.RemoveRange(ctx.Lessons
+            .Where(m => m.Date >= earlyInNew));
         ctx.Lessons.AddRange(toUpdate);
         ctx.SaveChanges();
         Monitor.Exit(_lock);
         Task.WaitAll(FindDates());
     }
 
-    internal async Task FindDates()
+    private async Task FindDates()
     {
         using IServiceScope scope = _serviceProvider.CreateScope();
         await using LessonContext ctx = scope.ServiceProvider.GetRequiredService<LessonContext>();
@@ -132,8 +128,8 @@ public class BackendCache : ILessonCache, ITimetableCache
         switch (filter.Role)
         {   
             case LessonRole.Student: model = model.Where(e => e.GroupId == filter.RoleId); break;
-            case LessonRole.Teacher: model = model.Where(e => e.GroupId == filter.RoleId); break;
-            case LessonRole.Room: model = model.Where(e => e.GroupId == filter.RoleId); break;
+            case LessonRole.Teacher: model = model.Where(e => e.TeacherId == filter.RoleId); break;
+            case LessonRole.Room: model = model.Where(e => e.RoomId == filter.RoleId); break;
         }
 
         LessonModel[] lessonModels = model

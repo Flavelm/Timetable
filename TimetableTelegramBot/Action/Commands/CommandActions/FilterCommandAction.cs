@@ -11,6 +11,7 @@ using TimetableTelegramBot.Contexts;
 using TimetableTelegramBot.Model;
 using TimetableTelegramBot.Model.Filter;
 using TimetableTelegramBot.Options;
+using TimetableTelegramBot.Services;
 
 namespace TimetableTelegramBot.Action.Commands.CommandActions;
 
@@ -18,7 +19,7 @@ public class FilterCommandAction(
     ILogger<FilterCommandAction> logger,
     UserContext ctx,
     [FromKeyedServices($"{nameof(FilterCommandAction)}_command")] CommandInfo commandInfo,
-    /*IBackendResponseCache cache,*/
+    ITimetableCache cache,
     IOptions<FilterCommandMessages> messages,
     IOptions<Messages> gMessages,
     ITelegramBotClient tg
@@ -55,7 +56,7 @@ public class FilterCommandAction(
     {
         switch (filterByLesson.Role)
         {
-            /*case LessonRole.Student:
+            case LessonRole.Student:
                 var group = cache.Groups.FirstOrDefault(e => e.Id == filterByLesson.RoleId);
                 return group?.Name ?? filterByLesson.RoleId.ToString();
             case LessonRole.Teacher:
@@ -63,7 +64,7 @@ public class FilterCommandAction(
                 return teacher?.Name ?? filterByLesson.RoleId.ToString();
             case LessonRole.Room:
                 var room = cache.Rooms.FirstOrDefault(e => e.Id == filterByLesson.RoleId);
-                return room?.Name ?? filterByLesson.RoleId.ToString();*/
+                return room?.Name ?? filterByLesson.RoleId.ToString();
             default:
                 throw new ArgumentOutOfRangeException();
         }
@@ -73,12 +74,12 @@ public class FilterCommandAction(
     {
         INameable? dto = null;
 
-        /*switch (role)
+        switch (role)
         {
             case LessonRole.Student: dto = cache.Groups.FirstOrDefault(e => e.Name == name); break;
             case LessonRole.Teacher: dto = cache.Teachers.FirstOrDefault(e => e.Name.Contains(name)); break;
             case LessonRole.Room: dto = cache.Rooms.FirstOrDefault(e => e.Name == name); break;
-        }*/
+        }
 
         return dto is null ? null : new FilterByRole(role, dto.Id);
     }

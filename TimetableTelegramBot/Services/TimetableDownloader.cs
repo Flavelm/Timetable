@@ -19,7 +19,7 @@ public class TimetableDownloader(ILogger<TimetableDownloader> logger, TelegramUs
         lock (_lock)
         {
             TimeSpan difference = DateTime.Now - _lastReceiveTime;
-            if (difference < TimeSpan.FromMinutes(5)) //rate limit
+            if (difference < TimeSpan.FromSeconds(10)) //rate limit
                 return; 
         }
         

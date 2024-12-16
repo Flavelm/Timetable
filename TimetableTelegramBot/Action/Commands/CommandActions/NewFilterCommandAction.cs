@@ -61,8 +61,11 @@ public class NewFilterCommandAction(
             && int.TryParse(admissionYear, out var admissionYearInt))
         {
             List<GroupDto> groups = cache.Groups
-                .Where(g => GroupNameModel.Parse(g.Name).AdmissionYear == admissionYearInt)
-                .Where(g => GroupNameModel.Parse(g.Name).СourseName == courseName)
+                .Where(g =>
+                {
+                    var nameModel = GroupNameModel.Parse(g.Name);
+                    return nameModel.AdmissionYear == admissionYearInt && nameModel.СourseName == courseName;
+                } )
                 .ToList();
             if (groups.Count == 0)
             {
@@ -74,7 +77,7 @@ public class NewFilterCommandAction(
         }
         else if (admissionYear == null)
         {
-            List<int> admissionYears = [];cache.Groups
+            List<int> admissionYears = cache.Groups
                 .Select(e => GroupNameModel.Parse(e.Name).AdmissionYear)
                 .ToHashSet()
                 .ToList();
