@@ -3,12 +3,15 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
+using System.Net;
+using System.Net.Http.Headers;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Telegram.Bot;
 using TimetableTelegramBot;
 using TimetableTelegramBot.Action.Commands;
@@ -83,14 +86,27 @@ else
 services.AddTransient<LessonMessageBuilder>()
         .AddTransient<ModelFormatter>();
 
-//Cache
-services.AddSingleton<ILessonCache, BackendCache>()
+services.AddTransient<IExceptionReport, TelegramUserNotifier>(sp => sp.GetRequiredService<TelegramUserNotifier>())
+        .AddSingleton<ILessonCache, BackendCache>()
         .AddSingleton<ITimetableCache>(sp => (ITimetableCache)sp.GetRequiredService<ILessonCache>())
-        .AddSingleton<ILessonTimeService, LessonTimeService>()
+        .AddSingleton<ILessonTimeService, LessonTimeService>(sp =>
+            new LessonTimeService(
+                sp.GetRequiredService<IOptionsMonitor<TimeModelOptions>>(),
+                sp.GetRequiredService<IConfiguration>().GetSection("UseJavaScriptEngine").Get<bool>() is true 
+                    ? sp.GetRequiredService<NetworkLessonTimeService>() 
+                    : null,
+                sp.GetRequiredService<IExceptionReport>()
+            )
+        )
         .AddSingleton<TimetableDownloader>()
         .AddHostedService<TimetableDownloader>(sp => sp.GetRequiredService<TimetableDownloader>());
 
-//Telegram
+if (builder.Configuration.GetSection("UseJavaScriptEngine").Get<bool>() is true)
+{
+    services.AddSingleton<NetworkLessonTimeService>()
+        .AddHostedService<NetworkLessonTimeService>(sp => sp.GetRequiredService<NetworkLessonTimeService>());
+}
+
 services.AddTransient<TelegramUserNotifier>()
         .AddSingleton<TelegramMessageHandler>()
         .AddSingleton<TelegramTokenHolder>()
@@ -103,6 +119,24 @@ services.AddHttpClient<BackendClient>(opt =>
 {
     opt.BaseAddress = new Uri(builder.Configuration["Secret:Backend"]);
     opt.DefaultRequestHeaders.Add("ApiKey", builder.Configuration["Secret:BackendSecret"]);
+});
+
+services.AddHttpClient<TimetableClient>(opt =>
+{
+    opt.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("TimetableBot", "0.1"));
+}).ConfigurePrimaryHttpMessageHandler(opt =>
+{
+    TimetableClientOptions? options = opt.GetRequiredService<IOptions<SecretOptions>>().Value.TimetableClientOptions;
+    WebProxy? proxy = null;
+    if (options is { Proxy: not null })
+        proxy = new WebProxy(new Uri(options.Proxy));
+    else 
+        logger.LogWarning("Proxy for timetable not set");
+    return new HttpClientHandler
+    {
+        UseProxy = proxy is { },
+        Proxy = proxy
+    };
 });
 
 services.AddAuthentication()

@@ -1,0 +1,151 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+using Jint;
+using Jint.Native;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using TimetableTelegramBot.Client;
+using TimetableTelegramBot.Model.Timetable;
+using TimetableTelegramBot.Options;
+
+namespace TimetableTelegramBot.Services;
+
+public class NetworkLessonTimeService : IHostedService, ILessonTimeService
+{
+    public IDictionary<DayOfWeek, string> DayOfWeekName 
+        => throw new InvalidOperationException();
+    public LessonDayModel Default 
+        => throw new InvalidOperationException();
+    public IDictionary<DayOfWeek, LessonDayModel> Days 
+        => throw new InvalidOperationException();
+
+    private readonly object _lockEngine = new();
+
+    private readonly ILogger<NetworkLessonTimeService> _logger;
+    private readonly IConfiguration _configuration;
+    private readonly TimetableClient _client;
+    private readonly IExceptionReport _report;
+
+    private readonly Dictionary<string, LessonTimeModel> _cache = new();
+
+    private Timer _timer;
+    private Engine? _engine;
+
+    public NetworkLessonTimeService(ILogger<NetworkLessonTimeService> logger, IConfiguration configuration, TimetableClient client, IExceptionReport report)
+    {
+        _logger = logger;
+        _configuration = configuration;
+        _client = client;
+        _report = report;
+    }
+
+    private async Task ReloadEngine()
+    {
+        string? script = null;
+        try
+        {
+            script = await _client.GetTimetableScript();
+        }
+        catch (Exception e)
+        {
+            _logger.LogError(e, "Error downloading time resolver script");
+            _report.Report(e);
+        }
+        
+        try
+        {
+            if (script == null)
+                throw new Exception("Script is null!!!");
+            var jsEngine = new Engine();
+
+            jsEngine.SetValue("$", new Action<object>(_ => { }));
+            jsEngine.Execute(script);
+
+            lock (_cache)
+            {
+                _cache.Clear();
+            }
+
+            lock (_lockEngine)
+            {
+                _engine?.Dispose();
+                _engine = jsEngine;
+            }
+        }
+        catch (Exception e)
+        {
+            _logger.LogError(e, "Error executing time resolver script");
+            _report.Report(e);
+        }
+    }
+    
+    public Task StartAsync(CancellationToken cancellationToken)
+    {
+        TimeSpan? span = _configuration.GetSection("BetweenTimeReceive").Get<TimeSpan>();
+        if (!span.HasValue)
+            throw new ArgumentException("BetweenTimeReceive is required!");
+        _timer = new Timer(
+            _ => ReloadEngine().ConfigureAwait(true).GetAwaiter(),
+            null,
+            TimeSpan.Zero,
+            span.Value);
+        return Task.CompletedTask;
+    }
+
+    public Task StopAsync(CancellationToken cancellationToken)
+    {
+        _timer.Dispose();
+        return Task.CompletedTask;
+    }
+    
+    public LessonTimeModel? GetTime(int ordinalNumber, DateOnly dateOnly, int studyForm)
+    {
+        string key = $"{ordinalNumber}-{dateOnly.ToString(CultureInfo.InvariantCulture)}-{studyForm}";
+        lock (_cache)
+        {
+            if (_cache.TryGetValue(key,
+                    out var lessonTimeModel))
+                return lessonTimeModel;
+        }
+        if (_engine == null)
+        {
+            _report.Report(new Exception("JavaScript engine is uninitialized"));
+            return null;
+        }
+        
+        //yyyy-MM-dd
+        JsValue value;
+        lock (_lockEngine)
+        {
+            value = _engine.Invoke("getTime", ordinalNumber, dateOnly.ToString("yyyy-MM-dd"), studyForm);
+        }
+        if (!value.IsString())
+            throw new Exception($"What is it? {value.Type}");
+        string valueStr = value.ToString();
+        const string pattern = @"[0-9]?[0-9]\:[0-9][0-9]";
+        
+        Regex regex = new Regex(pattern);
+        MatchCollection matches = regex.Matches(valueStr);
+        if (matches.Count != 2)
+        {
+            return null;
+        }
+
+        LessonTimeModel lTimeModel = LessonTimeModel.From(new LessonTimeOptions
+        {
+            From = matches[0].Value,
+            To = matches[1].Value
+        });
+        
+        lock (_cache)
+        {
+            _cache[key] = lTimeModel;
+        }
+
+        return lTimeModel;
+    }
+
+    public LessonTimeModel? GetTime(DayOfWeek dayOfWeek, int ordinalNumber) => throw new InvalidOperationException();
+
+}

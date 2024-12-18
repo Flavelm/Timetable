@@ -8,14 +8,18 @@ namespace TimetableTelegramBot.Services;
 public class LessonTimeService : ILessonTimeService, IDisposable
 {
     private readonly IDisposable? _subscribeDisposable;
-    
+    private readonly ILessonTimeService? _upstream;
+    private readonly IExceptionReport _report;
+
     public IDictionary<DayOfWeek, string> DayOfWeekName { get; private set; }
     public LessonDayModel Default { get; private set; }
     public IDictionary<DayOfWeek, LessonDayModel> Days { get; private set; }
     public TimeSpan Offset { get; private set; }
 
-    public LessonTimeService(IOptionsMonitor<TimeModelOptions> options)
+    public LessonTimeService(IOptionsMonitor<TimeModelOptions> options, ILessonTimeService? upstream, IExceptionReport report)
     {
+        _upstream = upstream;
+        _report = report;
         _subscribeDisposable = options.OnChange(OptionsOnChange);
         TimeModelOptions opt = options.CurrentValue;
 
@@ -24,7 +28,7 @@ public class LessonTimeService : ILessonTimeService, IDisposable
 
     private void SetFrom(TimeModelOptions opt)
     {
-        DayOfWeekName = opt.DayOfWeekName
+       DayOfWeekName = opt.DayOfWeekName
             .ToImmutableDictionary(
                 e => Enum.Parse<DayOfWeek>(e.Key),
                 e => e.Value
@@ -41,7 +45,26 @@ public class LessonTimeService : ILessonTimeService, IDisposable
         else
             Offset = TimeSpan.Zero;
     }
-    
+
+    public LessonTimeModel? GetTime(int ordinalNumber, DateOnly dateOnly, int studyForm)
+    {
+        LessonTimeModel? lessonTimeModel = null;
+        try
+        {
+            lessonTimeModel = _upstream?.GetTime(ordinalNumber, dateOnly, studyForm);
+        }
+        catch (Exception e)
+        {
+            _report.Report(e);
+        }
+        finally
+        {
+            lessonTimeModel ??= GetTime(dateOnly.DayOfWeek, ordinalNumber);
+        }
+        
+        return lessonTimeModel;
+    }
+
     public LessonTimeModel? GetTime(DayOfWeek dayOfWeek, int ordinalNumber)
     {
         LessonDayModel lessonDay = Default;

@@ -136,7 +136,8 @@ public class BackendCache : ILessonCache, ITimetableCache
             .Where(e => e.Date == dateOnly)
             .ToArray();
         foreach (var lessonModel in lessonModels)
-            lessonModel.UseTime(_timeService);
+            if (lessonModel.Time is null)
+                lessonModel.UseTime(_timeService);
         return lessonModels;
     }
 }

@@ -10,6 +10,7 @@ using TimetableDto.Timetable;
 using TimetableTelegramBot.Contexts;
 using TimetableTelegramBot.Model;
 using TimetableTelegramBot.Options;
+using TimetableTelegramBot.Services;
 using TimetableTelegramBot.Services.MessageBuilder;
 
 namespace TimetableTelegramBot.Telegram;
@@ -21,7 +22,7 @@ public class TelegramUserNotifier(
     IOptions<Messages> messages,
     ITelegramBotClient telegramBot,
     IServiceScopeFactory scopeFactory
-    )
+    ) : IExceptionReport
 {
     public async Task NotifyAboutUpdateAsync(IUpdate update)
     {
@@ -231,6 +232,18 @@ public class TelegramUserNotifier(
         {
             logger.LogError(e, "Fatal! Cannot report to admins...");
             Environment.Exit(127);
+        }
+    }
+
+    public async Task Report(object exception)
+    {
+        try
+        {
+           UnhandledException(exception, new UnhandledExceptionEventArgs(exception, false));
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e);
         }
     }
 }

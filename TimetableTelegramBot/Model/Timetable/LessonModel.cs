@@ -35,7 +35,7 @@ public class LessonModel : IDtoTransformable<TimetableLessonDto>, IEquatable<Les
     
     public void UseTime(ILessonTimeService timeService)
     {
-        Time = timeService.GetTime(Date.DayOfWeek, OrdinalNumber);
+        Time = timeService.GetTime(OrdinalNumber, Date, GroupStudyForm);
     }
 
     public TimetableLessonDto ToDto()
