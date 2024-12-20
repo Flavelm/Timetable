@@ -18,7 +18,7 @@ namespace TimetableTelegramBot.Telegram;
 public class TelegramUserNotifier(
     ILogger<TelegramUserNotifier> logger,
     IConfiguration configuration,
-    IOptions<SecretOptions> secretOptions, 
+    IOptions<SecretOptions> secretOptions,
     IOptions<Messages> messages,
     ITelegramBotClient telegramBot,
     IServiceScopeFactory scopeFactory
@@ -129,12 +129,15 @@ public class TelegramUserNotifier(
                     {
                         if (timetableDto.Value is null)
                             continue;
+                        string date = timetableDto.Key.Date;
+                        if (DateOnly.TryParse(timetableDto.Key.Date, out var dateOnly))
+                            date = dateOnly.ToString("M");
                         text.AppendFormat(
                             string.Join('\n', messages.Value.Broadcast.Lesson.Replaced),
                             timetableDto.Key.OrdinalNumber,
+                            date,
                             timetableDto.Value.SubjectName,
-                            timetableDto.Key.SubjectName,
-                            timetableDto.Key.Date
+                            timetableDto.Key.SubjectName
                             );
                         groups.Add(timetableDto.Key.GroupName);
                     }
@@ -144,11 +147,15 @@ public class TelegramUserNotifier(
                     {
                         if (replaced.ContainsKey(timetableDto) || replaced.ContainsValue(timetableDto))
                             continue;
+                        string date = timetableDto.Date;
+                        if (DateOnly.TryParse(timetableDto.Date, out var dateOnly))
+                            date = dateOnly.ToString("M");
                         text.AppendFormat(
                             string.Join('\n', messages.Value.Broadcast.Lesson.Added),
                             timetableDto.OrdinalNumber,
-                            timetableDto.SubjectName,
-                            timetableDto.Date);
+                            date,
+                            timetableDto.SubjectName
+                            );
                         groups.Add(timetableDto.GroupName);
                     }
 
@@ -157,11 +164,15 @@ public class TelegramUserNotifier(
                     {
                         if (replaced.ContainsKey(timetableDto) || replaced.ContainsValue(timetableDto))
                             continue;
+                        string date = timetableDto.Date;
+                        if (DateOnly.TryParse(timetableDto.Date, out var dateOnly))
+                            date = dateOnly.ToString("M");
                         text.AppendFormat(
                             string.Join('\n', messages.Value.Broadcast.Lesson.Removed),
                             timetableDto.OrdinalNumber,
-                            timetableDto.SubjectName,
-                            timetableDto.Date);
+                            date,
+                            timetableDto.SubjectName
+                            );
                         groups.Add(timetableDto.GroupName);
                     }
                     break;
