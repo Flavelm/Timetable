@@ -22,12 +22,28 @@ public class BackendMessages
 
 public class CommandMessages
 {
+    public ButtonsCommandMessages Buttons { get; set; }
     public StartCommandMessages Start { get; set; }
     public NewFilterCommandMessages NewFilter { get; set; }
     public FilterCommandMessages Filter { get; set; }
     public SubscribeCommandMessages Subscribe { get; set; }
     public TimetableCommandMessages Timetable { get; set; }
     public AboutCommandMessages About { get; set; }
+}
+
+public class ButtonsCommandMessages
+{
+    public string GroupPolicy { get; set; }
+    public string Question { get; set; }
+    public string SuccessfullyOpened { get; set; }
+    public string SuccessfullyClosed { get; set; }
+    public ButtonMessages Button { get; set; }
+}
+
+public class ButtonMessages
+{
+    public string Today { get; set; }
+    public string Tomorrow { get; set; }
 }
 
 public class SubscribeCommandMessages
