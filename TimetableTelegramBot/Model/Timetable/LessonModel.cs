@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
@@ -106,7 +105,15 @@ public class LessonModel : IDtoTransformable<TimetableLessonDto>, IEquatable<Les
     {
         if (dto == null)
             throw new ArgumentException("Not valid lesson dto", nameof(dto));
-        TimetableLessonDto? realDto = JsonSerializer.Deserialize<TimetableLessonDto>(dto);
+        TimetableLessonDto? realDto;
+        try
+        {
+            realDto = JsonSerializer.Deserialize<TimetableLessonDto>(dto);
+        }
+        catch (JsonException exception)
+        {
+            throw new AggregateException(new FormatException($"Invalid lesson format: {dto}"), exception);
+        }
         if (realDto == null)
             throw new ArgumentException("Not valid lesson dto", nameof(dto));
         return From(realDto);

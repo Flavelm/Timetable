@@ -51,7 +51,15 @@ public class MoodleModel : IDtoTransformable<MoodleDto>, IEquatable<MoodleModel>
     {
         if (moodle is null)
             throw new ArgumentException("Not valid moodle dto", nameof(moodle));
-        MoodleDto? dto = JsonSerializer.Deserialize<MoodleDto>(moodle);
+        MoodleDto? dto;
+        try
+        {
+            dto = JsonSerializer.Deserialize<MoodleDto>(moodle, new JsonSerializerOptions());
+        }
+        catch (JsonException exception)
+        {
+            throw new AggregateException(new FormatException($"Invalid moodle format: {moodle}"), exception);
+        }
         if (dto is null)
             throw new ArgumentException("Not valid moodle dto", nameof(moodle));
         return From(dto);
@@ -61,7 +69,15 @@ public class MoodleModel : IDtoTransformable<MoodleDto>, IEquatable<MoodleModel>
     {
         if (moodle is null)
             throw new ArgumentException("Not valid moodle dto", nameof(moodle));
-        List<MoodleDto>? dto = JsonSerializer.Deserialize<List<MoodleDto>>(moodle);
+        List<MoodleDto>? dto;
+        try
+        {
+            dto = JsonSerializer.Deserialize<List<MoodleDto>>(moodle, new JsonSerializerOptions());
+        }
+        catch (JsonException exception)
+        {
+            throw new AggregateException(new FormatException($"Invalid moodle format: {moodle}"), exception);
+        }
         if (dto is null)
             throw new ArgumentException("Not valid moodle dto", nameof(moodle));
         return dto.Select(From).ToArray();
