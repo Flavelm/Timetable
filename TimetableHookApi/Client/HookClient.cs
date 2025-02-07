@@ -1,10 +1,13 @@
+using System.Text.Json;
 using TimetableHookApi.Contexts;
+using TimetableHookApi.DtoMapping;
+using TimetableHookApi.Models.ChangeTracker;
 
 namespace TimetableHookApi.Client;
 
 public class HookClient(ILogger<HookClient> logger, HttpClient client, IServiceProvider sp) : BaseClient(client), IHookClient
 {
-    public Task BroadcastToHooks(string[] serializedChanges, CancellationToken cancellationToken)
+    public Task SendChanges(IDifferenceList[] differences, CancellationToken cancellationToken)
     {
         using IServiceScope scope = sp.CreateScope();
         
@@ -17,26 +20,29 @@ public class HookClient(ILogger<HookClient> logger, HttpClient client, IServiceP
         
         foreach (var hook in context.Hook)
         {
-            foreach (var serializedChange in serializedChanges)
+            foreach (var difference in differences)
             {
+                if (cancellationToken.IsCancellationRequested)
+                    throw new TaskCanceledException();
                 try
                 {
                     logger.LogInformation("Sending changes to {}", hook.Url);
 
-                    async Task SendChangesAsync()
+                    CancellationTokenSource tokenSource0 = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                    
+                    sendTasks.Add(Task.Run(async () =>
                     {
-                        CancellationTokenSource tokenSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
                         try
                         {
-                            await SendChanges(hook.AsHttpRequest, serializedChange, tokenSource.Token);
+                            var obj = difference.ToDto();
+                            string serialized = JsonSerializer.Serialize(obj);
+                            await SendChanges(hook.AsHttpRequest, serialized, tokenSource0.Token);
                         }
                         catch (Exception e)
                         {
                             logger.LogWarning(e, "Failed send changes to {}", hook.Url);
                         }
-                    }
-                    
-                    sendTasks.Add(SendChangesAsync());
+                    }, tokenSource0.Token));
                 }
                 catch (Exception e)
                 {

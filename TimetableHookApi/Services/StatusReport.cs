@@ -1,11 +1,8 @@
-using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.Extensions.Options;
 using TimetableDto.Backend;
 
-namespace TimetableHookApi;
+namespace TimetableHookApi.Services;
 
 public class StatusReport : IStatus, IHostedService
 {
@@ -36,6 +33,7 @@ public class StatusReport : IStatus, IHostedService
 
     public void Report(BackendStatus status, object? exception = default)
     {
+        _logger.LogError(exception as Exception, "Unhandled exception");
         Report(status, text: exception?.ToString(), ct: default);
     }
 

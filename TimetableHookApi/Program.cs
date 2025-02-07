@@ -2,8 +2,9 @@ using System.Net.Http.Headers;
 using Microsoft.EntityFrameworkCore;
 using TimetableDto.Backend;
 using TimetableHookApi.Client;
-using TimetableHookApi.Collector;
 using TimetableHookApi.Contexts;
+using TimetableHookApi.Services;
+using TimetableHookApi.Services.ChangeTracker;
 
 namespace TimetableHookApi;
 
@@ -25,6 +26,12 @@ public class Program
         
         builder.Services.AddSingleton<StatusReport>();
 
+        builder.Logging.AddSimpleConsole(opt =>
+        {
+            opt.IncludeScopes = true;
+            opt.TimestampFormat = "HH:mm:ss ";
+        });
+
         var app = builder.Build();
         
         if (app.Environment.IsDevelopment())
@@ -42,10 +49,18 @@ public class Program
 
         AppDomain.CurrentDomain.UnhandledException += (obj, e) =>
         {
-            Console.WriteLine("Exception report");
-            statusReport.Report(BackendStatus.FatalException, e.ExceptionObject);
+            statusReport.Report(BackendStatus.FatalException, e.ExceptionObject as Exception);
             Environment.Exit(127);
         };
+
+        using (IServiceScope scope = app.Services.CreateScope())
+        {
+            using (HookContext hookCtx = scope.ServiceProvider.GetRequiredService<HookContext>())
+            {
+                hookCtx.Database.EnsureCreated();
+                hookCtx.Database.Migrate();
+            }
+        }
         
         app.Run();
     }
@@ -68,10 +83,7 @@ public class Program
             if (builder.Environment.IsDevelopment())
                 opt.UseSqlite(builder.Configuration.GetConnectionString("Sqlite"));
             if (builder.Environment.IsProduction())
-                opt.UseMySql(
-                    builder.Configuration.GetConnectionString("MariaDb"),
-                    new MariaDbServerVersion(new Version(10, 5, 4))
-                );
+                opt.UseNpgsql(builder.Configuration.GetConnectionString("Npgsql"));
         });
         
         services.AddControllers();
@@ -80,23 +92,26 @@ public class Program
         services.AddEndpointsApiExplorer();
         services.AddSwaggerGen();
 
-        services.AddSingleton<ChangeCollector>();
-        services.AddSingleton<IChangeCollector>(sp => sp.GetRequiredService<ChangeCollector>());
-        services.AddSingleton<IChangeNotifier>(sp => sp.GetRequiredService<ChangeCollector>());
+        services.AddDistributedMemoryCache(); //TODO REDIS
 
-        services.AddSingleton<ITimetableClient>(sp => sp.GetRequiredService<TimetableClient>());
-        services.AddSingleton<IHookClient>(sp => sp.GetRequiredService<HookClient>());
+        services.AddTransient<IChangeTrackerFactory, ChangeTrackerFactory>();
+        services.AddTransient<IChangeTrackerReceiver, ClientReceiver>();
+        
+        services.AddSingleton<IChangeCollector, ChangeCollector>();
         
         services.AddHostedService<TimerTrigger>();
-        
-        services.AddHttpClient<TimetableClient>(hc =>
+
+        services.AddHttpClient<ITimetableClient, TimetableClient>(hc =>
         {
             hc.Timeout = TimeSpan.FromSeconds(5);
             hc.BaseAddress = new Uri(builder.Configuration["Url"]);
             hc.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("TimetableHook", "0.1"));
             hc.DefaultRequestHeaders.ConnectionClose = false;
+        }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+        {
+            MaxConnectionsPerServer = 16
         });
-        services.AddHttpClient<HookClient>(hc =>
+        services.AddHttpClient<IHookClient, HookClient>(hc =>
         {
             hc.Timeout = TimeSpan.FromSeconds(5);
             hc.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("TimetableHook", "0.1"));

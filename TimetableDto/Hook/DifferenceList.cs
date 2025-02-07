@@ -4,7 +4,6 @@ using TimetableDto.Timetable;
 namespace TimetableDto.Hook;
 
 public class DifferenceList<T> : IUpdate
-    where T : ITimetableDto
 {
     [JsonIgnore] private readonly DtoType? _type;
     [JsonIgnore] private readonly List<T> _removed;
@@ -54,8 +53,8 @@ public class DifferenceList<T> : IUpdate
     {
         return new(
             _type,
-            _added.Cast<C>().ToList(),
-            _removed.Cast<C>().ToList()
+            _removed.Cast<C>().ToList(),
+            _added.Cast<C>().ToList()
         );
     }
 }

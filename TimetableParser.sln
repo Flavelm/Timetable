@@ -10,9 +10,9 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TimetableDto.Tests", "Timet
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TimetableTelegramBot.Tests", "TimetableTelegramBot.Tests\TimetableTelegramBot.Tests.csproj", "{8B5C28A8-4A4D-400B-8B0A-51A9B60F3A3F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MessagingBot", "MessagingBot\MessagingBot.csproj", "{466012A4-854C-4F89-9BCD-043F14A8FC05}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MessagingBotProto", "MessagingBotProto\MessagingBotProto.csproj", "{DD5A2A28-4F76-4253-9096-70B84F3A1E16}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TelegramBotAdapter", "TelegramBotAdapter\TelegramBotAdapter.csproj", "{882C6F42-385E-42A3-B598-14C93DDB59AE}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TimetableHookApi.Tests", "TimetableHookApi.Tests\TimetableHookApi.Tests.csproj", "{25381A9B-B07A-4B49-B137-0C8BA09D550C}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -40,13 +40,13 @@ Global
 		{8B5C28A8-4A4D-400B-8B0A-51A9B60F3A3F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8B5C28A8-4A4D-400B-8B0A-51A9B60F3A3F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{8B5C28A8-4A4D-400B-8B0A-51A9B60F3A3F}.Release|Any CPU.Build.0 = Release|Any CPU
-		{466012A4-854C-4F89-9BCD-043F14A8FC05}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{466012A4-854C-4F89-9BCD-043F14A8FC05}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{466012A4-854C-4F89-9BCD-043F14A8FC05}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{466012A4-854C-4F89-9BCD-043F14A8FC05}.Release|Any CPU.Build.0 = Release|Any CPU
-		{882C6F42-385E-42A3-B598-14C93DDB59AE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{882C6F42-385E-42A3-B598-14C93DDB59AE}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{882C6F42-385E-42A3-B598-14C93DDB59AE}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{882C6F42-385E-42A3-B598-14C93DDB59AE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DD5A2A28-4F76-4253-9096-70B84F3A1E16}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DD5A2A28-4F76-4253-9096-70B84F3A1E16}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DD5A2A28-4F76-4253-9096-70B84F3A1E16}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DD5A2A28-4F76-4253-9096-70B84F3A1E16}.Release|Any CPU.Build.0 = Release|Any CPU
+		{25381A9B-B07A-4B49-B137-0C8BA09D550C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{25381A9B-B07A-4B49-B137-0C8BA09D550C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{25381A9B-B07A-4B49-B137-0C8BA09D550C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{25381A9B-B07A-4B49-B137-0C8BA09D550C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

@@ -1,9 +1,15 @@
 using TimetableDto.Backend;
-using TimetableHookApi.Collector;
+using TimetableHookApi.Client;
 
-namespace TimetableHookApi;
+namespace TimetableHookApi.Services;
 
-public class TimerTrigger(StatusReport statusReport, IChangeCollector collector, IChangeNotifier notifier, IConfiguration configuration) : IHostedService
+public class TimerTrigger(
+    ILogger<TimerTrigger> logger,
+    StatusReport statusReport, 
+    IHookClient client,
+    IChangeCollector collector,
+    IConfiguration configuration
+    ) : IHostedService
 {
     private Timer _timer;
     private bool _firstRun = true;
@@ -15,11 +21,22 @@ public class TimerTrigger(StatusReport statusReport, IChangeCollector collector,
 
         try
         {
-            collector.CollectChanges(ct).ConfigureAwait(true).GetAwaiter().GetResult();
+            var changes = collector.CollectAllChanges(ct);
+
+            changes.Wait(ct);
 
             if (!_firstRun)
-                notifier.NotifyHooks(ct).ConfigureAwait(true).GetAwaiter().GetResult();
-            else _firstRun = false;
+            {
+                DateTime start = DateTime.Now;
+                
+                client.SendChanges(changes.Result.ToArray(), ct).Wait(ct);
+                
+                logger.LogInformation("Milliseconds spent on sending {}", (DateTime.Now - start).TotalMilliseconds);
+            }
+            else
+            {
+                _firstRun = false;
+            }
         }
         catch (Exception e)
         {

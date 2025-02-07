@@ -1,5 +1,7 @@
 using System.Diagnostics;
+using TimetableDto.Hook;
 using TimetableDto.Timetable;
+using TimetableHookApi.Client.Filter;
 
 namespace TimetableHookApi.Client;
 
@@ -37,18 +39,37 @@ public class TimetableClient(HttpClient client, IConfiguration configuration) : 
         return await Receive<List<WeekDto>>(request, cancellationToken);
     }
 
-    public async Task<List<TimetableLessonDto>> ReceiveTimetableBy(ClientFilter filter, CancellationToken ct = default)
+    public async Task<List<TimetableLessonDto>> ReceiveTimetableBy(TimetableClientFilter filter, CancellationToken ct = default)
     {
         filter.Validate();
         if (filter.GroupId is { } groupId)
-            return await ReceiveTimetableByGroup(groupId, filter.WeekDto.StartWeek, ct);
+            return await ReceiveTimetableByGroup(groupId, filter.Week.ToTypedDto().StartWeek, ct);
         if (filter.TeacherId is { } teacherId)
-            return await ReceiveTimetableByTeacher(teacherId, filter.WeekDto.StartWeek, ct);
+            return await ReceiveTimetableByTeacher(teacherId, filter.Week.ToTypedDto().StartWeek, ct);
         if (filter.RoomId is { } roomId)
-            return await ReceiveTimetableByRoom(roomId, filter.WeekDto.StartWeek, ct);
+            return await ReceiveTimetableByRoom(roomId, filter.Week.ToTypedDto().StartWeek, ct);
         throw new UnreachableException("Unreachable is reached");
     }
-    
+
+    public async Task<List<T>> ReceiveBy<T>(IClientFilter filter, CancellationToken cancellationToken)
+    {
+        switch (filter)
+        {
+            case MetaClientFilter metaFilter:
+                return metaFilter.Type switch
+                {
+                    DtoType.Group => (await ReceiveGroups(cancellationToken)).Cast<T>().ToList(),
+                    DtoType.Teacher => (await ReceiveTeachers(cancellationToken)).Cast<T>().ToList(),
+                    DtoType.Room => (await ReceiveRooms(cancellationToken)).Cast<T>().ToList(),
+                    DtoType.Week => (await ReceiveWeeks(cancellationToken)).Cast<T>().ToList(),
+                    _ => throw new ArgumentOutOfRangeException()
+                };
+            case TimetableClientFilter timetableFilter:
+                return (await ReceiveTimetableBy(timetableFilter, cancellationToken)).Cast<T>().ToList();
+            default: throw new ArgumentOutOfRangeException();
+        }
+    }
+
     public async Task<List<TimetableLessonDto>> ReceiveTimetableByGroup(int groupId, string startDate, CancellationToken cancellationToken = default)
     {
         string url = Format("MainSub:Groups", s => 
