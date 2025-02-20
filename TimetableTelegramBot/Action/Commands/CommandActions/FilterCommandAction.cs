@@ -12,6 +12,7 @@ using TimetableTelegramBot.Model;
 using TimetableTelegramBot.Model.Filter;
 using TimetableTelegramBot.Options;
 using TimetableTelegramBot.Services;
+using IFilter = TimetableTelegramBot.Model.Filter.IFilter;
 
 namespace TimetableTelegramBot.Action.Commands.CommandActions;
 
