@@ -15,9 +15,9 @@ namespace TimetableTelegramBot.Migrations
                 name: "UserSettings",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
-                    IsSubscribed = table.Column<bool>(type: "INTEGER", nullable: false),
-                    EventFilter = table.Column<byte[]>(type: "BLOB", nullable: true)
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    IsSubscribed = table.Column<bool>(type: "boolean", nullable: false),
+                    EventFilter = table.Column<byte[]>(type: "bytea", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -28,14 +28,14 @@ namespace TimetableTelegramBot.Migrations
                 name: "TelegramProfileModel",
                 columns: table => new
                 {
-                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
-                    Type = table.Column<int>(type: "INTEGER", nullable: false),
-                    CreatedTimestamp = table.Column<DateTime>(type: "TEXT", nullable: false),
-                    SettingsId = table.Column<Guid>(type: "TEXT", nullable: true),
-                    ProfileId = table.Column<long>(type: "INTEGER", nullable: false),
-                    Username = table.Column<string>(type: "TEXT", nullable: true),
-                    FirstName = table.Column<string>(type: "TEXT", nullable: false),
-                    LastName = table.Column<string>(type: "TEXT", nullable: true)
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    Type = table.Column<int>(type: "integer", nullable: false),
+                    CreatedTimestamp = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    SettingsId = table.Column<Guid>(type: "uuid", nullable: true),
+                    ProfileId = table.Column<long>(type: "bigint", nullable: false),
+                    Username = table.Column<string>(type: "text", nullable: true),
+                    FirstName = table.Column<string>(type: "text", nullable: false),
+                    LastName = table.Column<string>(type: "text", nullable: true)
                 },
                 constraints: table =>
                 {

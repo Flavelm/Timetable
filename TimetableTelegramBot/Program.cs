@@ -18,6 +18,7 @@ using TimetableTelegramBot.Action.Commands;
 using TimetableTelegramBot.Action.Commands.CommandActions;
 using TimetableTelegramBot.Client;
 using TimetableTelegramBot.Contexts;
+using TimetableTelegramBot.Model.Timetable;
 using TimetableTelegramBot.Options;
 using TimetableTelegramBot.Services;
 using TimetableTelegramBot.Services.MessageBuilder;
@@ -61,21 +62,14 @@ ILogger<Program> logger = loggerFactory.CreateLogger<Program>();
 
 services.AddDbContext<UserContext>(opt =>
 {
-    if (builder.Environment.IsDevelopment())
-        opt.UseSqlite(builder.Configuration.GetConnectionString("Sqlite"));
-    if (builder.Environment.IsProduction())
-        opt.UseNpgsql(builder.Configuration.GetConnectionString("Npgsql"));
+    opt.UseNpgsql(builder.Configuration.GetConnectionString("Npgsql"));
 });
 
 services.AddDbContext<LessonContext>(opt =>
 {
+    opt.UseNpgsql(builder.Configuration.GetConnectionString("Npgsql"));
     if (builder.Environment.IsDevelopment())
-    {
-        opt.UseSqlite(builder.Configuration.GetConnectionString("Sqlite"));
         opt.EnableSensitiveDataLogging();
-    }
-    if (builder.Environment.IsProduction())
-        opt.UseNpgsql(builder.Configuration.GetConnectionString("Npgsql"));
 });
 
 /*if (builder.Configuration.GetConnectionString("Redis") is {} conStr)
@@ -235,15 +229,26 @@ var sp = app.Services;
 using (var scope = sp.CreateScope())
 {
     var scopeSp = scope.ServiceProvider;
-    var userCtx = scopeSp.GetRequiredService<UserContext>();
-    userCtx.Database.EnsureCreated();
-    if (app.Environment.IsProduction())
+    await using var userCtx = scopeSp.GetRequiredService<UserContext>();
+    try
+    {
         userCtx.Database.Migrate();
-    
-    var lessonCtx = scopeSp.GetRequiredService<LessonContext>();
-    lessonCtx.Database.EnsureCreated();
-    if (app.Environment.IsProduction())
+    }
+    catch (Exception e)
+    {
+        logger.LogInformation(e, "{} is already migrated", nameof(UserContext));
+    }
+
+    await using var lessonCtx = scopeSp.GetRequiredService<LessonContext>();
+    try
+    {
         lessonCtx.Database.Migrate();
+    }
+    catch (Exception e)
+    {
+        logger.LogInformation(e, "{} is already migrated", nameof(LessonContext));
+    }
+  
 
     var lessonCache = scopeSp.GetRequiredService<ILessonCache>();
     await lessonCache.RefreshCacheIfNeeded();

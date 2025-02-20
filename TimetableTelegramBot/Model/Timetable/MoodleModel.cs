@@ -8,11 +8,11 @@ using TimetableDto.Types;
 
 namespace TimetableTelegramBot.Model.Timetable;
 
+//[Table("Moodle")]
 public class MoodleModel : IDtoTransformable<MoodleDto>, IEquatable<MoodleModel>, IBinaryTransformable
 {
-    [JsonIgnore] public Guid Id { get; private set; }
-    [JsonIgnore] public Guid LessonId { get; private set; }
-    [JsonIgnore] public LessonModel? Lesson { get; private set; }
+    [JsonIgnore] public Guid Id { get; private set; } 
+    //[JsonIgnore] public ICollection<LessonModel> Lesson { get; private set; }
     public MoodleType Type { get; private set; }
     public string? Note { get; private set; }
     public DateOnly Date { get; private set; }
@@ -33,11 +33,12 @@ public class MoodleModel : IDtoTransformable<MoodleDto>, IEquatable<MoodleModel>
 
     public void FromDto(MoodleDto dto)
     {
-        Id = Guid.NewGuid();
         Type = dto.Type;
         Note = dto.Url;
         Date = DateOnly.Parse(dto.Date);
         Time = string.IsNullOrWhiteSpace(dto.Time) ? null : TimeOnly.Parse(dto.Time);
+
+        Id = this.ComputeId();
     }
 
     public static MoodleModel From(MoodleDto dto)
@@ -65,7 +66,7 @@ public class MoodleModel : IDtoTransformable<MoodleDto>, IEquatable<MoodleModel>
         return From(dto);
     }
     
-    public static MoodleModel[]? FromArray(string? moodle)
+    public static IEnumerable<MoodleModel> FromArray(string? moodle)
     {
         if (moodle is null)
             throw new ArgumentException("Not valid moodle dto", nameof(moodle));

@@ -1,17 +1,15 @@
 using System.Collections.ObjectModel;
-using System.Globalization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Telegram.Bot;
 using Telegram.Bot.Types.ReplyMarkups;
-using TimetableDto.Hook;
-using TimetableDto.Timetable;
 using TimetableTelegramBot.Model.Filter;
 using TimetableTelegramBot.Model.Timetable;
 using TimetableTelegramBot.Options;
 using TimetableTelegramBot.Services;
 using TimetableTelegramBot.Services.MessageBuilder;
+using IFilter = TimetableTelegramBot.Model.Filter.IFilter;
 
 namespace TimetableTelegramBot.Action.Commands.CommandActions;
 

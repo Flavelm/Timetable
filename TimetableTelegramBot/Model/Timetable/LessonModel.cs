@@ -1,6 +1,5 @@
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Globalization;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using TimetableDto.Timetable;
@@ -8,6 +7,7 @@ using TimetableTelegramBot.Services;
 
 namespace TimetableTelegramBot.Model.Timetable;
 
+[Table("Lessons")]
 public class LessonModel : IDtoTransformable<TimetableLessonDto>, IEquatable<LessonModel>, IBinaryTransformable
 {
     [JsonIgnore] public Guid Id { get; private set; } //NOT RANDOM!!! Depends on the values in the model!
@@ -82,21 +82,15 @@ public class LessonModel : IDtoTransformable<TimetableLessonDto>, IEquatable<Les
             ShortName = dto.ShortName,
             Index = dto.Index,
             OrdinalNumber = dto.OrdinalNumber,
-            Moodle = !string.IsNullOrWhiteSpace(dto.Moodle) ? MoodleModel.FromArray(dto.Moodle) : null,
+            Moodle = !string.IsNullOrWhiteSpace(dto.Moodle) ? MoodleModel.FromArray(dto.Moodle).ToArray() : null,
             TeacherId = dto.TeacherId,
             TeacherSurname = dto.TeacherSurname,
             TeacherName = dto.TeacherName,
             TeacherSecondname = dto.TeacherSecondname,
             Note = dto.Note
         };
-
-        using var md5 = MD5.Create();
-        MemoryStream stream = new MemoryStream();
-        BinaryWriter writer = new BinaryWriter(stream, Encoding.UTF8);
-        model.WriteTo(writer);
-
-        byte[] hash = md5.ComputeHash(stream.GetBuffer());
-        model.Id = new Guid(hash);
+        
+        model.Id = model.ComputeId();
 
         return model;
     }

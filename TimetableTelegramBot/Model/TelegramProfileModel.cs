@@ -1,5 +1,8 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace TimetableTelegramBot.Model;
 
+[Table("TelegramProfileModel")]
 public class TelegramProfileModel : ProfileModel
 {
     public TelegramProfileModel()

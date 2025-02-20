@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using TimetableDto.Hook;
@@ -59,7 +58,7 @@ public class BackendCache : ILessonCache, ITimetableCache
         
         _logger.LogInformation("Received cache update");
 
-        HashSet<LessonModel> toUpdate = new HashSet<LessonModel>(dtos.Count);
+        HashSet<LessonModel> newLessons = new HashSet<LessonModel>(dtos.Count);
         
         _dtos.Clear();
         foreach (var dto in dtos)
@@ -80,7 +79,12 @@ public class BackendCache : ILessonCache, ITimetableCache
                     break;
                 case TimetableLessonDto { Type: DtoType.Timetable } lessonDto:
                     LessonModel lessonModel = LessonModel.From(lessonDto);
-                    toUpdate.Add(lessonModel);
+                    if (!newLessons.Add(lessonModel))
+                    {
+                        _logger.LogError("Duplicate {}", dto.Type);
+                        _notifier?.NotifyAdminsAsync(
+                            $"Попался дубликат урока с ID:{lessonDto.Id}");
+                    }
                     break;
                 default:
                     _logger.LogError("Unknown update type {}", dto.Type);
@@ -90,11 +94,17 @@ public class BackendCache : ILessonCache, ITimetableCache
             }
         }
 
-        DateOnly earlyInNew = toUpdate.Min(model => model.Date);
+        DateOnly earlyInNew = newLessons.Min(model => model.Date);
+
+        IQueryable<LessonModel> toRemove = ctx.Lessons
+            .Where(m => m.Date >= earlyInNew);
+
+        ctx.Lessons.RemoveRange(toRemove);
+
+        ctx.SaveChanges();
         
-        ctx.Lessons.RemoveRange(ctx.Lessons
-            .Where(m => m.Date >= earlyInNew));
-        ctx.Lessons.AddRange(toUpdate);
+        ctx.Lessons.AddRange(newLessons);
+        
         ctx.SaveChanges();
         Monitor.Exit(_lock);
         Task.WaitAll(FindDates());
@@ -124,14 +134,14 @@ public class BackendCache : ILessonCache, ITimetableCache
         using IServiceScope scope = _serviceProvider.CreateScope();
         using LessonContext ctx = scope.ServiceProvider.GetRequiredService<LessonContext>();
         
-        IQueryable<LessonModel> model = ctx.Lessons;
+        IQueryable<LessonModel> model = ctx.Lessons;//.Include(e => e.Moodle);
         switch (filter.Role)
         {   
             case LessonRole.Student: model = model.Where(e => e.GroupId == filter.RoleId); break;
             case LessonRole.Teacher: model = model.Where(e => e.TeacherId == filter.RoleId); break;
             case LessonRole.Room: model = model.Where(e => e.RoomId == filter.RoleId); break;
         }
-
+        
         LessonModel[] lessonModels = model
             .Where(e => e.Date == dateOnly)
             .ToArray();
