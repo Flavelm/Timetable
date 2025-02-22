@@ -112,7 +112,8 @@ public abstract class PlainTextCommandAction(ITelegramBotClient tg, CommandInfo?
             AllowSendingWithoutReply = false
         }, 
             parseMode: ParseMode,
-            replyMarkup: ReplyMarkup(Buttons));
+            replyMarkup: ReplyMarkup(Buttons),
+            linkPreviewOptions: new LinkPreviewOptions { IsDisabled = true });
     }
     
     protected async Task EditAsync()
