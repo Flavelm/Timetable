@@ -19,6 +19,7 @@ public abstract class PlainTextCommandAction(ITelegramBotClient tg, CommandInfo?
     protected ITelegramBotClient Client { get; } = tg;
     protected CommandInfo? CommandInfo { get; } = commandInfo;
 
+    protected LinkPreviewOptions LinkPreviewOptions { get; } = new() { IsDisabled = true };
     protected ParseMode ParseMode { get; set; } = ParseMode.Html;
     protected CommandMessage Message { get; private set; }
     protected List<List<InlineKeyboardButton>> Buttons => _lazyButtons ??= new List<List<InlineKeyboardButton>>();
@@ -100,7 +101,8 @@ public abstract class PlainTextCommandAction(ITelegramBotClient tg, CommandInfo?
             chatId ?? Message.Chat.Id,
             ReplyText.ToString(),
             replyMarkup: ReplyMarkup(Buttons),
-            parseMode: ParseMode);
+            parseMode: ParseMode,
+            linkPreviewOptions: LinkPreviewOptions);
     }
     
     protected async Task SendResponseAsync()
@@ -113,7 +115,7 @@ public abstract class PlainTextCommandAction(ITelegramBotClient tg, CommandInfo?
         }, 
             parseMode: ParseMode,
             replyMarkup: ReplyMarkup(Buttons),
-            linkPreviewOptions: new LinkPreviewOptions { IsDisabled = true });
+            linkPreviewOptions: LinkPreviewOptions);
     }
     
     protected async Task EditAsync()
@@ -124,6 +126,7 @@ public abstract class PlainTextCommandAction(ITelegramBotClient tg, CommandInfo?
             Message.Id, 
             ReplyText.ToString(), 
             parseMode: ParseMode,
-            replyMarkup: new InlineKeyboardMarkup(Buttons));
+            replyMarkup: new InlineKeyboardMarkup(Buttons),
+            linkPreviewOptions: LinkPreviewOptions);
     }
 }
