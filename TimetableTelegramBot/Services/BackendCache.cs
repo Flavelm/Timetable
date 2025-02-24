@@ -147,7 +147,7 @@ public class BackendCache : ILessonCache, ITimetableCache
             .ToArray();
         foreach (var lessonModel in lessonModels)
             if (lessonModel.Time is null)
-                lessonModel.UseTime(_timeService);
+                lessonModel.UseTime(_timeService); //TODO Снижает производительность?
         return lessonModels;
     }
 }

@@ -1,4 +1,4 @@
-using System.Globalization;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using Jint;
 using Jint.Native;
@@ -19,6 +19,9 @@ public class NetworkLessonTimeService : IHostedService, ILessonTimeService
         => throw new InvalidOperationException();
     public IDictionary<DayOfWeek, LessonDayModel> Days 
         => throw new InvalidOperationException();
+    
+    private const string TimePatten = @"[0-9]?[0-9]\:[0-9][0-9]";
+    private readonly Regex _regexTimePattern = new(TimePatten);
 
     private readonly object _lockEngine = new();
 
@@ -61,6 +64,7 @@ public class NetworkLessonTimeService : IHostedService, ILessonTimeService
 
             jsEngine.SetValue("$", new Action<object>(_ => { }));
             jsEngine.Execute(script);
+            jsEngine.Execute("function getTimeHelper(jsonAsStr) { return getTime(JSON.parse(jsonAsStr)); }");
 
             lock (_cache)
             {
@@ -99,15 +103,16 @@ public class NetworkLessonTimeService : IHostedService, ILessonTimeService
         return Task.CompletedTask;
     }
     
-    public LessonTimeModel? GetTime(int ordinalNumber, DateOnly dateOnly, int studyForm)
+    public LessonTimeModel? GetTime(LessonModel model)
     {
-        string key = $"{ordinalNumber}-{dateOnly.ToString(CultureInfo.InvariantCulture)}-{studyForm}";
+        /* TODO Пока хз что с этим делать, ибо хотфикс (спустя 5 дней!)
+         string key = $"{ordinalNumber}-{dateOnly.ToString(CultureInfo.InvariantCulture)}-{studyForm}";
         lock (_cache)
         {
             if (_cache.TryGetValue(key,
                     out var lessonTimeModel))
                 return lessonTimeModel;
-        }
+        }*/
         if (_engine == null)
         {
             _report.Report(new Exception("JavaScript engine is uninitialized"));
@@ -118,15 +123,15 @@ public class NetworkLessonTimeService : IHostedService, ILessonTimeService
         JsValue value;
         lock (_lockEngine)
         {
-            value = _engine.Invoke("getTime", ordinalNumber, dateOnly.ToString("yyyy-MM-dd"), studyForm);
+            string jsObject = JsonSerializer.Serialize(model.ToDto());
+            
+            value = _engine.Invoke("getTimeHelper", jsObject);
         }
         if (!value.IsString())
             throw new Exception($"What is it? {value.Type}");
         string valueStr = value.ToString();
-        const string pattern = @"[0-9]?[0-9]\:[0-9][0-9]";
-        
-        Regex regex = new Regex(pattern);
-        MatchCollection matches = regex.Matches(valueStr);
+
+        MatchCollection matches = _regexTimePattern.Matches(valueStr);
         if (matches.Count != 2)
         {
             return null;
@@ -138,10 +143,10 @@ public class NetworkLessonTimeService : IHostedService, ILessonTimeService
             To = matches[1].Value
         });
         
-        lock (_cache)
+        /*lock (_cache)
         {
             _cache[key] = lTimeModel;
-        }
+        }*/
 
         return lTimeModel;
     }

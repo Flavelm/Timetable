@@ -46,12 +46,12 @@ public class LessonTimeService : ILessonTimeService, IDisposable
             Offset = TimeSpan.Zero;
     }
 
-    public LessonTimeModel? GetTime(int ordinalNumber, DateOnly dateOnly, int studyForm)
+    public LessonTimeModel? GetTime(LessonModel model)
     {
         LessonTimeModel? lessonTimeModel = null;
         try
         {
-            lessonTimeModel = _upstream?.GetTime(ordinalNumber, dateOnly, studyForm);
+            lessonTimeModel = _upstream?.GetTime(model);
         }
         catch (Exception e)
         {
@@ -59,7 +59,7 @@ public class LessonTimeService : ILessonTimeService, IDisposable
         }
         finally
         {
-            lessonTimeModel ??= GetTime(dateOnly.DayOfWeek, ordinalNumber);
+            lessonTimeModel ??= GetTime(model.Date.DayOfWeek, model.OrdinalNumber);
         }
         
         return lessonTimeModel;
