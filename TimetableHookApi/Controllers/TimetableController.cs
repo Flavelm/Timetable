@@ -1,5 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using TimetableDto.Hook;
+using TimetableDto.Timetable;
+using TimetableHookApi.Client;
 using TimetableHookApi.Client.Filter;
 using TimetableHookApi.DtoMapping;
 using TimetableHookApi.Services;
@@ -21,13 +24,23 @@ public class TimetableController(ILogger<TimetableController> logger, IChangeCol
     }
     
     [HttpPatch("Timetable")]
-    public IActionResult PatchTimetable([FromBody] TimetableClientFilter filter, [FromServices] IChangeCollector collector)
+    public async Task<IActionResult> PatchTimetable(
+        [FromBody] TimetableFilterDto filterDto,
+        [FromServices] IChangeCollector collector,
+        [FromServices] IHookClient client)
     {
+        var filter = TimetableClientFilter.FromDto(filterDto);
+        
         try { filter.Validate(); }
         catch { return BadRequest(); }
 
-        collector.CollectChanges(filter, CancellationToken.None);
-        return Ok();
+        using CancellationTokenSource ct = new();
+        
+        var result = await collector.CollectChanges(filter, ct.Token);
+        
+        await client.SendChanges(result.ToArray(), ct.Token).WaitAsync(ct.Token); //А не много ли себе позволяет контроллер? Хотя... В целом то работает
+        
+        return Ok(result.Select(e => e.ToDto()));
     }
     
     [HttpGet("Groups")]

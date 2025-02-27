@@ -1,16 +1,23 @@
+using System.Collections.ObjectModel;
+using TimetableDto.Hook;
 using TimetableHookApi.DtoMapping;
 using TimetableHookApi.Models.Abstracts;
 
 namespace TimetableHookApi.Models.ChangeTracker;
 
-public interface IDifferenceList : IDtoTransformable;
-
 public class DifferenceList<T>(List<T>? removed = null, List<T>? added = null) : IDifferenceList where T : IEquatable<T>
 {
+    private static readonly ReadOnlyDictionary<Type, DtoType> DtoTypes = new(
+        new Dictionary<Type, DtoType>
+        {
+            { typeof(TimetableDto.Timetable.GroupDto), DtoType.Group },
+            { typeof(TimetableDto.Timetable.TeacherDto), DtoType.Teacher },
+            { typeof(TimetableDto.Timetable.RoomDto), DtoType.Room },
+            { typeof(TimetableDto.Timetable.WeekDto), DtoType.Week },
+            { typeof(TimetableDto.Timetable.TimetableLessonDto), DtoType.Timetable }
+        });
     
-    public bool IsDirectDto => false;
-
-    public ModelMap? ReflectionMap { get; } = new()
+    private static readonly ModelMap? SReflectionMap = new()
     {
         Model = typeof(DifferenceList<>),
         Dto = typeof(TimetableDto.Hook.DifferenceList<>),
@@ -27,11 +34,35 @@ public class DifferenceList<T>(List<T>? removed = null, List<T>? added = null) :
                 DtoProperty = nameof(TimetableDto.Hook.DifferenceList<T>.Added),
                 ToDto = (_, o) => (o as IDtoTransformable).ToDto()
             }
-        ]
+        ],
+        PostMapping = (_, r) =>
+        {
+            Type ofR = r.GetType();
+            var genericArgs = ofR.GetGenericArguments();
+            if (genericArgs.Length != 1 
+                || !DtoTypes.ContainsKey(genericArgs[0]))
+                return;
+            var dtoTypeProperty = ofR.GetProperty(nameof(TimetableDto.Hook.DifferenceList<T>.Type));
+            if (dtoTypeProperty == null || !dtoTypeProperty.CanWrite)
+                return;
+            
+            dtoTypeProperty.SetValue(r, DtoTypes[genericArgs[0]]);
+        }
     };
+    
+    public bool IsDirectDto => false;
+
+    public ModelMap? ReflectionMap => SReflectionMap;
     
     public List<T> Removed { get; } = removed ?? new List<T>();
     public List<T> Added { get; } = added ?? new List<T>();
+
+    public void Apply(IDifferenceList item)
+    {
+        if (item is not DifferenceList<T> other)
+            throw new ArgumentException("The other list must be of the same type as this one.");
+        Apply(other);
+    }
 
     public void Apply(DifferenceList<T> item)
     {
@@ -39,5 +70,10 @@ public class DifferenceList<T>(List<T>? removed = null, List<T>? added = null) :
         Added.AddRange(item.Added.Except(Added));
     }
     
-    public object ToDirectDto() => throw new InvalidOperationException("Model not supported direct converation");
+    public object ToDirectDto() => throw new InvalidOperationException("Model not supported direct conversion");
+}
+
+public interface IDifferenceList : IDtoTransformable
+{
+    public void Apply(IDifferenceList item);
 }

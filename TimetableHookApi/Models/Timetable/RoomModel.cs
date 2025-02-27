@@ -7,8 +7,6 @@ namespace TimetableHookApi.Models.Timetable;
 
 public class RoomModel : ITimetableModel, IDtoTransformable, IEquatable<RoomModel>
 {
-    private bool _constructed;
-    
     [JsonIgnore] public bool IsDirectDto => true;
     [JsonIgnore] public ModelMap? ReflectionMap => null;
     
@@ -17,36 +15,21 @@ public class RoomModel : ITimetableModel, IDtoTransformable, IEquatable<RoomMode
     public int? Capacity { get; init; }
     public object? Note { get; init; }
     
-    private void ThrowIf(bool constructed)
+    public object ToDirectDto() => new RoomDto
     {
-        if (_constructed == constructed)
-            throw new InvalidOperationException("Object already constructed");
-    }
+        Id = DtoId,
+        Name = Name,
+        Capacity = Capacity,
+        Note = Note
+    };
     
-    public object ToDirectDto()
+    public static RoomModel FromDto(RoomDto dto) => new()
     {
-        ThrowIf(false);
-        return new RoomDto()
-        {
-            Id = DtoId,
-            Name = Name,
-            Capacity = Capacity,
-            Note = Note
-        };
-    }
-    
-    public static RoomModel FromDto(RoomDto dto)
-    {
-        return new()
-        {
-            DtoId = dto.Id,
-            Name = dto.Name,
-            Capacity = dto.Capacity,
-            Note = dto.Note,
-            _constructed = true
-        };
-    }
-
+        DtoId = dto.Id,
+        Name = dto.Name,
+        Capacity = dto.Capacity,
+        Note = dto.Note
+    };
 
     public bool Equals(RoomModel? other)
     {
@@ -70,6 +53,6 @@ public class RoomModel : ITimetableModel, IDtoTransformable, IEquatable<RoomMode
 
     public override int GetHashCode()
     {
-        return HashCode.Combine(_constructed, DtoId, Name, Capacity, Note);
+        return HashCode.Combine(DtoId, Name, Capacity, Note);
     }
 }

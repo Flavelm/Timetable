@@ -7,8 +7,6 @@ namespace TimetableHookApi.Models.Timetable;
 
 public class TeacherModel : ITimetableModel, IDtoTransformable, IEquatable<TeacherModel>
 {
-    private bool _constructed;
-    
     [JsonIgnore] public bool IsDirectDto => true;
     [JsonIgnore] public ModelMap? ReflectionMap => null;
     
@@ -17,36 +15,22 @@ public class TeacherModel : ITimetableModel, IDtoTransformable, IEquatable<Teach
     public int GetId { get; init; }
     public bool IsTeacher { get; init; }
     
-    private void ThrowIf(bool constructed)
+    public object ToDirectDto() => new TeacherDto
     {
-        if (_constructed == constructed)
-            throw new InvalidOperationException("Object already constructed");
-    }
-
-    public object ToDirectDto()
-    {
-        ThrowIf(false);
-        return new TeacherDto
-        {
-            Id = DtoId,
-            Name = Name,
-            GetId = GetId,
-            IsTeacher = IsTeacher
-        };
-    }
+        Id = DtoId,
+        Name = Name,
+        GetId = GetId,
+        IsTeacher = IsTeacher
+    };
     
-    public static TeacherModel FromDto(TeacherDto dto)
+    public static TeacherModel FromDto(TeacherDto dto) => new()
     {
-        return new TeacherModel
-        {
-            DtoId = dto.Id,
-            Name = dto.Name,
-            GetId = dto.GetId,
-            IsTeacher = dto.IsTeacher,
-            _constructed = true
-        };
-    }
-
+        DtoId = dto.Id,
+        Name = dto.Name,
+        GetId = dto.GetId,
+        IsTeacher = dto.IsTeacher
+    };
+    
     public bool Equals(TeacherModel? other)
     {
         if (other is null) return false;
@@ -66,6 +50,6 @@ public class TeacherModel : ITimetableModel, IDtoTransformable, IEquatable<Teach
 
     public override int GetHashCode()
     {
-        return HashCode.Combine(_constructed, DtoId, Name, GetId, IsTeacher);
+        return HashCode.Combine(DtoId, Name, GetId, IsTeacher);
     }
 }

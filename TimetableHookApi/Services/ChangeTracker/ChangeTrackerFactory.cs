@@ -19,21 +19,20 @@ public class ChangeTrackerFactory(IDistributedCache cache, IServiceProvider serv
                     return fChangeTrackerFactory.Create(filters);
                 throw new Exception("What?");
             }
-        }
 
-        var changeTrackerFactory = new TypedChangeTrackerFactory<T>(cache, serviceProvider);
-
-        lock (_typed)
-        {
+            var changeTrackerFactory = new TypedChangeTrackerFactory<T>(cache, serviceProvider);
+        
             _typed[tType] = changeTrackerFactory;
-        }
 
-        return changeTrackerFactory.Create(filters);
+            var trackers = changeTrackerFactory.Create(filters);
+            
+            return trackers;
+        }
     }
 
     public async ValueTask DisposeAsync()
     {
-        List<ValueTask> disposables = [];
+        List<ValueTask> disposables;
         lock (_typed)
         {
             disposables = _typed.Values

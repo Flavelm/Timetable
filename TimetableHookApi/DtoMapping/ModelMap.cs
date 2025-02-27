@@ -5,6 +5,7 @@ public class ModelMap
     public Type Model { get; init; }
     public Type Dto { get; init; }
     public PropertyMap[] PropertyMaps { get; init; }
+    public Action<object, object> PostMapping { get; init; } //in, out
 }
 
 public class PropertyMap

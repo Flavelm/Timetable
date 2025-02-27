@@ -129,6 +129,8 @@ public static class ModelMapper
                 dtoProperty.SetValue(dto, dtoValue);
             }
         }
+        
+        map.PostMapping.Invoke(o, dto);
 
         return dto;
     }

@@ -37,7 +37,7 @@ public class TimetableDownloader(ILogger<TimetableDownloader> logger, TelegramUs
             
             try
             {
-                Received?.Invoke(this, dtos.AsReadOnly());    
+                Received?.Invoke(this, dtos.AsReadOnly());
             }
             catch (Exception e)
             {

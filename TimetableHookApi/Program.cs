@@ -1,4 +1,6 @@
 using System.Net.Http.Headers;
+using Microsoft.AspNetCore.Http.Connections;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using TimetableDto.Backend;
 using TimetableHookApi.Client;
@@ -58,7 +60,12 @@ public class Program
             using (HookContext hookCtx = scope.ServiceProvider.GetRequiredService<HookContext>())
             {
                 hookCtx.Database.EnsureCreated();
-                hookCtx.Database.Migrate();
+                try
+                {
+                    hookCtx.Database.Migrate();
+                }
+                catch (SqliteException) { /*ignored*/ }
+
             }
         }
         
@@ -69,7 +76,7 @@ public class Program
     {
         services.AddAuthentication()
             .AddScheme<ApiKeyAuthenticationOptions, ApiKeyAuthenticationHandler>("ApiKey", 
-                opt => opt.ApiKey = builder.Configuration["ApiKey"]);
+                opt => opt.ApiKey = builder.Configuration["ApiKey"] ?? throw new ArgumentException("ApiKey must be set in appsettings.json"));
         services.AddAuthorization(opt =>
         {
             opt.AddPolicy("ApiToken",
@@ -92,7 +99,11 @@ public class Program
         services.AddEndpointsApiExplorer();
         services.AddSwaggerGen();
 
-        services.AddDistributedMemoryCache(); //TODO REDIS
+        //services.AddDistributedMemoryCache();
+        services.AddStackExchangeRedisCache(opt =>
+        {
+            opt.Configuration = builder.Configuration.GetConnectionString("Redis");
+        });
 
         services.AddTransient<IChangeTrackerFactory, ChangeTrackerFactory>();
         services.AddTransient<IChangeTrackerReceiver, ClientReceiver>();
@@ -103,17 +114,17 @@ public class Program
 
         services.AddHttpClient<ITimetableClient, TimetableClient>(hc =>
         {
-            hc.Timeout = TimeSpan.FromSeconds(5);
-            hc.BaseAddress = new Uri(builder.Configuration["Url"]);
+            hc.Timeout = TimeSpan.FromSeconds(45);
+            hc.BaseAddress = new Uri(builder.Configuration["Url"] ?? throw new ArgumentException("Url must be set in appsettings.json"));
             hc.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("TimetableHook", "0.1"));
             hc.DefaultRequestHeaders.ConnectionClose = false;
         }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
         {
-            MaxConnectionsPerServer = 16
+            MaxConnectionsPerServer = builder.Configuration.GetSection("MaxConnectionsPerServer").Get<int?>() ?? 16
         });
         services.AddHttpClient<IHookClient, HookClient>(hc =>
         {
-            hc.Timeout = TimeSpan.FromSeconds(5);
+            hc.Timeout = TimeSpan.FromSeconds(45);
             hc.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("TimetableHook", "0.1"));
             hc.DefaultRequestHeaders.ConnectionClose = false;
         });

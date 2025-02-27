@@ -1,4 +1,7 @@
 using System.Collections.ObjectModel;
+using System.Text;
+using System.Text.Json;
+using Microsoft.Extensions.Caching.Distributed;
 using TimetableDto.Backend;
 using TimetableHookApi.Client.Filter;
 using TimetableHookApi.Models;
@@ -11,7 +14,7 @@ namespace TimetableHookApi.Services;
 
 public class ChangeCollector : IChangeCollector
 {
-    private readonly object _lock = new(); //For _receiveTasks, _timetable and _filters
+    private const string FiltersKey = "Filters";
     
     private readonly ILogger<ChangeCollector> _logger;
     private readonly IConfiguration _configuration;
@@ -52,79 +55,122 @@ public class ChangeCollector : IChangeCollector
         Weeks = new ReadOnlyCollection<WeekModel>([]);
     }
 
-    private void UpdateFilters(List<DifferenceList<WeekModel>> updates, ChangeTrackerBundle bundle)
+    private void UpdateFilters(List<IDifferenceList> updates, ChangeTrackerBundle bundle)
     {
-        _logger.LogDebug("Trackers update requested");
-        DifferenceList<WeekModel> weekDifference = new();
-        
-        foreach (var update in updates)
+        _logger.LogDebug("Filters update requested");
+
+        Dictionary<Type, IDifferenceList> differenceLists = new();
+
+        void Apply(IDifferenceList list)
         {
-            _logger.LogTrace("Update type: {}", update.GetType().Name);
-            _logger.LogDebug("New weeks: {count}", update.Added.Count);
-            weekDifference.Apply(update);
+            var ofList = list.GetType();
+            if (differenceLists.TryGetValue(ofList, out var e) && !ReferenceEquals(e, list))
+                e.Apply(list);
+            differenceLists[ofList] = list;
         }
         
-        _logger.LogInformation("New total weeks received: {count}", weekDifference.Added.Count);
+        DifferenceList<T> GetDifferenceList<T>() where T : IEquatable<T>
+        {
+            var diff = differenceLists
+                .Select(e => e.Value)
+                .OfType<DifferenceList<T>>()
+                .FirstOrDefault();
+            if (diff == null)
+                differenceLists.Add(typeof(DifferenceList<T>), diff = new());
+            return diff;
+        } 
+        
+        foreach (var update in updates)
+            Apply(update);
+        
+        _logger.LogInformation("New total weeks received: {count}", GetDifferenceList<WeekModel>().Added.Count);
 
         int? weeksCheckCount = _configuration.GetValue<int?>("WeeksCheckCount");
-        List<WeekModel> latestWeeks = bundle.WeekTracker.LastReceive.ToList().Slice(0, weeksCheckCount ?? 2);
-        DateRangeModel trackingDateRange = new DateRangeModel(latestWeeks.Last().StartWeek, latestWeeks.First().EndWeek);
+        var weeks = bundle.WeekTracker.LastReceive.ToList();
+        weeks.Sort((e0, e1) => e1.StartWeek.DayNumber - e0.StartWeek.DayNumber);
+        weeksCheckCount ??= 2;
+        List<WeekModel> latestWeeks = weeks.Count > weeksCheckCount ? weeks.Slice(0, weeksCheckCount.Value) : weeks;
         
         List<TimetableClientFilter> newFilters = new();
         
-        foreach (var weekDto in weekDifference.Added)
+        //Небольшая заметка: В конечном листе используется HashSet
+        
+        foreach (var weekDto in latestWeeks)
         {
-            if (trackingDateRange.IsInRange(weekDto.StartWeek))
-            {
-                foreach (var groupDto in bundle.GroupTracker.LastReceive.ToList())
-                    newFilters.Add(TimetableClientFilter.ByGroup(groupDto, weekDto));
-                foreach (var roomDto in bundle.RoomTracker.LastReceive.ToList())
-                    newFilters.Add(TimetableClientFilter.ByRoom(roomDto, weekDto));
-                foreach (var teacherDto in bundle.TeacherTracker.LastReceive.ToList())
-                    newFilters.Add(TimetableClientFilter.ByTeacher(teacherDto, weekDto));
-            }
+            foreach (var groupDto in bundle.GroupTracker.LastReceive.ToList())
+                newFilters.Add(TimetableClientFilter.ByGroup(groupDto, weekDto));
+            foreach (var roomDto in bundle.RoomTracker.LastReceive.ToList())
+                newFilters.Add(TimetableClientFilter.ByRoom(roomDto, weekDto));
+            foreach (var teacherDto in bundle.TeacherTracker.LastReceive.ToList())
+                newFilters.Add(TimetableClientFilter.ByTeacher(teacherDto, weekDto));
         }
         
+        
+        DateRangeModel trackingDateRange = new DateRangeModel(latestWeeks.Last().StartWeek, latestWeeks.First().EndWeek);
         HashSet<TimetableClientFilter> forRemove = new();
+
+        HashSet<int> removedGroups = GetDifferenceList<GroupModel>().Removed.Select(e => e.DtoId).ToHashSet();
+        HashSet<int> removedTeachers =  GetDifferenceList<TeacherModel>().Removed.Select(e => e.DtoId).ToHashSet();
+        HashSet<int> removedRooms =  GetDifferenceList<RoomModel>().Removed.Select(e => e.DtoId).ToHashSet();
         
-        foreach (var filter in _filters)
+        lock (_filters)
         {
-            var week = filter.Week;
-            if (!trackingDateRange.IsInRange(week.StartWeek))
-                forRemove.Add(filter);
-            else if (weekDifference.Removed.Contains(week))
-                forRemove.Add(filter);
+            foreach (var filter in _filters)
+            {
+                var week = filter.Week;
+                if (!trackingDateRange.IsInRange(week.StartWeek))
+                    forRemove.Add(filter);
+                if (GetDifferenceList<WeekModel>().Removed.Contains(week))
+                    forRemove.Add(filter);
+                if (filter.GroupId is { } gi && removedGroups.Contains(gi))
+                    forRemove.Add(filter);
+                if (filter.TeacherId is { } ti && removedTeachers.Contains(ti))
+                    forRemove.Add(filter);
+                if (filter.RoomId is { } ri && removedRooms.Contains(ri))
+                    forRemove.Add(filter);
+            }
+            
+            _filters.RemoveWhere(forRemove.Contains);
+            foreach (var receiverFilter in newFilters) _filters.Add(receiverFilter);
         }
-        
-        _filters.RemoveWhere(f => forRemove.Contains(f));
-        foreach (var receiverFilter in newFilters) _filters.Add(receiverFilter);
         
         _logger.LogInformation("Filters updated. New: {}, Removed: {}, Total: {}", newFilters.Count, forRemove.Count, _filters.Count);
     }
 
     public async Task<List<IDifferenceList>> CollectChanges(TimetableClientFilter clientFilter, CancellationToken cancellationToken)
     {
-        if (!_filters.Contains(clientFilter))
-            throw new ArgumentException("Filter not exists!!!");
+        _logger.LogTrace("Requested update by filter");
+        lock (_filters)
+            if (!_filters.Contains(clientFilter))
+                throw new ArgumentException("Filter not exists!!!");
         
-        using IServiceScope scope = _scopeFactory.CreateScope();
+        _logger.LogInformation("Requested update by filter {}", clientFilter.CacheKey);
+        
+        AsyncServiceScope scope = _scopeFactory.CreateAsyncScope();
         var provider = scope.ServiceProvider;
         var trackerFactory = provider.GetRequiredService<IChangeTrackerFactory>();
-        
+
+
         IChangeTracker<LessonModel> tracker = trackerFactory.Create<LessonModel>(clientFilter);
-        return [await tracker.DetectUntypedChanges(cancellationToken)];
+
+        var result = await tracker.DetectUntypedChanges(cancellationToken);
+        
+        await scope.DisposeAsync();
+        return [result];
     }
 
     public Task<List<IDifferenceList>> CollectAllChanges(CancellationToken cancellationToken)
     {
         DateTime start = DateTime.Now;
-
-        lock (_lock)
+        
+        lock (_filters)
         {
             AsyncServiceScope scope = _scopeFactory.CreateAsyncScope();
             var provider = scope.ServiceProvider;
             var trackerFactory = provider.GetRequiredService<IChangeTrackerFactory>();
-
+            
+            LoadFilters(provider.GetRequiredService<IDistributedCache>());
+            
             var bundle = new ChangeTrackerBundle(trackerFactory);
 
             Task<IDifferenceList>[] metaTrackersUpdateTasks = bundle.MetaTrackers
@@ -136,12 +182,14 @@ public class ChangeCollector : IChangeCollector
 
             var weekDifference = metaTrackersUpdateTasks
                 .Select(t => t.Result)
-                .OfType<DifferenceList<WeekModel>>()
                 .ToList();
             
             UpdateFilters(weekDifference, bundle);
      
-            var byGroup = _filters.Where(e => e is { GroupId: not null }).Cast<IClientFilter>().ToArray();
+            var byGroup = _filters
+                .Where(e => e is { GroupId: not null })
+                .Cast<IClientFilter>()
+                .ToArray();
             //Интересно, а у учителей могут поставить пару без группы?
             //Спустя несколько дней: Нет, не могут
             var timetableChangeTracker = trackerFactory.Create<LessonModel>(byGroup);
@@ -160,11 +208,42 @@ public class ChangeCollector : IChangeCollector
             Rooms = bundle.RoomTracker.LastReceive.ToList().AsReadOnly();
             Weeks = bundle.WeekTracker.LastReceive.ToList().AsReadOnly();
 
+            SaveFilters(provider.GetRequiredService<IDistributedCache>());
+            
             scope.DisposeAsync();
             
             _logger.LogInformation("{} lessons downloaded in {} milliseconds", hs.Count, (DateTime.Now - start).TotalMilliseconds);
             return Task.FromResult<List<IDifferenceList>>([..metaTrackersUpdateTasks.Select(e => e.Result), lessonChanges.Result]);
         }
+    }
+
+    private void SaveFilters(IDistributedCache cache)
+    {
+        HashSet<string> filters;
+        lock (_filters) 
+            filters = _filters.Select(e => e.ToString()).ToHashSet();
+        
+        string json = JsonSerializer.Serialize(filters);
+        
+        cache.SetAsync(FiltersKey, Encoding.ASCII.GetBytes(json)).Wait();
+    }
+    
+    private void LoadFilters(IDistributedCache cache)
+    {
+        var getString = cache.GetAsync(FiltersKey);
+        getString.Wait();
+        byte[]? bJson = getString.Result;
+        if (bJson == null)
+            return;
+
+        string json = Encoding.ASCII.GetString(bJson);
+        List<string>? filters = JsonSerializer.Deserialize<List<string>>(json);
+        if (filters == null)
+            return;
+        
+        lock (_filters)
+            foreach (var filter in filters.Select(TimetableClientFilter.FromString))
+                _filters.Add(filter);
     }
 
     private class ChangeTrackerBundle(IChangeTrackerFactory factory)

@@ -8,41 +8,25 @@ namespace TimetableHookApi.Models.Timetable;
 
 public class WeekModel : ITimetableModel, IDtoTransformable, IEquatable<WeekModel>
 {
-    private bool _constructed;
-    
     [JsonIgnore] public bool IsDirectDto => true;
     [JsonIgnore] public ModelMap? ReflectionMap => null;
     
     public DateOnly StartWeek { get; init; }
     public DateOnly EndWeek { get; init; }
-    
-    private void ThrowIf(bool constructed)
-    {
-        if (_constructed == constructed)
-            throw new InvalidOperationException("Object already constructed");
-    }
 
     public object ToDirectDto() => ToTypedDto();
 
-    public WeekDto ToTypedDto()
+    public WeekDto ToTypedDto() =>  new()
     {
-        ThrowIf(false);
-        return new WeekDto
-        {
-            StartWeek = StartWeek.ToString("yyyy-MM-dd"),
-            EndWeek = EndWeek.ToString("yyyy-MM-dd")
-        };
-    }
+        StartWeek = StartWeek.ToString("yyyy-MM-dd"),
+        EndWeek = EndWeek.ToString("yyyy-MM-dd")
+    };
     
-    public static WeekModel FromDto(WeekDto dto)
+    public static WeekModel FromDto(WeekDto dto) => new()
     {
-        return new WeekModel
-        {
-            StartWeek = DateOnly.ParseExact(dto.StartWeek, "yyyy-MM-dd"),
-            EndWeek = DateOnly.ParseExact(dto.EndWeek, "yyyy-MM-dd"),
-            _constructed = true
-        };
-    }
+        StartWeek = DateOnly.ParseExact(dto.StartWeek, "yyyy-MM-dd"),
+        EndWeek = DateOnly.ParseExact(dto.EndWeek, "yyyy-MM-dd"),
+    };
 
     public bool Equals(WeekModel? other)
     {

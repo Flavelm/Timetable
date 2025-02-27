@@ -12,18 +12,25 @@ public abstract class BaseClient(HttpClient client) : IDisposable
     
     internal async Task<T> Receive<T>(HttpRequestMessage request, CancellationToken cancellationToken)
     {
-        var response = await client.SendAsync(request, cancellationToken);
-        if (response.IsSuccessStatusCode)
+        try
         {
-            T? objects =
-                await response.Content.ReadFromJsonAsync<T>(cancellationToken: cancellationToken);
-            if (objects is null)
-                throw new HttpRequestException("No T found");
-            return objects;
+            var response = await client.SendAsync(request, cancellationToken);
+            if (response.IsSuccessStatusCode)
+            {
+                T? objects =
+                    await response.Content.ReadFromJsonAsync<T>(cancellationToken: cancellationToken);
+                if (objects is null)
+                    throw new HttpRequestException("No T found");
+                return objects;
+            }
+            
+            throw new HttpRequestException(
+                $"Response status code does not indicate success: {(int)response.StatusCode} ({response.StatusCode}).");
         }
-        
-        throw new HttpRequestException(
-            $"Response status code does not indicate success: {(int)response.StatusCode} ({response.StatusCode}).");
+        catch (Exception e)
+        {
+            throw e;
+        }
     }
     
     public void Dispose()

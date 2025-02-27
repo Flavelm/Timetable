@@ -7,8 +7,6 @@ namespace TimetableHookApi.Models.Timetable;
 
 public class LessonModel : ITimetableModel, IDtoTransformable, IEquatable<LessonModel>
 {
-    private bool _constructed;
-    
     [JsonIgnore] public bool IsDirectDto => true;
     [JsonIgnore] public ModelMap? ReflectionMap => null;
     
@@ -31,66 +29,53 @@ public class LessonModel : ITimetableModel, IDtoTransformable, IEquatable<Lesson
     public string? TeacherName { get; init; }
     public string? TeacherSecondname { get; init; }
     public string? Note { get; init; }
+    
 
-    private void ThrowIf(bool constructed)
+    public object ToDirectDto() => new TimetableLessonDto
     {
-        if (_constructed == constructed)
-            throw new InvalidOperationException("Object already constructed");
-    }
+        Id = DtoId,
+        Date = Date.ToString("yyyy-MM-dd"),
+        GroupId = GroupId,
+        Subgroup = Subgroup,
+        GroupName = GroupName,
+        GroupStudyForm = GroupStudyForm,
+        RoomId = RoomId,
+        RoomName = RoomName,
+        SubjectId = SubjectId,
+        SubjectName = SubjectName,
+        ShortName = ShortName,
+        Index = Index,
+        OrdinalNumber = OrdinalNumber,
+        Moodle = Moodle,
+        TeacherId = TeacherId,
+        TeacherSurname = TeacherSurname,
+        TeacherName = TeacherName,
+        TeacherSecondname = TeacherSecondname,
+        Note = Note
+    };
 
-    public object ToDirectDto()
+    public static LessonModel FromDto(TimetableLessonDto dto) => new()
     {
-        ThrowIf(false);
-        return new TimetableLessonDto
-        {
-            Id = DtoId,
-            Date = Date.ToString("yyyy-MM-dd"),
-            GroupId = GroupId,
-            Subgroup = Subgroup,
-            GroupName = GroupName,
-            GroupStudyForm = GroupStudyForm,
-            RoomId = RoomId,
-            RoomName = RoomName,
-            SubjectId = SubjectId,
-            SubjectName = SubjectName,
-            ShortName = ShortName,
-            Index = Index,
-            OrdinalNumber = OrdinalNumber,
-            Moodle = Moodle,
-            TeacherId = TeacherId,
-            TeacherSurname = TeacherSurname,
-            TeacherName = TeacherName,
-            TeacherSecondname = TeacherSecondname,
-            Note = Note
-        };
-    }
-
-    public static LessonModel FromDto(TimetableLessonDto dto)
-    {
-        return new LessonModel
-        {
-            DtoId = dto.Id,
-            Date = DateOnly.Parse(dto.Date),
-            GroupId = dto.GroupId,
-            Subgroup = dto.Subgroup,
-            GroupName = dto.GroupName,
-            GroupStudyForm = dto.GroupStudyForm,
-            RoomId = dto.RoomId,
-            RoomName = dto.RoomName,
-            SubjectId = dto.SubjectId,
-            SubjectName = dto.SubjectName,
-            ShortName = dto.ShortName,
-            Index = dto.Index,
-            OrdinalNumber = dto.OrdinalNumber,
-            Moodle = dto.Moodle,
-            TeacherId = dto.TeacherId,
-            TeacherSurname = dto.TeacherSurname,
-            TeacherName = dto.TeacherName,
-            TeacherSecondname = dto.TeacherSecondname,
-            Note = dto.Note,
-            _constructed = true
-        };
-    }
+        DtoId = dto.Id,
+        Date = DateOnly.Parse(dto.Date),
+        GroupId = dto.GroupId,
+        Subgroup = dto.Subgroup,
+        GroupName = dto.GroupName,
+        GroupStudyForm = dto.GroupStudyForm,
+        RoomId = dto.RoomId,
+        RoomName = dto.RoomName,
+        SubjectId = dto.SubjectId,
+        SubjectName = dto.SubjectName,
+        ShortName = dto.ShortName,
+        Index = dto.Index,
+        OrdinalNumber = dto.OrdinalNumber,
+        Moodle = dto.Moodle,
+        TeacherId = dto.TeacherId,
+        TeacherSurname = dto.TeacherSurname,
+        TeacherName = dto.TeacherName,
+        TeacherSecondname = dto.TeacherSecondname,
+        Note = dto.Note
+    };
 
     public bool Equals(LessonModel? other)
     {

@@ -20,10 +20,10 @@ internal class TypedChangeTrackerFactory<T>(IDistributedCache cache, IServicePro
         List<Task<SingleChangeTracker<T>>> trackers = filters
             .Select(ToTracker)
             .ToList();
-
-        if (trackers.Count <= 0)
-            return trackers.Single().ConfigureAwait(true).GetAwaiter().GetResult();
-
+        
+        if (trackers.Count <= 1)
+            return trackers.First().ConfigureAwait(true).GetAwaiter().GetResult();
+        
         Task.WaitAll(trackers.ToArray<Task>());
         
         return new MultipleChangeTracker<T>(trackers.Select(e => e.Result).ToList());

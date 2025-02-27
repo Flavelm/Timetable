@@ -7,8 +7,6 @@ namespace TimetableHookApi.Models.Timetable;
 
 public class GroupModel : ITimetableModel, IDtoTransformable,  IEquatable<GroupModel>
 {
-    private bool _constructed;
-
     [JsonIgnore] public bool IsDirectDto => true;
     [JsonIgnore] public ModelMap? ReflectionMap => null;
     
@@ -21,58 +19,45 @@ public class GroupModel : ITimetableModel, IDtoTransformable,  IEquatable<GroupM
     public int StudyForm { get; init; }
     public int Course { get; init; }
     public GroupModel[] Child { get; init; }
-    
-    private void ThrowIf(bool constructed)
-    {
-        if (_constructed == constructed)
-            throw new InvalidOperationException("Object already constructed");
-    }
 
-    public object ToDirectDto()
+    public object ToDirectDto() => new GroupDto
     {
-        ThrowIf(false);
-        return new GroupDto
-        {
-            Id = DtoId,
-            Name = Name,
-            CuratorId = CuratorId,
-            CuratorName = CuratorName,
-            StartDate = StartDate.ToString("yyyy-MM-dd"),
-            EndDate = EndDate.ToString("yyyy-MM-dd"),
-            StudyForm = StudyForm,
-            Course = Course
-        };
-    }
+        Id = DtoId,
+        Name = Name,
+        CuratorId = CuratorId,
+        CuratorName = CuratorName,
+        StartDate = StartDate.ToString("yyyy-MM-dd"),
+        EndDate = EndDate.ToString("yyyy-MM-dd"),
+        StudyForm = StudyForm,
+        Course = Course
+    };
     
-    public static GroupModel FromDto(GroupDto dto)
+    public static GroupModel FromDto(GroupDto dto) => new()
     {
-        return new GroupModel
-        {
-            DtoId = dto.Id,
-            Name = dto.Name,
-            CuratorId = dto.CuratorId,
-            CuratorName = dto.CuratorName,
-            StartDate = DateOnly.Parse(dto.StartDate),
-            EndDate = DateOnly.Parse(dto.EndDate),
-            StudyForm = dto.StudyForm,
-            Course = dto.Course,
-            Child = dto.Child.Select(FromDto).ToArray(),
-            _constructed = true
-        };
-    }
-
+        DtoId = dto.Id,
+        Name = dto.Name,
+        CuratorId = dto.CuratorId,
+        CuratorName = dto.CuratorName,
+        StartDate = DateOnly.Parse(dto.StartDate),
+        EndDate = DateOnly.Parse(dto.EndDate),
+        StudyForm = dto.StudyForm,
+        Course = dto.Course,
+        Child = dto.Child.Select(FromDto).ToArray()
+    };
+    
     public bool Equals(GroupModel? o)
     {
+        HashSet<GroupModel> child = Child.ToHashSet();
         return o is {  } other 
-            && DtoId == other.DtoId
-            && Name == other.Name 
-            && CuratorId == other.CuratorId
-            && CuratorName == other.CuratorName 
-            && StartDate == other.StartDate
-            && EndDate == other.EndDate
-            && StudyForm == other.StudyForm 
-            && Course == other.Course 
-            && Child.Equals(other.Child);
+               && DtoId == other.DtoId
+               && Name == other.Name 
+               && CuratorId == other.CuratorId
+               && CuratorName == other.CuratorName 
+               && StartDate == other.StartDate
+               && EndDate == other.EndDate
+               && StudyForm == other.StudyForm 
+               && Course == other.Course 
+               && other.Child.All(child.Contains);
     }
 
     public bool Equals(ITimetableModel? o)
@@ -101,7 +86,8 @@ public class GroupModel : ITimetableModel, IDtoTransformable,  IEquatable<GroupM
         hashCode.Add(EndDate);
         hashCode.Add(StudyForm);
         hashCode.Add(Course);
-        hashCode.Add(Child);
+        foreach (var child in Child)
+            hashCode.Add(child);
         return hashCode.ToHashCode();
     }
 }

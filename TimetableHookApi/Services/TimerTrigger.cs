@@ -25,7 +25,7 @@ public class TimerTrigger(
 
             changes.Wait(ct);
 
-            if (!_firstRun)
+            //if (!_firstRun)
             {
                 DateTime start = DateTime.Now;
                 
@@ -33,7 +33,7 @@ public class TimerTrigger(
                 
                 logger.LogInformation("Milliseconds spent on sending {}", (DateTime.Now - start).TotalMilliseconds);
             }
-            else
+            //else
             {
                 _firstRun = false;
             }

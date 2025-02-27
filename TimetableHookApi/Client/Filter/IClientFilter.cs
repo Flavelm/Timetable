@@ -1,5 +1,4 @@
 using System.Text.Json.Serialization;
-using TimetableHookApi.Models.Abstracts;
 
 namespace TimetableHookApi.Client.Filter;
 
