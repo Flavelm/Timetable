@@ -1,5 +1,5 @@
+using System.Net;
 using System.Net.Http.Headers;
-using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using TimetableDto.Backend;
 using TimetableHookApi.Client;
@@ -115,6 +115,7 @@ public class Program
         
         services.AddHostedService<TimerTrigger>();
 
+        string? timetableProxy = builder.Configuration[$"Proxy:{nameof(TimetableClient)}"];
         services.AddHttpClient<ITimetableClient, TimetableClient>(hc =>
         {
             hc.Timeout = TimeSpan.FromSeconds(45);
@@ -123,13 +124,22 @@ public class Program
             hc.DefaultRequestHeaders.ConnectionClose = false;
         }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
         {
+            UseProxy = timetableProxy is not null,
+            Proxy = new WebProxy(timetableProxy),
             MaxConnectionsPerServer = builder.Configuration.GetSection("MaxConnectionsPerServer").Get<int?>() ?? 16
         });
+        
+        string? hookProxy = builder.Configuration[$"Proxy:{nameof(HookClient)}"];
         services.AddHttpClient<IHookClient, HookClient>(hc =>
         {
             hc.Timeout = TimeSpan.FromSeconds(45);
             hc.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("TimetableHook", "0.1"));
             hc.DefaultRequestHeaders.ConnectionClose = false;
+        }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+        {
+            UseProxy = hookProxy is not null,
+            Proxy = new WebProxy(hookProxy),
+            MaxConnectionsPerServer = builder.Configuration.GetSection("MaxConnectionsPerServer").Get<int?>() ?? 16
         });
     }
 }
