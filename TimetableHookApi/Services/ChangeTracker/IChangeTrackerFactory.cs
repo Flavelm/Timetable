@@ -5,5 +5,5 @@ namespace TimetableHookApi.Services.ChangeTracker;
 
 public interface IChangeTrackerFactory
 {
-    public IChangeTracker<T> Create<T>(params IClientFilter[] filters) where T : IEquatable<T>;
+    public ValueTask<IChangeTracker<T>> CreateAsync<T>(params IClientFilter[] filters) where T : IEquatable<T>;
 }

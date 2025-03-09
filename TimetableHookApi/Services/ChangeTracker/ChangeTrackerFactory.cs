@@ -1,14 +1,13 @@
-using Microsoft.Extensions.Caching.Distributed;
 using TimetableHookApi.Client.Filter;
 using TimetableHookApi.Models.ChangeTracker;
 
 namespace TimetableHookApi.Services.ChangeTracker;
 
-public class ChangeTrackerFactory(IDistributedCache cache, IServiceProvider serviceProvider) : IChangeTrackerFactory, IAsyncDisposable
+public class ChangeTrackerFactory(IFilterPersistent cache, IServiceProvider serviceProvider) : IChangeTrackerFactory, IAsyncDisposable
 {
     private readonly Dictionary<Type, object> _typed = new();
     
-    public IChangeTracker<T> Create<T>(params IClientFilter[] filters) where T : IEquatable<T>
+    public ValueTask<IChangeTracker<T>> CreateAsync<T>(params IClientFilter[] filters) where T : IEquatable<T>
     {
         Type tType = typeof(T);
         lock (_typed)
@@ -16,17 +15,15 @@ public class ChangeTrackerFactory(IDistributedCache cache, IServiceProvider serv
             if (_typed.TryGetValue(tType, out var oChangeTracker))
             {
                 if (oChangeTracker is TypedChangeTrackerFactory<T> fChangeTrackerFactory)
-                    return fChangeTrackerFactory.Create(filters);
+                    return fChangeTrackerFactory.CreateAsync(filters);
                 throw new Exception("What?");
             }
 
             var changeTrackerFactory = new TypedChangeTrackerFactory<T>(cache, serviceProvider);
         
             _typed[tType] = changeTrackerFactory;
-
-            var trackers = changeTrackerFactory.Create(filters);
             
-            return trackers;
+            return changeTrackerFactory.CreateAsync(filters);
         }
     }
 

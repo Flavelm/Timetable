@@ -9,4 +9,5 @@ public interface IDtoTransformable
     public ModelMap? ReflectionMap { get; }
     //Note: method throws if it can't make dto
     public object ToDirectDto();
+    //TODO public void Validate();
 }

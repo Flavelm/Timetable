@@ -2,10 +2,15 @@ using System.Text.Json;
 using TimetableHookApi.Contexts;
 using TimetableHookApi.DtoMapping;
 using TimetableHookApi.Models.ChangeTracker;
+using TimetableHookApi.Services;
 
 namespace TimetableHookApi.Client;
 
-public class HookClient(ILogger<HookClient> logger, HttpClient client, IServiceProvider sp) : BaseClient(client), IHookClient
+public class HookClient(
+    ILogger<HookClient> logger, 
+    HttpClient client, 
+    IServiceProvider sp) 
+    : BaseClient(client, sp.GetRequiredService<IJsonSerializerOptions>()), IHookClient
 {
     public Task SendChanges(IDifferenceList[] differences, CancellationToken cancellationToken)
     {

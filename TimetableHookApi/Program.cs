@@ -1,6 +1,5 @@
 using System.Net.Http.Headers;
-using Microsoft.AspNetCore.Http.Connections;
-using Microsoft.Data.Sqlite;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using TimetableDto.Backend;
 using TimetableHookApi.Client;
@@ -58,15 +57,11 @@ public class Program
         using (IServiceScope scope = app.Services.CreateScope())
         {
             using (HookContext hookCtx = scope.ServiceProvider.GetRequiredService<HookContext>())
-            {
                 hookCtx.Database.EnsureCreated();
-                try
-                {
-                    hookCtx.Database.Migrate();
-                }
-                catch (SqliteException) { /*ignored*/ }
-
-            }
+            using (LastReceiveContext lastReceiveContext = scope.ServiceProvider.GetRequiredService<LastReceiveContext>())
+                lastReceiveContext.Database.EnsureCreated();
+            using (DifferenceLogContext differenceLogContext = scope.ServiceProvider.GetRequiredService<DifferenceLogContext>())
+                differenceLogContext.Database.EnsureCreated();
         }
         
         app.Run();
@@ -84,29 +79,37 @@ public class Program
                     policy.AddAuthenticationSchemes("ApiKey")
                         .RequireAuthenticatedUser());
         });
-        
-        services.AddDbContext<HookContext>(opt =>
+
+        void ConfigureDbContext(DbContextOptionsBuilder opt)
         {
-            if (builder.Environment.IsDevelopment())
-                opt.UseSqlite(builder.Configuration.GetConnectionString("Sqlite"));
-            if (builder.Environment.IsProduction())
-                opt.UseNpgsql(builder.Configuration.GetConnectionString("Npgsql"));
-        });
+            opt.UseNpgsql(builder.Configuration.GetConnectionString("Npgsql"));
+            /*if (builder.Environment.IsDevelopment())
+                opt.EnableSensitiveDataLogging();*/
+        }
         
-        services.AddControllers();
+        services.AddDbContext<HookContext>(ConfigureDbContext);
+        services.AddDbContext<LastReceiveContext>(ConfigureDbContext);
+        services.AddDbContext<DifferenceLogContext>(ConfigureDbContext);
+        
+        services.AddControllers()
+            .AddJsonOptions(o => new JsonSerializerOptionsHolder().AppendTo(o.JsonSerializerOptions));
         
         // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
         services.AddEndpointsApiExplorer();
         services.AddSwaggerGen();
 
         //services.AddDistributedMemoryCache();
-        services.AddStackExchangeRedisCache(opt =>
+        /*services.AddStackExchangeRedisCache(opt =>
         {
             opt.Configuration = builder.Configuration.GetConnectionString("Redis");
-        });
+        });*/
 
         services.AddTransient<IChangeTrackerFactory, ChangeTrackerFactory>();
         services.AddTransient<IChangeTrackerReceiver, ClientReceiver>();
+        services.AddScoped<IFilterPersistent, FilterDbPersistent>();
+        services.AddTransient<ILog, LogDbPersistent>();
+
+        services.AddSingleton<IJsonSerializerOptions, JsonSerializerOptionsHolder>();
         
         services.AddSingleton<IChangeCollector, ChangeCollector>();
         

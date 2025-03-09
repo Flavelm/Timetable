@@ -1,8 +1,9 @@
 using System.Text;
+using TimetableHookApi.Services;
 
 namespace TimetableHookApi.Client;
 
-public abstract class BaseClient(HttpClient client) : IDisposable
+public abstract class BaseClient(HttpClient client, IJsonSerializerOptions serializerOptions) : IDisposable
 {
     protected async Task SendChanges(HttpRequestMessage request, string body, CancellationToken cancellationToken)
     {
@@ -18,7 +19,7 @@ public abstract class BaseClient(HttpClient client) : IDisposable
             if (response.IsSuccessStatusCode)
             {
                 T? objects =
-                    await response.Content.ReadFromJsonAsync<T>(cancellationToken: cancellationToken);
+                    await response.Content.ReadFromJsonAsync<T>(serializerOptions.Options, cancellationToken);
                 if (objects is null)
                     throw new HttpRequestException("No T found");
                 return objects;

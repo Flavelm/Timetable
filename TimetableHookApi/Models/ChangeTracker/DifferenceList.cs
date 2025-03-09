@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Text.Json.Serialization;
 using TimetableDto.Hook;
 using TimetableHookApi.DtoMapping;
 using TimetableHookApi.Models.Abstracts;
@@ -7,7 +8,7 @@ namespace TimetableHookApi.Models.ChangeTracker;
 
 public class DifferenceList<T>(List<T>? removed = null, List<T>? added = null) : IDifferenceList where T : IEquatable<T>
 {
-    private static readonly ReadOnlyDictionary<Type, DtoType> DtoTypes = new(
+    [JsonIgnore] private static readonly ReadOnlyDictionary<Type, DtoType> DtoTypes = new(
         new Dictionary<Type, DtoType>
         {
             { typeof(TimetableDto.Timetable.GroupDto), DtoType.Group },
@@ -17,7 +18,7 @@ public class DifferenceList<T>(List<T>? removed = null, List<T>? added = null) :
             { typeof(TimetableDto.Timetable.TimetableLessonDto), DtoType.Timetable }
         });
     
-    private static readonly ModelMap? SReflectionMap = new()
+    [JsonIgnore] private static readonly ModelMap? SReflectionMap = new()
     {
         Model = typeof(DifferenceList<>),
         Dto = typeof(TimetableDto.Hook.DifferenceList<>),
@@ -50,12 +51,13 @@ public class DifferenceList<T>(List<T>? removed = null, List<T>? added = null) :
         }
     };
     
-    public bool IsDirectDto => false;
+    [JsonIgnore] public bool IsDirectDto => false;
+    [JsonIgnore] public ModelMap? ReflectionMap => SReflectionMap;
 
-    public ModelMap? ReflectionMap => SReflectionMap;
-    
+    public bool HasDifference => Removed.Count > 0 || Added.Count > 0;
     public List<T> Removed { get; } = removed ?? new List<T>();
     public List<T> Added { get; } = added ?? new List<T>();
+
 
     public void Apply(IDifferenceList item)
     {
@@ -75,5 +77,6 @@ public class DifferenceList<T>(List<T>? removed = null, List<T>? added = null) :
 
 public interface IDifferenceList : IDtoTransformable
 {
+    public bool HasDifference { get; }
     public void Apply(IDifferenceList item);
 }

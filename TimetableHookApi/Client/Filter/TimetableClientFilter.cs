@@ -8,9 +8,9 @@ using TimetableHookApi.Models.Timetable;
 
 namespace TimetableHookApi.Client.Filter;
 
-public readonly struct TimetableClientFilter : IClientFilter, IDtoTransformable, IEquatable<TimetableClientFilter>
+public class TimetableClientFilter : IClientFilter, IDtoTransformable, IEquatable<TimetableClientFilter>
 {
-    private const string KeyStart = nameof(TimetableClientFilter);
+    private static readonly string KeyStart = new(nameof(TimetableClientFilter).Where(char.IsUpper).ToArray());
     
     [JsonIgnore] public bool IsDirectDto => true;
     [JsonIgnore] public ModelMap? ReflectionMap => null;
@@ -45,9 +45,10 @@ public readonly struct TimetableClientFilter : IClientFilter, IDtoTransformable,
         Week = Week.ToTypedDto()
     };
     
-    public bool Equals(TimetableClientFilter other)
+    public bool Equals(TimetableClientFilter? other)
     {
-        return GroupId == other.GroupId 
+        return other != null 
+               && GroupId == other.GroupId 
                && RoomId == other.RoomId 
                && TeacherId == other.TeacherId 
                && Week.Equals(other.Week);
@@ -68,37 +69,13 @@ public readonly struct TimetableClientFilter : IClientFilter, IDtoTransformable,
         Room = 2 
     }
 
-    public string CacheKey
-    {
-        get
-        {
-            var sb = new StringBuilder();
-
-            sb.Append(KeyStart).Append(IClientFilter.KeySeparator);
-
-            string date = Week.StartWeek.ToString(CultureInfo.InvariantCulture);
-
-            void Append(int type, int value)
-            {
-                sb.Append(type);
-                sb.Append(IClientFilter.KeySeparator);
-                sb.Append(value);
-                sb.Append(IClientFilter.KeySeparator);
-                sb.Append(date);
-            }
-            if (GroupId is { } gv)
-                Append((int)TimetableFilterType.Group, gv);
-            else if (TeacherId is { } tv)
-                Append((int)TimetableFilterType.Teacher, tv);
-            else if (RoomId is { } rv)
-                Append((int)TimetableFilterType.Room, rv);
-            return sb.ToString();
-        }
-    }
+    public string CacheKey => ToString();
 
     public override string ToString()
     {
         StringBuilder sb = new();
+        
+        sb.Append(KeyStart).Append(IClientFilter.KeySeparator);
         
         string startDate = Week.StartWeek.ToString(CultureInfo.InvariantCulture);
         string endDate = Week.EndWeek.ToString(CultureInfo.InvariantCulture);
@@ -128,25 +105,26 @@ public readonly struct TimetableClientFilter : IClientFilter, IDtoTransformable,
             throw new ArgumentNullException(nameof(s));
 
         var split = s.Split(IClientFilter.KeySeparator);
-        if (split.Length != 4)
+        if (split.Length != 5)
             throw new ArgumentOutOfRangeException(nameof(s), s, "The line is missing separators");
+        if (split[0] != KeyStart)
+            throw new FormatException($"String form must be '{KeyStart}-int:type-int:id-DateOnly:Date:InvariantCulture-DateOnly:Date:InvariantCulture' actual: {s}");
         try
         {
-            TimetableFilterType type = Enum.Parse<TimetableFilterType>(split[0]);
-            int value = int.Parse(split[1]);
-            DateOnly startDate = DateOnly.Parse(split[2], CultureInfo.InvariantCulture);
-            DateOnly endDate = DateOnly.Parse(split[3], CultureInfo.InvariantCulture);
+            TimetableFilterType type = Enum.Parse<TimetableFilterType>(split[1]);
+            int value = int.Parse(split[2]);
+            DateOnly startDate = DateOnly.Parse(split[3], CultureInfo.InvariantCulture);
+            DateOnly endDate = DateOnly.Parse(split[4], CultureInfo.InvariantCulture);
 
-            return new()
+            return new(new()
+            {
+                StartWeek = startDate,
+                EndWeek = endDate
+            })
             {
                 GroupId = type == TimetableFilterType.Group ? value : null,
                 TeacherId = type == TimetableFilterType.Teacher ? value : null,
-                RoomId = type == TimetableFilterType.Room ? value : null,
-                Week = new()
-                {
-                    StartWeek = startDate,
-                    EndWeek = endDate
-                }
+                RoomId = type == TimetableFilterType.Room ? value : null
             };
         }
         catch (Exception e)
@@ -154,50 +132,14 @@ public readonly struct TimetableClientFilter : IClientFilter, IDtoTransformable,
             throw new FormatException("String form must be '{int:type}-{int:id}-{DateOnly:Date:InvariantCulture}'", e);
         }
     }
-
-    public static TimetableClientFilter FromCacheKey(string cacheKey)
-    {
-        if (cacheKey is null)
-            throw new ArgumentNullException(nameof(cacheKey));
-
-        var split = cacheKey.Split(IClientFilter.KeySeparator);
-        if (split.Length != 4)
-            throw new ArgumentOutOfRangeException(nameof(cacheKey), cacheKey, "The line is missing separators");
-        try
-        {
-            if (split[0] != KeyStart)
-                throw new ArgumentException();
-
-            TimetableFilterType type = Enum.Parse<TimetableFilterType>(split[1]);
-            int value = int.Parse(split[2]);
-            DateOnly dateOnly = DateOnly.Parse(split[3], CultureInfo.InvariantCulture);
-
-            return new()
-            {
-                GroupId = type == TimetableFilterType.Group ? value : null,
-                TeacherId = type == TimetableFilterType.Teacher ? value : null,
-                RoomId = type == TimetableFilterType.Room ? value : null,
-                Week = new()
-                {
-                    StartWeek = dateOnly,
-                    EndWeek = default
-                }
-            };
-        }
-        catch (Exception e)
-        {
-            throw new FormatException("String form must be '{str:name}-{int:type}-{int:id}-{DateOnly:Date:InvariantCulture}'", e);
-        }
-    }
-
+    
     public static TimetableClientFilter FromDto(TimetableFilterDto dto)
     {
-        var r = new TimetableClientFilter
+        var r = new TimetableClientFilter(WeekModel.FromDto(dto.Week))
         {
             GroupId = dto.GroupId,
             TeacherId = dto.TeacherId,
-            RoomId = dto.RoomId,
-            Week = WeekModel.FromDto(dto.Week)
+            RoomId = dto.RoomId
         };
         r.Validate();
         return r;

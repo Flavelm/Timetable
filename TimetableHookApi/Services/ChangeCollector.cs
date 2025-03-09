@@ -1,7 +1,4 @@
 using System.Collections.ObjectModel;
-using System.Text;
-using System.Text.Json;
-using Microsoft.Extensions.Caching.Distributed;
 using TimetableDto.Backend;
 using TimetableHookApi.Client.Filter;
 using TimetableHookApi.Models;
@@ -14,7 +11,7 @@ namespace TimetableHookApi.Services;
 
 public class ChangeCollector : IChangeCollector
 {
-    private const string FiltersKey = "Filters";
+    //private const string FiltersKey = "Filters";
     
     private readonly ILogger<ChangeCollector> _logger;
     private readonly IConfiguration _configuration;
@@ -23,7 +20,7 @@ public class ChangeCollector : IChangeCollector
     
     private readonly HashSet<TimetableClientFilter> _filters;
     
-    private StatusReport _statusReport;
+    private readonly StatusReport _statusReport;
 
     public ReadOnlyCollection<LessonModel> Timetable { get; private set; }
     public ReadOnlyCollection<GroupModel> Groups { get; private set; }
@@ -55,7 +52,7 @@ public class ChangeCollector : IChangeCollector
         Weeks = new ReadOnlyCollection<WeekModel>([]);
     }
 
-    private void UpdateFilters(List<IDifferenceList> updates, ChangeTrackerBundle bundle)
+    private void UpdateFilters(List<IDifferenceList> updates, ChangeTrackerBundle bundle, IFilterPersistent filterPersistent)
     {
         _logger.LogDebug("Filters update requested");
 
@@ -134,6 +131,8 @@ public class ChangeCollector : IChangeCollector
             foreach (var receiverFilter in newFilters) _filters.Add(receiverFilter);
         }
         
+        filterPersistent.Activate(forRemove, false);
+        
         _logger.LogInformation("Filters updated. New: {}, Removed: {}, Total: {}", newFilters.Count, forRemove.Count, _filters.Count);
     }
 
@@ -150,10 +149,18 @@ public class ChangeCollector : IChangeCollector
         var provider = scope.ServiceProvider;
         var trackerFactory = provider.GetRequiredService<IChangeTrackerFactory>();
 
-
-        IChangeTracker<LessonModel> tracker = trackerFactory.Create<LessonModel>(clientFilter);
+        var filterPersistent = provider.GetRequiredService<IFilterPersistent>();
+        
+        if (_filters.Count <= 0)
+            foreach (var filter in filterPersistent.GetActiveFilters().OfType<TimetableClientFilter>())
+                _filters.Add(filter);
+        
+        IChangeTracker<LessonModel> tracker = await trackerFactory.CreateAsync<LessonModel>(clientFilter);
 
         var result = await tracker.DetectUntypedChanges(cancellationToken);
+        
+        var log = provider.GetRequiredService<ILog>();
+        await log.Increment(result);
         
         await scope.DisposeAsync();
         return [result];
@@ -168,8 +175,14 @@ public class ChangeCollector : IChangeCollector
             AsyncServiceScope scope = _scopeFactory.CreateAsyncScope();
             var provider = scope.ServiceProvider;
             var trackerFactory = provider.GetRequiredService<IChangeTrackerFactory>();
+
+            var filterPersistent = provider.GetRequiredService<IFilterPersistent>();
+
+            if (_filters.Count <= 0)
+                foreach (var filter in filterPersistent.GetActiveFilters().OfType<TimetableClientFilter>())
+                    _filters.Add(filter);
             
-            LoadFilters(provider.GetRequiredService<IDistributedCache>());
+            //LoadFilters(provider.GetRequiredService<IDistributedCache>());
             
             var bundle = new ChangeTrackerBundle(trackerFactory);
 
@@ -184,7 +197,7 @@ public class ChangeCollector : IChangeCollector
                 .Select(t => t.Result)
                 .ToList();
             
-            UpdateFilters(weekDifference, bundle);
+            UpdateFilters(weekDifference, bundle, filterPersistent);
      
             var byGroup = _filters
                 .Where(e => e is { GroupId: not null })
@@ -192,7 +205,7 @@ public class ChangeCollector : IChangeCollector
                 .ToArray();
             //Интересно, а у учителей могут поставить пару без группы?
             //Спустя несколько дней: Нет, не могут
-            var timetableChangeTracker = trackerFactory.Create<LessonModel>(byGroup);
+            var timetableChangeTracker = trackerFactory.CreateAsync<LessonModel>(byGroup).ConfigureAwait(true).GetAwaiter().GetResult();
             _logger.LogInformation("Downloading changes (byGroupTrackers: {})", byGroup.Length);
             Task<DifferenceList<LessonModel>> lessonChanges = timetableChangeTracker.DetectChanges(cancellationToken);
 
@@ -202,22 +215,33 @@ public class ChangeCollector : IChangeCollector
             if (hs.Count != timetableChangeTracker.LastReceive.Count(_ => true))
                 _statusReport.Report(BackendStatus.OtherException, "What???");
 
+            List<IDifferenceList> differenceLists =
+                [..metaTrackersUpdateTasks.Select(e => e.Result), lessonChanges.Result];
+            
+            List<Task> increment = new();
+            var log = provider.GetRequiredService<ILog>();
+            foreach (var diff in differenceLists)
+                increment.Add(log.Increment(diff));
+            
             Timetable = timetableChangeTracker.LastReceive.ToList().AsReadOnly();
             Groups = bundle.GroupTracker.LastReceive.ToList().AsReadOnly();
             Teachers = bundle.TeacherTracker.LastReceive.ToList().AsReadOnly();
             Rooms = bundle.RoomTracker.LastReceive.ToList().AsReadOnly();
             Weeks = bundle.WeekTracker.LastReceive.ToList().AsReadOnly();
 
-            SaveFilters(provider.GetRequiredService<IDistributedCache>());
+            
+            //SaveFilters(provider.GetRequiredService<IDistributedCache>());
+
+            Task.WaitAll(increment.ToArray(), cancellationToken);
             
             scope.DisposeAsync();
             
             _logger.LogInformation("{} lessons downloaded in {} milliseconds", hs.Count, (DateTime.Now - start).TotalMilliseconds);
-            return Task.FromResult<List<IDifferenceList>>([..metaTrackersUpdateTasks.Select(e => e.Result), lessonChanges.Result]);
+            return Task.FromResult(differenceLists);
         }
     }
 
-    private void SaveFilters(IDistributedCache cache)
+    /*private void SaveFilters(IDistributedCache cache)
     {
         HashSet<string> filters;
         lock (_filters) 
@@ -244,14 +268,14 @@ public class ChangeCollector : IChangeCollector
         lock (_filters)
             foreach (var filter in filters.Select(TimetableClientFilter.FromString))
                 _filters.Add(filter);
-    }
+    }*/
 
     private class ChangeTrackerBundle(IChangeTrackerFactory factory)
     {
-        public IChangeTracker<GroupModel> GroupTracker { get; } = factory.Create<GroupModel>(MetaClientFilter.By(DtoType.Group));
-        public IChangeTracker<TeacherModel> TeacherTracker { get; } = factory.Create<TeacherModel>(MetaClientFilter.By(DtoType.Teacher));
-        public IChangeTracker<RoomModel> RoomTracker { get; } = factory.Create<RoomModel>(MetaClientFilter.By(DtoType.Room));
-        public IChangeTracker<WeekModel> WeekTracker { get; } = factory.Create<WeekModel>(MetaClientFilter.By(DtoType.Week));
+        public IChangeTracker<GroupModel> GroupTracker { get; } = factory.CreateAsync<GroupModel>(MetaClientFilter.By(DtoType.Group)).ConfigureAwait(true).GetAwaiter().GetResult();
+        public IChangeTracker<TeacherModel> TeacherTracker { get; } = factory.CreateAsync<TeacherModel>(MetaClientFilter.By(DtoType.Teacher)).ConfigureAwait(true).GetAwaiter().GetResult();
+        public IChangeTracker<RoomModel> RoomTracker { get; } = factory.CreateAsync<RoomModel>(MetaClientFilter.By(DtoType.Room)).ConfigureAwait(true).GetAwaiter().GetResult();
+        public IChangeTracker<WeekModel> WeekTracker { get; } = factory.CreateAsync<WeekModel>(MetaClientFilter.By(DtoType.Week)).ConfigureAwait(true).GetAwaiter().GetResult();
         public IChangeTracker[] MetaTrackers => [GroupTracker, TeacherTracker, RoomTracker, WeekTracker];
     }
 }
