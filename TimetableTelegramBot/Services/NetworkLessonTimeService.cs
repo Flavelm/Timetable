@@ -30,7 +30,7 @@ public class NetworkLessonTimeService : IHostedService, ILessonTimeService
     private readonly TimetableClient _client;
     private readonly IExceptionReport _report;
 
-    private readonly Dictionary<string, LessonTimeModel> _cache = new();
+    private readonly Dictionary<LessonModel, LessonTimeModel> _cache = new();
 
     private Timer _timer;
     private Engine? _engine;
@@ -105,14 +105,12 @@ public class NetworkLessonTimeService : IHostedService, ILessonTimeService
     
     public LessonTimeModel? GetTime(LessonModel model)
     {
-        /* TODO Пока хз что с этим делать, ибо хотфикс (спустя 5 дней!)
-         string key = $"{ordinalNumber}-{dateOnly.ToString(CultureInfo.InvariantCulture)}-{studyForm}";
         lock (_cache)
         {
-            if (_cache.TryGetValue(key,
-                    out var lessonTimeModel))
+            if (_cache.TryGetValue(model, out var lessonTimeModel))
                 return lessonTimeModel;
-        }*/
+        }
+
         if (_engine == null)
         {
             _report.Report(new Exception("JavaScript engine is uninitialized"));
@@ -143,10 +141,10 @@ public class NetworkLessonTimeService : IHostedService, ILessonTimeService
             To = matches[1].Value
         });
         
-        /*lock (_cache)
+        lock (_cache)
         {
-            _cache[key] = lTimeModel;
-        }*/
+            _cache[model] = lTimeModel;
+        }
 
         return lTimeModel;
     }
