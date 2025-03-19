@@ -29,9 +29,11 @@ public class NetworkLessonTimeService : IHostedService, ILessonTimeService
     private readonly IConfiguration _configuration;
     private readonly TimetableClient _client;
     private readonly IExceptionReport _report;
-
+    
     private readonly Dictionary<LessonModel, LessonTimeModel> _cache = new();
 
+    private string? _scriptPastState { get; set; }
+    
     private Timer _timer;
     private Engine? _engine;
 
@@ -54,6 +56,14 @@ public class NetworkLessonTimeService : IHostedService, ILessonTimeService
         {
             _logger.LogError(e, "Error downloading time resolver script");
             _report.Report(e);
+        }
+        
+        int? pastHash = _scriptPastState?.GetHashCode();
+        int? currentHash = script?.GetHashCode();
+        if (pastHash != null && currentHash != null && pastHash.Value == currentHash.Value)
+        {
+            _logger.LogInformation("Script not changed. Cancel restart js engine");
+            return;
         }
         
         try
