@@ -115,7 +115,16 @@ public class Program
         
         services.AddHostedService<TimerTrigger>();
 
-        string? timetableProxy = builder.Configuration[$"Proxy:{nameof(TimetableClient)}"];
+        WebProxy? timetableProxy = null;
+        if (builder.Configuration[$"Proxy:{nameof(TimetableClient)}"] is { } timetableProxyStr)
+        {
+            timetableProxy = new WebProxy(timetableProxyStr);
+            if (timetableProxy is { Address.UserInfo.Length: > 0 })
+            {
+                var auth = timetableProxy.Address.UserInfo.Split(":");
+                timetableProxy.Credentials = new NetworkCredential(auth[0], auth[1]);
+            }
+        }
         services.AddHttpClient<ITimetableClient, TimetableClient>(hc =>
         {
             hc.Timeout = TimeSpan.FromSeconds(45);
@@ -125,11 +134,20 @@ public class Program
         }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
         {
             UseProxy = timetableProxy is not null,
-            Proxy = new WebProxy(timetableProxy),
+            Proxy = timetableProxy,
             MaxConnectionsPerServer = builder.Configuration.GetSection("MaxConnectionsPerServer").Get<int?>() ?? 16
         });
         
-        string? hookProxy = builder.Configuration[$"Proxy:{nameof(HookClient)}"];
+        WebProxy? hookProxy = null;
+        if (builder.Configuration[$"Proxy:{nameof(HookClient)}"] is { } hookProxyStr)
+        {
+            hookProxy = new WebProxy(hookProxyStr);
+            if (hookProxy is { Address.UserInfo.Length: > 0 })
+            {
+                var auth = hookProxy.Address.UserInfo.Split(":");
+                hookProxy.Credentials = new NetworkCredential(auth[0], auth[1]);
+            }
+        }
         services.AddHttpClient<IHookClient, HookClient>(hc =>
         {
             hc.Timeout = TimeSpan.FromSeconds(45);
@@ -138,7 +156,7 @@ public class Program
         }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
         {
             UseProxy = hookProxy is not null,
-            Proxy = new WebProxy(hookProxy),
+            Proxy = hookProxy,
             MaxConnectionsPerServer = builder.Configuration.GetSection("MaxConnectionsPerServer").Get<int?>() ?? 16
         });
     }

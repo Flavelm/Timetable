@@ -1,6 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Net.Http.Headers;
 using System.Text.Json.Serialization;
 
 namespace TimetableHookApi.Models;
