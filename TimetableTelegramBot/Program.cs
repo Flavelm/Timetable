@@ -126,6 +126,11 @@ services.AddHttpClient<TimetableClient>(opt =>
         proxy = new WebProxy(new Uri(options.Proxy));
     else 
         logger.LogWarning("Proxy for timetable not set");
+    if (proxy is { Address.UserInfo.Length: > 0 })
+    {
+        var auth = proxy.Address.UserInfo.Split(":");
+        proxy.Credentials = new NetworkCredential(auth[0], auth[1]);
+    }
     return new HttpClientHandler
     {
         UseProxy = proxy is { },
