@@ -6,3 +6,4 @@
 /.idea/*
 /*/appsettings.secrets.json
 /TimetableParser.sln.DotSettings.user
+/*/.db
