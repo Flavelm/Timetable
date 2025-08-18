@@ -12,5 +12,5 @@ public abstract class DtoMapper<TDto, TModel> : IDtoMapper where TDto : IDto
     public Type OfTModel => typeof(TModel);
     
     public abstract TModel Convert(TDto dto); 
-    public abstract TDto ConvertBack(TModel model);
+    public abstract TDto Convert(TModel model);
 }

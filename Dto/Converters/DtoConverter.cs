@@ -45,7 +45,7 @@ public class DtoConverter<TDto, TModel>(
 
     public override void Write(Utf8JsonWriter writer, TModel value, JsonSerializerOptions options)
     {
-        var dto = mapper.ConvertBack(value);
+        var dto = mapper.Convert(value);
         
         writer.WriteStartObject();
         
