@@ -32,8 +32,9 @@ public class Lesson(LessonDto dto) : Hashable, IEquatable<Lesson>
     
     public bool Equals(Lesson? other)
     {
-        return other is not null
-               && DtoId == other.DtoId
+        if (other is null) return false;
+        if (ReferenceEquals(this, other)) return true;
+        return DtoId == other.DtoId
                && Date.Equals(other.Date)
                && GroupId == other.GroupId
                && Subgroup == other.Subgroup
