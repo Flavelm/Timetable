@@ -2,15 +2,15 @@ using Dto.Timetable;
 
 namespace Hash;
 
-public class Room(RoomDto dto) : IHashable
+public class Room(RoomDto dto) : Hashable
 {
     public RoomDto Dto => dto;
     public int DtoId => dto.Id;
     public string Name => dto.Name;
     public int? Capacity => dto.Capacity;
     public string? Note => dto.Note;
-    
-    public void WriteTo(BinaryWriter writer)
+
+    internal override void WriteTo(BinaryWriter writer)
     {
         writer.Write(DtoId);
         writer.Write(Name);

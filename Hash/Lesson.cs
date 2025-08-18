@@ -5,7 +5,7 @@ using Dto.Timetable;
 namespace Hash;
 
 [Table("Lessons")]
-public class Lesson(LessonDto dto) : IHashable, IEquatable<Lesson>
+public class Lesson(LessonDto dto) : Hashable, IEquatable<Lesson>
 {
     public int DtoId => dto.Id;
     public DateOnly Date { get; } = DateOnly.ParseExact(dto.Date, "yyyy-MM-dd", CultureInfo.InvariantCulture); //model.Date.ToString("O")
@@ -87,7 +87,7 @@ public class Lesson(LessonDto dto) : IHashable, IEquatable<Lesson>
         return hashCode.ToHashCode();
     }
 
-    public void WriteTo(BinaryWriter writer)
+    internal override void WriteTo(BinaryWriter writer)
     {
         writer.Write(DtoId);
         if (Date != default) writer.Write(Date.ToString("O", CultureInfo.InvariantCulture));

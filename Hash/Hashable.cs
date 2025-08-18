@@ -3,9 +3,9 @@ using System.Text;
 
 namespace Hash;
 
-public interface IHashable
+public abstract class Hashable
 {
-    protected void WriteTo(BinaryWriter writer);
+    internal abstract void WriteTo(BinaryWriter writer);
     
     public byte[] ComputeHash()
     {

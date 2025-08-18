@@ -8,7 +8,7 @@ using Dto.Types;
 
 namespace Hash;
 
-public class Moodle : IHashable, IEquatable<Moodle>
+public class Moodle : Hashable, IEquatable<Moodle>
 {
     public MoodleType Type { get; private set; }
     public string? Note { get; private set; }
@@ -121,7 +121,7 @@ public class Moodle : IHashable, IEquatable<Moodle>
         return HashCode.Combine((int)Type, Note, Date, Time);
     }
 
-    public void WriteTo(BinaryWriter writer)
+    internal override void WriteTo(BinaryWriter writer)
     {
         writer.Write((int)Type);
         if (Note != null) writer.Write(Note);

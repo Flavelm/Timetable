@@ -3,7 +3,7 @@ using Dto.Timetable;
 
 namespace Hash;
 
-public class Group(GroupDto dto) : IHashable
+public class Group(GroupDto dto) : Hashable
 {
     public GroupDto Dto => dto;
     public int DtoId => dto.Id;
@@ -18,7 +18,7 @@ public class Group(GroupDto dto) : IHashable
     public int Course => dto.Course;
 
 
-    public void WriteTo(BinaryWriter writer)
+    internal override void WriteTo(BinaryWriter writer)
     {
         writer.Write(DtoId);
         writer.Write(Name);
