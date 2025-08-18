@@ -3,7 +3,7 @@ using System.Text;
 
 namespace Hash;
 
-public interface Hashable
+public interface IHashable
 {
     protected void WriteTo(BinaryWriter writer);
     

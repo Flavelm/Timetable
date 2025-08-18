@@ -2,10 +2,10 @@ using System.ComponentModel.DataAnnotations.Schema;
 using System.Globalization;
 using Dto.Timetable;
 
-namespace Hash.Timetable;
+namespace Hash;
 
 [Table("Lessons")]
-public class Lesson(LessonDto dto) : Hashable, IEquatable<Lesson>
+public class Lesson(LessonDto dto) : IHashable, IEquatable<Lesson>
 {
     public int DtoId => dto.Id;
     public DateOnly Date { get; } = DateOnly.ParseExact(dto.Date, "yyyy-MM-dd", CultureInfo.InvariantCulture); //model.Date.ToString("O")
@@ -22,7 +22,7 @@ public class Lesson(LessonDto dto) : Hashable, IEquatable<Lesson>
     public int OrdinalNumber => dto.OrdinalNumber;
 
     public ICollection<Moodle>? Moodle { get; } =
-        !string.IsNullOrWhiteSpace(dto.Moodle) ? Timetable.Moodle.FromArray(dto.Moodle).ToArray() : null; //Moodle.ToString(model.Moodle)
+        !string.IsNullOrWhiteSpace(dto.Moodle) ? Hash.Moodle.FromArray(dto.Moodle).ToArray() : null; //Moodle.ToString(model.Moodle)
 
     public int? TeacherId => dto.TeacherId;
     public string? TeacherSurname => dto.TeacherSurname;
@@ -90,7 +90,7 @@ public class Lesson(LessonDto dto) : Hashable, IEquatable<Lesson>
     public void WriteTo(BinaryWriter writer)
     {
         writer.Write(DtoId);
-        if (RoomId != null) writer.Write(Date.ToString("O", CultureInfo.InvariantCulture));
+        if (Date != default) writer.Write(Date.ToString("O", CultureInfo.InvariantCulture));
         writer.Write(GroupId);
         writer.Write(Subgroup);
         writer.Write(GroupName);

@@ -1,8 +1,8 @@
 using Dto.Timetable;
 
-namespace Hash.Timetable;
+namespace Hash;
 
-public class Room(RoomDto dto) : Hashable
+public class Room(RoomDto dto) : IHashable
 {
     public RoomDto Dto => dto;
     public int DtoId => dto.Id;

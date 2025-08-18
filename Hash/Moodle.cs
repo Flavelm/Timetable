@@ -6,9 +6,9 @@ using System.Text.Unicode;
 using Dto.Timetable;
 using Dto.Types;
 
-namespace Hash.Timetable;
+namespace Hash;
 
-public class Moodle : Hashable, IEquatable<Moodle>
+public class Moodle : IHashable, IEquatable<Moodle>
 {
     public MoodleType Type { get; private set; }
     public string? Note { get; private set; }

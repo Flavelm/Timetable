@@ -1,9 +1,9 @@
 using System.Globalization;
 using Dto.Timetable;
 
-namespace Hash.Timetable;
+namespace Hash;
 
-public class Group(GroupDto dto) : Hashable
+public class Group(GroupDto dto) : IHashable
 {
     public GroupDto Dto => dto;
     public int DtoId => dto.Id;

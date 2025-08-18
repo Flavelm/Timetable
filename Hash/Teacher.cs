@@ -1,8 +1,8 @@
 using Dto.Timetable;
 
-namespace Hash.Timetable;
+namespace Hash;
 
-public class Teacher(TeacherDto dto) : Hashable
+public class Teacher(TeacherDto dto) : IHashable
 {
     public TeacherDto Dto => dto;
     public int DtoId => dto.Id;
