@@ -5,12 +5,12 @@ namespace Dto.Timetable;
 
 public class LessonDto : ITimetableDto
 {
-    [JsonPropertyName("type")] public DtoType Type => DtoType.Lesson;
+    [JsonPropertyName(IDto.TypePropertyName)] public DtoType Type => DtoType.Lesson;
     /// <summary>
     /// Internal id is of type System.Guid at runtime, but for JSON it is a string
     /// NEVER used for Hash
     /// </summary>
-    [JsonPropertyName("internal_id")] public string InternalId { get; init; }
+    [JsonPropertyName("internal_id")] public string? InternalId { get; init; }
     [JsonPropertyName("id")] public int Id { get; init; }
     [JsonPropertyName("date")] public string Date { get; init; }
     [JsonPropertyName("group_id")] public int GroupId { get; init; }
