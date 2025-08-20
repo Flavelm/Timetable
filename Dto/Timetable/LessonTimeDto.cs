@@ -3,11 +3,10 @@ using Dto.Converters;
 
 namespace Dto.Timetable;
 
-public class LessonTimeDto : ITimetableDto
+public class LessonTimeDto : IDto
 {
-    [JsonPropertyName("type")] public DtoType Type => DtoType.LessonTime;
+    [JsonPropertyName(IDto.TypePropertyName)] public DtoType Type => DtoType.LessonTime;
     [JsonPropertyName("resolver")] public string Resolver { get; init; }
     [JsonPropertyName("start")] public string Start { get; init; }
     [JsonPropertyName("end")] public string End { get; init; }
-    //TODO IsNow?
 }
