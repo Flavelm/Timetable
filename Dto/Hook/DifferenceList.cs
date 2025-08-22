@@ -1,55 +1,28 @@
 using System.Text.Json.Serialization;
 using Dto.Converters;
-using Dto.Timetable;
 
 namespace Dto.Hook;
 
-public class DifferenceList<T> : IUpdate
+public class DifferenceList<T>(List<T>? removed = null, List<T>? added = null) : IDto where T : IDto
 {
-    public DtoType Type => DtoType.DifferenceList;
-    
-    [JsonIgnore] private readonly DtoType? _type;
-    [JsonIgnore] private readonly List<T> _removed;
-    [JsonIgnore] private readonly List<T> _added;
+    [JsonPropertyName(IDto.TypePropertyName)] public DtoType Type => DtoType.DifferenceList;
+    [JsonPropertyName("removed")] public List<T> Removed { get; init; } = removed ?? new List<T>();
+    [JsonPropertyName("added")] public List<T> Added { get; init; } = added ?? new List<T>();
 
-    public DifferenceList(DtoType? type, List<T>? removed = null, List<T>? added = null) : this()
-    {
-        _type = type;
-        _removed = removed ?? new List<T>();
-        _added = added ?? new List<T>();
-    }
-
-    public DifferenceList() { }
-
-    [JsonPropertyName("removed")]
-    public List<T> Removed
-    {
-        get => _removed;
-        init => _removed = value.ToList(); //required for deserialization
-    }
-
-    [JsonPropertyName("added")]
-    public List<T> Added 
-    {
-        get => _added;
-        init => _added = value.ToList(); //required for deserialization
-    }
-    
     public void Apply(DifferenceList<T> item)
     {
-        if (item.Type != Type)
-            throw new InvalidOperationException($"Cannot apply to difference lists of type {Type}.");
-        //вернёт список элементов которые есть в _removed, но нет в item.Removed
-        _removed.AddRange(item._removed.Except(_removed));
-        _added.AddRange(item._added.Except(_added));
+        //Вернёт список элементов которые есть в Removed, но нет в itemRemoved
+        Removed.AddRange(item.Removed.Except(Removed));
+        Added.AddRange(item.Added.Except(Added));
     }
 
-    public DifferenceList<C> Cast<C>() where C : ITimetableDto
-    {
-        return new(
-            _type,
-            _removed.Cast<C>().ToList(),
-            _added.Cast<C>().ToList()
-        );
-    }
+    public DifferenceList<TC> Cast<TC>() where TC : IDto => new(
+        Removed.Cast<TC>().ToList(),
+        Added.Cast<TC>().ToList()
+    );
+
+    public DifferenceList<TC> Select<TC>(Func<T, TC> func) where TC : IDto => new(
+        Removed.Select(func).ToList(),
+        Added.Select(func).ToList()
+    );
 }
