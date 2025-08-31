@@ -7,6 +7,7 @@ namespace Hash;
 [Table("Lessons")]
 public class Lesson(LessonDto dto) : Hashable, IEquatable<Lesson>
 {
+    public LessonDto Dto => dto;
     public int DtoId => dto.Id;
     public DateOnly Date { get; } = DateOnly.ParseExact(dto.Date, "yyyy-MM-dd", CultureInfo.InvariantCulture); //model.Date.ToString("O")
     public int GroupId => dto.GroupId;
