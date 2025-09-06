@@ -116,7 +116,7 @@ public abstract class PlainTextCommandAction(
         }
         catch (Exception exception)
         {
-            _logger.LogError(exception, "Error while SendAsync");
+            _logger.LogError(exception, "Error while SendAsync. Payload: {}", ReplyText.ToString());
             await _report.Report(exception);
         }
     }
@@ -137,7 +137,7 @@ public abstract class PlainTextCommandAction(
         }
         catch (Exception exception)
         {
-            _logger.LogError(exception, "Error while SendResponseAsync");
+            _logger.LogError(exception, "Error while SendResponseAsync. Payload: {}", ReplyText.ToString());
             await _report.Report(exception);
         }
     }
@@ -157,7 +157,7 @@ public abstract class PlainTextCommandAction(
         }
         catch (Exception exception)
         {
-            _logger.LogError(exception, "Error while EditAsync");
+            _logger.LogError(exception, "Error while EditAsync. Payload: {}", ReplyText.ToString());
             await _report.Report(exception);
         }
     }
