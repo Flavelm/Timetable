@@ -14,7 +14,7 @@ public class MoodleModel : IDtoTransformable<MoodleDto>, IEquatable<MoodleModel>
     [JsonIgnore] public Guid Id { get; private set; } 
     //[JsonIgnore] public ICollection<LessonModel> Lesson { get; private set; }
     public MoodleType Type { get; private set; }
-    public string? Note { get; private set; }
+    public string? Url { get; private set; }
     public DateOnly Date { get; private set; }
     public TimeOnly? Time { get; private set; }
     
@@ -25,7 +25,7 @@ public class MoodleModel : IDtoTransformable<MoodleDto>, IEquatable<MoodleModel>
         return new MoodleDto
         {
             Type = Type,
-            Url = Note ?? string.Empty,
+            Url = Url ?? string.Empty,
             Date = Date.ToString("yyyy-MM-dd"),
             Time = Time?.ToString("HH:mm")
         };
@@ -34,7 +34,7 @@ public class MoodleModel : IDtoTransformable<MoodleDto>, IEquatable<MoodleModel>
     public void FromDto(MoodleDto dto)
     {
         Type = dto.Type;
-        Note = dto.Url;
+        Url = dto.Url;
         Date = DateOnly.Parse(dto.Date);
         Time = string.IsNullOrWhiteSpace(dto.Time) ? null : TimeOnly.Parse(dto.Time);
 
@@ -43,7 +43,9 @@ public class MoodleModel : IDtoTransformable<MoodleDto>, IEquatable<MoodleModel>
 
     public static MoodleModel From(MoodleDto dto)
     {
-        var model = new MoodleModel();
+        var model = Uri.IsWellFormedUriString(dto.Url, UriKind.RelativeOrAbsolute) 
+            ? new MoodleModel() 
+            : new NoteMoodleModel();
         model.FromDto(dto);
         return model;
     }
@@ -108,7 +110,7 @@ public class MoodleModel : IDtoTransformable<MoodleDto>, IEquatable<MoodleModel>
         if (other is null) return false;
         if (ReferenceEquals(this, other)) return true;
         return Type == other.Type 
-               && Note == other.Note 
+               && Url == other.Url 
                && Date.Equals(other.Date) 
                && Nullable.Equals(Time, other.Time);
     }
@@ -123,13 +125,13 @@ public class MoodleModel : IDtoTransformable<MoodleDto>, IEquatable<MoodleModel>
 
     public override int GetHashCode()
     {
-        return HashCode.Combine((int)Type, Note, Date, Time);
+        return HashCode.Combine((int)Type, Url, Date, Time);
     }
 
     public void WriteTo(BinaryWriter writer)
     {
         writer.Write((int)Type);
-        if (Note != null) writer.Write(Note);
+        if (Url != null) writer.Write(Url);
         writer.Write(Date.ToString("d", CultureInfo.InvariantCulture));
         if (Time != null) writer.Write(Time.Value.ToString("t", CultureInfo.InvariantCulture));
     }

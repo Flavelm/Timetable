@@ -37,32 +37,35 @@ public class ModelFormatter(IConfiguration configuration)
                 if (value != null)
                 {
                     Type valueType = value.GetType();
-                    string key = valueType.Name;
-                    key = key.EndsWith("[]") ? key.Substring(0, key.Length - 2) : key;
-                    ModelFormatOptions? modelFormatOptions = modelsSection
-                            .GetSection(key)
-                            .Get<ModelFormatOptions>();
-                    if (modelFormatOptions != null)
+                    if (!valueType.IsPrimitive && !valueType.IsAssignableTo(typeof(string)))
                     {
-                        if (!valueType.IsAssignableTo(typeof(IEnumerable)))
-                        {
-                            value = BuildModel(value, modelFormatOptions);
-                        }
-                        else
+                        if (value is IEnumerable enumerable)
                         {
                             StringBuilder builder = new StringBuilder();
-                            foreach (var valueInArr in (IEnumerable)value)
+                            foreach (var valueInArr in enumerable)
                             {
-                                builder.Append(BuildModel(valueInArr, modelFormatOptions));
+                                if (valueInArr != null)
+                                {
+                                    ModelFormatOptions? valueInFormatOptions = modelsSection
+                                        .GetSection(valueInArr.GetType().Name)
+                                        .Get<ModelFormatOptions>();
+                                    if (valueInFormatOptions != null)
+                                        builder.Append(BuildModel(valueInArr, valueInFormatOptions));
+                                }
                             }
 
                             value = builder.ToString();
                         }
+                        else
+                        {
+                            ModelFormatOptions? modelFormatOptions = modelsSection
+                                .GetSection(valueType.Name)
+                                .Get<ModelFormatOptions>();
+                            value = modelFormatOptions != null ? BuildModel(value, modelFormatOptions) : value.ToString();
+                        }
                     }
-                    else
-                    {
-                        value = value.ToString();
-                    }
+                    
+                    
                     if (property.Map != null
                         && value != null
                         && value.ToString() is { } valueStr
