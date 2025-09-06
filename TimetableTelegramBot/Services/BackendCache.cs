@@ -150,4 +150,11 @@ public class BackendCache : ILessonCache, ITimetableCache
                 lessonModel.UseTime(_timeService); //TODO Снижает производительность?
         return lessonModels;
     }
+
+    public GroupDto? GetGroupByFilter(FilterByRole filter)
+    {
+        if (filter.Role != LessonRole.Student)
+            return null;
+        return Groups.FirstOrDefault(e => e.Id == filter.RoleId);
+    }
 }

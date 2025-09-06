@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Telegram.Bot;
 using Telegram.Bot.Types.ReplyMarkups;
+using TimetableDto.Timetable;
 using TimetableTelegramBot.Model.Filter;
 using TimetableTelegramBot.Model.Timetable;
 using TimetableTelegramBot.Options;
@@ -94,9 +95,19 @@ public class TimetableCommandAction(
         DateOnly laterLimitDate = cache.LaterLimitDate;
 
         IFilter[] filters = UserSettings.EventFilter;
+        List<GroupDto> debugGroups = new();
         foreach (var filter in filters)
+        {
             if (filter is FilterByRole filterByRole)
+            {
                 neededDateLessons.AddRange(cache.GetByFilter(filterByRole, neededDate));
+                var group = cache.GetGroupByFilter(filterByRole);
+                if (group != null)
+                    debugGroups.Add(group);
+            }
+        }
+
+        string debugGroup = string.Join(',', debugGroups.Select(e => e.Name));
 
         neededDateLessons = neededDateLessons
             .Where(e => e.Date == neededDate)
@@ -104,7 +115,7 @@ public class TimetableCommandAction(
         neededDateLessons.Sort((e0, e1) => e0.OrdinalNumber - e1.OrdinalNumber);
 
         LessonMessageBuilder messageBuilder = serviceProvider.GetRequiredService<LessonMessageBuilder>();
-        messageBuilder.Date(neededDateTimeOffset.DateTime);
+        messageBuilder.Date(neededDateTimeOffset.DateTime, debugGroup);
         LessonRole[] byRole = filters
             .OfType<FilterByRole>()
             .Select(e => e.Role)

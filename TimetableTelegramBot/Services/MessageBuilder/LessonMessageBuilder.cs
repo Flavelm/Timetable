@@ -18,12 +18,12 @@ public class LessonMessageBuilder(
 {
     private readonly List<Action<StringBuilder>> _steps = [];
     
-    public void Date(DateTime dateTime)
+    public void Date(DateTime dateTime, string? groupName)
     {
         _steps.Add(sb =>
         {
             string dayOfName = lessonTimeService.DayOfWeekName[dateTime.DayOfWeek];
-            sb.AppendFormat(formatOptions.Value.LessonDay.TimetableHeader, dayOfName, dateTime);
+            sb.AppendFormat(formatOptions.Value.LessonDay.TimetableHeader, dayOfName, dateTime, groupName);
         });
     }
     
