@@ -193,8 +193,34 @@ public class TelegramUserNotifier(
 
             text.AppendLine();
             text.AppendLine(messages.Value.Broadcast.NotificationFooter);
+
+            try
+            {
+                await telegramBot.SendMessage(userRelatedUpdate.Key, text.ToString());
+            }
+            catch (Exception exception0)
+            {
+                logger.LogError(exception0, "Error while sending changes");
+                
+                IConfigurationSection section = configuration.GetSection("Model:Format:ExceptionModel");
+                
+                var formatter = new ModelFormatter(configuration);
+                string messageModel =
+                    formatter.BuildModel(
+                        new ExceptionModel(exception0),
+                        section.Get<ModelFormatOptions>()!
+                    );
+
+                try
+                {
+                    await NotifyAdminsAsync(messageModel);
+                }
+                catch (Exception exception1)
+                {
+                    logger.LogError(exception1, "Ну что же, пиздец получается");
+                }
+            }
             
-            _ = telegramBot.SendMessage(userRelatedUpdate.Key, text.ToString());
         }
         
         logger.LogInformation("Notified users ({})", users.Count);
@@ -237,7 +263,7 @@ public class TelegramUserNotifier(
 
         try
         {
-            Task.WhenAll(task);
+            task.Wait();
         }
         catch (Exception e)
         {
