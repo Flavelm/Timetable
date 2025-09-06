@@ -9,6 +9,7 @@ using Telegram.Bot.Types;
 using TimetableTelegramBot.Contexts;
 using TimetableTelegramBot.Model;
 using TimetableTelegramBot.Options;
+using TimetableTelegramBot.Services;
 using TimetableTelegramBot.Telegram;
 
 namespace TimetableTelegramBot.Action.Commands;
@@ -17,7 +18,8 @@ public class CommandActionExecutor(
     ILogger<CommandActionExecutor> logger,
     IOptions<List<CommandTemplate>> templates,
     TelegramUserNotifier userNotifier,
-    IServiceScopeFactory scopeFactory)    
+    IServiceScopeFactory scopeFactory, 
+    IExceptionReport report)    
 {
     private readonly Dictionary<string, string> _lastTemplateMatches = new();
     private readonly Dictionary<string, CommandInfo?> _lastMatches = new();
@@ -56,7 +58,9 @@ public class CommandActionExecutor(
                             .Select(e => e.Settings)
                             .FirstOrDefault()
                         : null
-                )
+                ),
+                logger,
+                report
             );
             if (cm.From is { Username: not null })
             {

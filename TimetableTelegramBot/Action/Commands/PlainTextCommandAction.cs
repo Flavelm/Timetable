@@ -1,20 +1,24 @@
-using System;
-using System.Collections.Generic;
 using System.Text;
-using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 using Telegram.Bot.Types.ReplyMarkups;
 using TimetableTelegramBot.Model;
+using TimetableTelegramBot.Services;
 
 namespace TimetableTelegramBot.Action.Commands;
 
-public abstract class PlainTextCommandAction(ITelegramBotClient tg, CommandInfo? commandInfo = null) : ICommandAction
+public abstract class PlainTextCommandAction(
+    ITelegramBotClient tg,
+    CommandInfo? commandInfo = null
+    ) : ICommandAction
 {
     private List<List<InlineKeyboardButton>>? _lazyButtons;
     private Lazy<UserSettingsModel?> _lazyUserSettingsModel;
-    
+    private ILogger _logger;
+    private IExceptionReport _report;
+
     protected StringBuilder ReplyText { get; } = new();
     protected ITelegramBotClient Client { get; } = tg;
     protected CommandInfo? CommandInfo { get; } = commandInfo;
@@ -25,10 +29,14 @@ public abstract class PlainTextCommandAction(ITelegramBotClient tg, CommandInfo?
     protected List<List<InlineKeyboardButton>> Buttons => _lazyButtons ??= new List<List<InlineKeyboardButton>>();
     protected UserSettingsModel? UserSettings => _lazyUserSettingsModel.Value;
 
-    public void Configure(CommandMessage update, Lazy<UserSettingsModel?> userSettings)
+    public void Configure(CommandMessage update, Lazy<UserSettingsModel?> userSettings, ILogger logger, IExceptionReport report)
     {
         Message = update;
         _lazyUserSettingsModel = userSettings;
+        if (logger == null && report == null)
+            throw new ArgumentException();
+        _logger = logger;
+        _report = report;
     }
 
     private void AppendStaticButtons()
@@ -97,36 +105,60 @@ public abstract class PlainTextCommandAction(ITelegramBotClient tg, CommandInfo?
     protected async Task SendAsync(ChatId? chatId = null)
     {
         AppendStaticButtons();
-        await Client.SendMessage(
-            chatId ?? Message.Chat.Id,
-            ReplyText.ToString(),
-            replyMarkup: ReplyMarkup(Buttons),
-            parseMode: ParseMode,
-            linkPreviewOptions: LinkPreviewOptions);
+        try
+        {
+            await Client.SendMessage(
+                chatId ?? Message.Chat.Id,
+                ReplyText.ToString(),
+                replyMarkup: ReplyMarkup(Buttons),
+                parseMode: ParseMode,
+                linkPreviewOptions: LinkPreviewOptions);
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(exception, "Error while SendAsync");
+            await _report.Report(exception);
+        }
     }
     
     protected async Task SendResponseAsync()
     {
         AppendStaticButtons();
-        await Client.SendMessage(Message.Chat.Id, ReplyText.ToString(), replyParameters: new ReplyParameters
+        try
         {
-            MessageId = Message.Id,
-            AllowSendingWithoutReply = false
-        }, 
-            parseMode: ParseMode,
-            replyMarkup: ReplyMarkup(Buttons),
-            linkPreviewOptions: LinkPreviewOptions);
+            await Client.SendMessage(Message.Chat.Id, ReplyText.ToString(), replyParameters: new ReplyParameters
+            {
+                MessageId = Message.Id,
+                AllowSendingWithoutReply = false
+            }, 
+                parseMode: ParseMode,
+                replyMarkup: ReplyMarkup(Buttons),
+                linkPreviewOptions: LinkPreviewOptions);
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(exception, "Error while SendResponseAsync");
+            await _report.Report(exception);
+        }
     }
     
     protected async Task EditAsync()
     {
-        AppendStaticButtons();
-        await Client.EditMessageText(
-            Message.Chat.Id,
-            Message.Id, 
-            ReplyText.ToString(), 
-            parseMode: ParseMode,
-            replyMarkup: new InlineKeyboardMarkup(Buttons),
-            linkPreviewOptions: LinkPreviewOptions);
+        try
+        {
+            AppendStaticButtons();
+            await Client.EditMessageText(
+                Message.Chat.Id,
+                Message.Id, 
+                ReplyText.ToString(), 
+                parseMode: ParseMode,
+                replyMarkup: new InlineKeyboardMarkup(Buttons),
+                linkPreviewOptions: LinkPreviewOptions);
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(exception, "Error while EditAsync");
+            await _report.Report(exception);
+        }
     }
 }
