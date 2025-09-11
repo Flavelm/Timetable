@@ -162,7 +162,7 @@ public abstract class PlainTextCommandAction(
                 && apiRequestException.Message.Contains("specified new message content and reply markup are exactly the same as a current content and reply markup of the message")
                 && Message.QueryId != null)
             {
-                await Client.AnswerCallbackQuery(Message.QueryId, text: "Ничего не поменялось, либо...");
+                await Client.AnswerCallbackQuery(Message.QueryId, text: "Ничего не поменялось");
                 return;
             }
             

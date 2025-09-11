@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -110,6 +111,7 @@ public class TelegramUserNotifier(
         {
             if (userRelatedUpdate.Value is { Added.Count: <= 0, Removed.Count: <= 0 })
                 continue;
+            
             StringBuilder text = new StringBuilder();
 
             users.Add(userRelatedUpdate.Key);
@@ -124,57 +126,58 @@ public class TelegramUserNotifier(
                             .Select(AsKeyValuePair)
                             .Where(e => e.Value != default)
                             .ToDictionary(e => e.Key, e => e.Value);
-                    
-                    foreach (var timetableDto in replaced)
-                    {
-                        if (timetableDto.Value is null)
-                            continue;
-                        string date = timetableDto.Key.Date;
-                        if (DateOnly.TryParse(timetableDto.Key.Date, out var dateOnly))
-                            date = dateOnly.ToString("M");
-                        text.AppendFormat(
-                            string.Join('\n', messages.Value.Broadcast.Lesson.Replaced),
-                            timetableDto.Key.OrdinalNumber,
-                            date,
-                            timetableDto.Value.SubjectName,
-                            timetableDto.Key.SubjectName
-                            );
-                        groups.Add(timetableDto.Key.GroupName);
-                    }
-                    
-                    if (added.Count > 0) text.AppendLine();
-                    foreach (var timetableDto in added)
-                    {
-                        if (replaced.ContainsKey(timetableDto) || replaced.ContainsValue(timetableDto))
-                            continue;
-                        string date = timetableDto.Date;
-                        if (DateOnly.TryParse(timetableDto.Date, out var dateOnly))
-                            date = dateOnly.ToString("M");
-                        text.AppendFormat(
-                            string.Join('\n', messages.Value.Broadcast.Lesson.Added),
-                            timetableDto.OrdinalNumber,
-                            date,
-                            timetableDto.SubjectName
-                            );
-                        groups.Add(timetableDto.GroupName);
-                    }
 
-                    if (removed.Count > 0) text.AppendLine();
-                    foreach (var timetableDto in removed)
+                    DateOnly minDate = added.Concat(removed)
+                        .Select(e => 
+                            DateOnly.ParseExact(e.Date, "O", CultureInfo.InvariantCulture))
+                        .Aggregate((current, next) => next < current ? next : current);
+                    DateOnly maxDate = added.Concat(removed)
+                        .Select(e => 
+                            DateOnly.ParseExact(e.Date, "O", CultureInfo.InvariantCulture))
+                        .Aggregate((current, next) => next > current ? next : current);
+                    
+                    foreach (var currentDate in GetDates(minDate, maxDate))
                     {
-                        if (replaced.ContainsKey(timetableDto) || replaced.ContainsValue(timetableDto))
-                            continue;
-                        string date = timetableDto.Date;
-                        if (DateOnly.TryParse(timetableDto.Date, out var dateOnly))
-                            date = dateOnly.ToString("M");
-                        text.AppendFormat(
-                            string.Join('\n', messages.Value.Broadcast.Lesson.Removed),
-                            timetableDto.OrdinalNumber,
-                            date,
-                            timetableDto.SubjectName
-                            );
-                        groups.Add(timetableDto.GroupName);
+                        text.AppendFormat(messages.Value.Broadcast.DateHeader, currentDate.ToString("M"));
+                        
+                        foreach (var timetableDto in replaced.Where(e => 
+                                     DateOnly.ParseExact(e.Value.Date, "O", CultureInfo.InvariantCulture) == currentDate))
+                        {
+                            if (timetableDto.Value is null)
+                                continue;
+                            text.AppendFormat(messages.Value.Broadcast.Lesson.Replaced, 
+                                timetableDto.Key.OrdinalNumber,
+                                timetableDto.Value.SubjectName);
+                            groups.Add(timetableDto.Key.GroupName);
+                        }
+                        
+                        foreach (var timetableDto in added.Where(e => 
+                                     DateOnly.ParseExact(e.Date, "O", CultureInfo.InvariantCulture) == currentDate))
+                        {
+                            if (replaced.ContainsKey(timetableDto) || replaced.ContainsValue(timetableDto))
+                                continue;
+                            text.AppendFormat(messages.Value.Broadcast.Lesson.Added,
+                                    timetableDto.OrdinalNumber,
+                                    timetableDto.SubjectName
+                                );
+                            groups.Add(timetableDto.GroupName);
+                        }
+
+                        foreach (var timetableDto in removed.Where(e => 
+                                     DateOnly.ParseExact(e.Date, "O", CultureInfo.InvariantCulture) == currentDate))
+                        {
+                            if (replaced.ContainsKey(timetableDto) || replaced.ContainsValue(timetableDto))
+                                continue;
+                            text.AppendFormat(messages.Value.Broadcast.Lesson.Removed,
+                                timetableDto.OrdinalNumber,
+                                timetableDto.SubjectName
+                                );
+                            groups.Add(timetableDto.GroupName);
+                        }
+
+                        text.AppendFormat(messages.Value.Broadcast.DateFooter);
                     }
+                    
                     break;
                 
                     KeyValuePair<TimetableLessonDto, TimetableLessonDto?> AsKeyValuePair(TimetableLessonDto e)
@@ -191,7 +194,6 @@ public class TelegramUserNotifier(
                     throw new NotSupportedException("Unsupported type of IUpdate");
             }
 
-            text.AppendLine();
             text.AppendLine(messages.Value.Broadcast.NotificationFooter);
 
             try
@@ -281,6 +283,14 @@ public class TelegramUserNotifier(
         catch (Exception e)
         {
             Console.WriteLine(e);
+        }
+    }
+    
+    private IEnumerable<DateOnly> GetDates(DateOnly start, DateOnly end)
+    {
+        for (var date = start; date <= end; date = date.AddDays(1))
+        {
+            yield return date;
         }
     }
 }

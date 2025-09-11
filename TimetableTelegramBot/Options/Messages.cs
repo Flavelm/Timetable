@@ -140,15 +140,17 @@ public class AboutCommandMessages
 
 public class BroadcastMessages
 {
+    public string DateHeader { get; set; }
     public LessonMessages Lesson { get; set; }
+    public string DateFooter { get; set; }
     public string NotificationFooter { get; set; }
 }
 
 public class LessonMessages
 {
-    public string[] Removed { get; set; }
-    public string[] Added { get; set; }
-    public string[] Replaced { get; set; }
+    public string Removed { get; set; }
+    public string Added { get; set; }
+    public string Replaced { get; set; }
 }
 
 

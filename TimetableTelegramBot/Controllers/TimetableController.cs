@@ -49,9 +49,9 @@ public class TimetableController(
             }
         });
         
-        await notifier.NotifyAboutUpdateAsync(update);
-
         await refresher.RefreshCacheIfNeeded();
+        
+        await notifier.NotifyAboutUpdateAsync(update);
 
         await writeTask;
         
