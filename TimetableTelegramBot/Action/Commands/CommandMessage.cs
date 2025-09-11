@@ -8,6 +8,7 @@ public class CommandMessage
 {
     public required UpdateType SourceType { get; init; }
     public required int Id { get; init; }
+    public string? QueryId { get; init; }
     public required Chat? Chat { get; init; }
     public required User? From { get; init; }
     public required string? Text { get; init; }
@@ -46,6 +47,7 @@ public static class MessageExtensions
         {
             SourceType = UpdateType.CallbackQuery,
             Id = query.Message.MessageId,
+            QueryId = query.Id,
             Chat = query.Message.Chat,
             From = query.From,
             Text = query.Data

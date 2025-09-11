@@ -1,6 +1,7 @@
 using System.Text;
 using Microsoft.Extensions.Logging;
 using Telegram.Bot;
+using Telegram.Bot.Exceptions;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 using Telegram.Bot.Types.ReplyMarkups;
@@ -157,6 +158,14 @@ public abstract class PlainTextCommandAction(
         }
         catch (Exception exception)
         {
+            if (exception is ApiRequestException apiRequestException
+                && apiRequestException.Message.Contains("specified new message content and reply markup are exactly the same as a current content and reply markup of the message")
+                && Message.QueryId != null)
+            {
+                await Client.AnswerCallbackQuery(Message.QueryId, text: "Ничего не поменялось, либо...");
+                return;
+            }
+            
             _logger.LogError(exception, "Error while EditAsync. Payload: {}", ReplyText.ToString());
             await _report.Report(exception);
         }
