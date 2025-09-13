@@ -11,5 +11,7 @@ public enum DtoType
     LessonTime = 6,
     MetaFilter = 60,
     RoleFilter = 70,
-    DifferenceList = 80
+    DifferenceList = 80,
+    About = 100,
+    Privacy = 101
 }
