@@ -5,6 +5,7 @@ namespace Dto.Hook;
 
 public class DifferenceList<T>(List<T>? removed = null, List<T>? added = null) : IDto where T : IDto
 {
+    //TODO Интересно, идея у конкурента - добавить сравнения полей. Можно добавить замещённые поля.
     [JsonPropertyName(IDto.TypePropertyName)] public DtoType Type => DtoType.DifferenceList;
     [JsonPropertyName("removed")] public List<T> Removed { get; init; } = removed ?? new List<T>();
     [JsonPropertyName("added")] public List<T> Added { get; init; } = added ?? new List<T>();
