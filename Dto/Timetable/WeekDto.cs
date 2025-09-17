@@ -3,7 +3,7 @@ using Dto.Converters;
 
 namespace Dto.Timetable;
 
-public class WeekDto : ITimetableDto
+public class WeekDto : ITimetableDto, IIdentifiable
 {
     [JsonPropertyName(IDto.TypePropertyName)] public DtoType Type => DtoType.Week;
     /// <summary>

@@ -3,7 +3,7 @@ using Dto.Converters;
 
 namespace Dto.Timetable;
 
-public class LessonDto : ITimetableDto
+public class LessonDto : ITimetableDto, IIdentifiable
 {
     [JsonPropertyName(IDto.TypePropertyName)] public DtoType Type => DtoType.Lesson;
     /// <summary>
@@ -35,6 +35,10 @@ public class LessonDto : ITimetableDto
     /// It will never be hashed until there is an official time source.
     /// </summary>
     [JsonPropertyName("time")] public LessonTimeDto? LessonTime { get; set; }
+    /// <summary>
+    /// Deserialized <see cref="Moodle"/> field as own MoodleDto
+    /// </summary>
+    [JsonPropertyName("moodle_dto")] public MoodleDto? MoodleDto { get; init; }
 }
 
 

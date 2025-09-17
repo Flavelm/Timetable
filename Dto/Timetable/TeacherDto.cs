@@ -3,7 +3,7 @@ using Dto.Converters;
 
 namespace Dto.Timetable;
 
-public class TeacherDto : ITimetableDto, INameable
+public class TeacherDto : ITimetableDto, INameable, IIdentifiable
 {
     [JsonPropertyName(IDto.TypePropertyName)] public DtoType Type => DtoType.Teacher;
     /// <summary>
