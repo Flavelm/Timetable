@@ -14,7 +14,6 @@ public interface IDto
         { DtoType.Teacher, typeof(TeacherDto) },
         { DtoType.Room, typeof(RoomDto) },
         { DtoType.Week, typeof(WeekDto) },
-        { DtoType.Timetable, typeof(LessonDto) },
         { DtoType.Lesson, typeof(LessonDto) },
         { DtoType.MetaFilter, typeof(MetaFilterDto) },
         { DtoType.RoleFilter, typeof(TimetableFilterDto) },

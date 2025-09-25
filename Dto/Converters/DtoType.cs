@@ -6,7 +6,6 @@ public enum DtoType
     Teacher = 1,
     Room = 2,
     Week = 3,
-    [Obsolete] Timetable = 4, //LEGACY, use DtoType.Lesson instead
     Lesson = 5,
     LessonTime = 6,
     MetaFilter = 60,
