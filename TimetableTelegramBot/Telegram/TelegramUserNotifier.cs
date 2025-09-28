@@ -140,9 +140,13 @@ public class TelegramUserNotifier(
                         .Select(e => 
                             DateOnly.ParseExact(e.Date, "O", CultureInfo.InvariantCulture))
                         .Aggregate((current, next) => next > current ? next : current);
+
+                    List<TimetableLessonDto> merge = added.Concat(removed).ToList();
                     
                     foreach (var currentDate in GetDates(minDate, maxDate))
                     {
+                        if (merge.FirstOrDefault(e => DateOnly.ParseExact(e.Date, "O", CultureInfo.InvariantCulture) == currentDate) == null)
+                            continue;
                         text.AppendFormat(messages.Value.Broadcast.DateHeader, currentDate.ToString("M"));
                         
                         foreach (var timetableDto in replaced.Where(e => 
@@ -152,7 +156,7 @@ public class TelegramUserNotifier(
                                 continue;
                             text.AppendFormat(messages.Value.Broadcast.Lesson.Replaced, 
                                 timetableDto.Key.OrdinalNumber,
-                                timetableDto.Value.SubjectName);
+                                timetableDto.Key.SubjectName);
                             groups.Add(timetableDto.Key.GroupName);
                         }
                         
@@ -244,11 +248,11 @@ public class TelegramUserNotifier(
                 await using (var userCtx = scope.ServiceProvider.GetRequiredService<UserContext>())
                 {
                     var deleteProfiles = userCtx.Profile
-                        .Where(m => m.Type == ProfileType.Telegram)
-                        .Select(m => (TelegramProfileModel)m)
+                        .OfType<TelegramProfileModel>()
                         .Where(m => deleteUsers.Contains(m.ProfileId))
-                        .Include(m => m);
+                        .Include(m => m.Settings);
                     userCtx.Profile.RemoveRange(deleteProfiles);
+                    userCtx.UserSettings.RemoveRange(deleteProfiles.Where(e => e.Settings != null).ToList().Select(e => e.Settings));
                     await userCtx.SaveChangesAsync();
                 }
             }
