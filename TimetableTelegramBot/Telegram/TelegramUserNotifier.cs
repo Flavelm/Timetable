@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Telegram.Bot;
+using Telegram.Bot.Exceptions;
 using TimetableDto.Hook;
 using TimetableDto.Timetable;
 using TimetableTelegramBot.Contexts;
@@ -59,16 +60,18 @@ public class TelegramUserNotifier(
         List<UserSettingsModel> userSettingsModels;
         using (IServiceScope scope = scopeFactory.CreateScope())
         {
-            userSettingsModels = scope.ServiceProvider.GetRequiredService<UserContext>().UserSettings
-                .AsQueryable()
-                .Where(e => e.IsSubscribed)
-                .Where(e => e.EventFilter != null)
-                .Include(e
-                    => e.Profiles.Where(profileModel 
-                        => profileModel.Type == ProfileType.Telegram))
-                .ToList();
+            await using (var userCtx = scope.ServiceProvider.GetRequiredService<UserContext>())
+            {
+                userSettingsModels =  userCtx.UserSettings
+                    .AsQueryable()
+                    .Where(e => e.IsSubscribed)
+                    .Where(e => e.EventFilter != null)
+                    .Include(e
+                        => e.Profiles.Where(profileModel
+                            => profileModel.Type == ProfileType.Telegram))
+                    .ToList();
+            }
         }
-        
         
         //Интересно, насколько дорого хранить эти ссылки?
         //long - UserId
@@ -106,6 +109,8 @@ public class TelegramUserNotifier(
 
         HashSet<string> groups = new HashSet<string>();
         HashSet<long> users = new HashSet<long>();
+
+        HashSet<long> deleteUsers = new HashSet<long>();
 
         foreach (var userRelatedUpdate in updates)
         {
@@ -202,7 +207,7 @@ public class TelegramUserNotifier(
             }
             catch (Exception exception0)
             {
-                logger.LogError(exception0, "Error while sending changes");
+                logger.LogError(exception0, "Error while sending changes: {}", text.ToString());
                 
                 IConfigurationSection section = configuration.GetSection("Model:Format:ExceptionModel");
                 
@@ -212,6 +217,13 @@ public class TelegramUserNotifier(
                         new ExceptionModel(exception0),
                         section.Get<ModelFormatOptions>()!
                     );
+
+                if (exception0 is ApiRequestException requestEx
+                    && requestEx.Message.Contains("bot was blocked by the user"))
+                {
+                    users.Remove(userRelatedUpdate.Key);
+                    deleteUsers.Add(userRelatedUpdate.Key);
+                }
 
                 try
                 {
@@ -224,10 +236,28 @@ public class TelegramUserNotifier(
             }
             
         }
+
+        if (deleteUsers.Count > 0)
+        {
+            using (IServiceScope scope = scopeFactory.CreateScope())
+            {
+                await using (var userCtx = scope.ServiceProvider.GetRequiredService<UserContext>())
+                {
+                    var deleteProfiles = userCtx.Profile
+                        .Where(m => m.Type == ProfileType.Telegram)
+                        .Select(m => (TelegramProfileModel)m)
+                        .Where(m => deleteUsers.Contains(m.ProfileId))
+                        .Include(m => m);
+                    userCtx.Profile.RemoveRange(deleteProfiles);
+                    await userCtx.SaveChangesAsync();
+                }
+            }
+
+            await NotifyAdminsAsync($"Deleted users ({deleteUsers.Count}): {string.Join(' ', deleteUsers)}");
+        }
         
         logger.LogInformation("Notified users ({})", users.Count);
         logger.LogInformation("Notified groups ({})", groups.Count);
-        return;
     }
 
     public async Task NotifyUsersAsync(long[] telegramIds, string text)
