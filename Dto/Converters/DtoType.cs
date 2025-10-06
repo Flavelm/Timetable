@@ -11,6 +11,9 @@ public enum DtoType
     MetaFilter = 60,
     RoleFilter = 70,
     DifferenceList = 80,
+    //Gateway
     About = 100,
-    Privacy = 101
+    Privacy = 101,
+    LessonDay = 102,
+    GroupLesson = 103,
 }
