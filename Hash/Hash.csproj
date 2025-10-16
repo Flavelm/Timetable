@@ -7,7 +7,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\Dto\Dto.csproj" />
+      <PackageReference Include="Dto" Version="1.0.0" />
     </ItemGroup>
-
 </Project>
