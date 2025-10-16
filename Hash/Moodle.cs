@@ -21,7 +21,7 @@ public class Moodle : Hashable, IEquatable<Moodle>
     {
         return new MoodleDto
         {
-            Type = Type,
+            MoodleType = Type,
             Url = Note ?? string.Empty,
             Date = Date.ToString("yyyy-MM-dd"),
             Time = Time?.ToString("HH:mm")
@@ -30,7 +30,7 @@ public class Moodle : Hashable, IEquatable<Moodle>
 
     public void FromDto(MoodleDto dto)
     {
-        Type = dto.Type;
+        Type = dto.MoodleType;
         Note = dto.Url;
         Date = DateOnly.Parse(dto.Date);
         Time = string.IsNullOrWhiteSpace(dto.Time) ? null : TimeOnly.Parse(dto.Time);
