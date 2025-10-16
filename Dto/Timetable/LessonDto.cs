@@ -5,7 +5,10 @@ namespace Dto.Timetable;
 
 public class LessonDto : ITimetableDto, IIdentifiable
 {
-    [JsonPropertyName(IDto.TypePropertyName)] public DtoType Type => DtoType.Lesson;
+    /// <summary>
+    /// Marked virtual for various views
+    /// </summary>
+    [JsonPropertyName(IDto.TypePropertyName)] public virtual DtoType Type => DtoType.Lesson;
     /// <summary>
     /// Internal id is of type System.Guid at runtime, but for JSON it is a string
     /// NEVER used for Hash
