@@ -16,4 +16,6 @@ public enum DtoType
     Privacy = 101,
     LessonDay = 102,
     GroupLesson = 103,
+    TeacherLesson = 105,
+    RoomLesson = 104
 }

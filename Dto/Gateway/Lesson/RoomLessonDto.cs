@@ -1,9 +1,13 @@
-﻿using Dto.Converters;
+﻿using System.Text.Json.Serialization;
+using Dto.Converters;
 using Dto.Timetable;
 
-namespace Dto.Gateway;
+namespace Dto.Gateway.Lesson;
 
+/// <summary>
+///  Presents a lesson for the room
+/// </summary>
 public class RoomLessonDto : LessonDto
 {
-    public new DtoType Type => DtoType.GroupLesson;
+    [JsonPropertyName(IDto.TypePropertyName)] public override DtoType Type => DtoType.RoomLesson;
 }
