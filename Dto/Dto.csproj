@@ -5,6 +5,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <RootNamespace>Dto</RootNamespace>
+        <Version>1</Version>
     </PropertyGroup>
 
 </Project>

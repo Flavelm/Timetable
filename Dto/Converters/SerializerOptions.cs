@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Dto.Types;
 
 namespace Dto.Converters;
 
@@ -10,5 +11,6 @@ public static class SerializerOptions
             throw new ArgumentNullException(nameof(options));
         
         options.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+        options.Converters.Add(new MoodleTypeEnumConverter());
     }
 }
