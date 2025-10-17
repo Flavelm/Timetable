@@ -21,10 +21,8 @@ public class Lesson(LessonDto dto) : Hashable, IEquatable<Lesson>
     public string ShortName => dto.ShortName;
     public string Index => dto.Index;
     public int OrdinalNumber => dto.OrdinalNumber;
-
     public ICollection<Moodle>? Moodle { get; } =
-        !string.IsNullOrWhiteSpace(dto.Moodle) ? Hash.Moodle.FromArray(dto.Moodle).ToArray() : null; //Moodle.ToString(model.Moodle)
-
+        dto.Moodle?.Select(Hash.Moodle.From).ToList();
     public int? TeacherId => dto.TeacherId;
     public string? TeacherSurname => dto.TeacherSurname;
     public string? TeacherName => dto.TeacherName;
