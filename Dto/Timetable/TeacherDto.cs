@@ -13,7 +13,6 @@ public class TeacherDto : ITimetableDto, INameable, IIdentifiable
     [JsonPropertyName("internal_id")] public string? InternalId { get; init; }
     [JsonPropertyName("id")] public int Id { get; init; }
     [JsonPropertyName("name")] public string Name { get; init; }
-    [JsonPropertyName("getId")] public int GetId { get; init; }
     [JsonPropertyName("is_teacher")] public bool IsTeacher { get; init; }
 }
 

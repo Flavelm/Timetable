@@ -17,5 +17,11 @@ public enum DtoType
     LessonDay = 102,
     GroupLesson = 103,
     TeacherLesson = 105,
-    RoomLesson = 104
+    RoomLesson = 104,
+    //Source
+    SourceGroup = 1000,
+    SourceTeacher = 1001,
+    SourceRoom = 1002,
+    SourceWeek = 1003,
+    SourceLesson = 1005,
 }

@@ -27,7 +27,10 @@ public class LessonDto : ITimetableDto, IIdentifiable
     [JsonPropertyName("short_name")] public string ShortName { get; init; }
     [JsonPropertyName("index")] public string Index { get; init; }
     [JsonPropertyName("num")] public int OrdinalNumber { get; init; }
-    [JsonPropertyName("moodle")] public string? Moodle { get; init; }
+    /// <summary>
+    /// Deserialized <see cref="Source.LessonDto.Moodle"/>
+    /// </summary>
+    [JsonPropertyName("moodle")] public MoodleDto[]? Moodle { get; init; }
     [JsonPropertyName("teacher_id")] public int? TeacherId { get; init; } //Nullable (ex Производственная практика)
     [JsonPropertyName("teacher_surname")] public string? TeacherSurname { get; init; }
     [JsonPropertyName("teacher_name")] public string? TeacherName { get; init; }
@@ -38,10 +41,6 @@ public class LessonDto : ITimetableDto, IIdentifiable
     /// It will never be hashed until there is an official time source.
     /// </summary>
     [JsonPropertyName("time")] public LessonTimeDto? LessonTime { get; set; }
-    /// <summary>
-    /// Deserialized <see cref="Moodle"/> field as own MoodleDto
-    /// </summary>
-    [JsonPropertyName("moodle_dto")] public MoodleDto? MoodleDto { get; init; }
 }
 
 
