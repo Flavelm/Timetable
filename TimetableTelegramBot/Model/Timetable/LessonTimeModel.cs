@@ -2,10 +2,20 @@ using TimetableTelegramBot.Options;
 
 namespace TimetableTelegramBot.Model.Timetable;
 
-public readonly struct LessonTimeModel(TimeOnly start, TimeOnly end)
+public readonly struct LessonTimeModel
 {
-    public TimeOnly Start { get; } = start;
-    public TimeOnly End { get; } = end;
+    public LessonTimeModel(string start, string end) : this(TimeOnly.Parse(start), TimeOnly.Parse(end))
+    {
+    }
+    
+    public LessonTimeModel(TimeOnly start, TimeOnly end)
+    {
+        Start = start;
+        End = end;
+    }
+
+    public TimeOnly Start { get; }
+    public TimeOnly End { get; }
 
     public bool IsAt(TimeOnly time)
     {

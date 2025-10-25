@@ -83,23 +83,9 @@ services.AddTransient<LessonMessageBuilder>()
 services.AddTransient<IExceptionReport, TelegramUserNotifier>(sp => sp.GetRequiredService<TelegramUserNotifier>())
         .AddSingleton<ILessonCache, BackendCache>()
         .AddSingleton<ITimetableCache>(sp => (ITimetableCache)sp.GetRequiredService<ILessonCache>())
-        .AddSingleton<ILessonTimeService, LessonTimeService>(sp =>
-            new LessonTimeService(
-                sp.GetRequiredService<IOptionsMonitor<TimeModelOptions>>(),
-                sp.GetRequiredService<IConfiguration>().GetSection("UseJavaScriptEngine").Get<bool>() is true 
-                    ? sp.GetRequiredService<NetworkLessonTimeService>() 
-                    : null,
-                sp.GetRequiredService<IExceptionReport>()
-            )
-        )
+        .AddSingleton<ILessonTimeService, LessonTimeService>()
         .AddSingleton<TimetableDownloader>()
         .AddHostedService<TimetableDownloader>(sp => sp.GetRequiredService<TimetableDownloader>());
-
-if (builder.Configuration.GetSection("UseJavaScriptEngine").Get<bool>() is true)
-{
-    services.AddSingleton<NetworkLessonTimeService>()
-        .AddHostedService<NetworkLessonTimeService>(sp => sp.GetRequiredService<NetworkLessonTimeService>());
-}
 
 services.AddTransient<TelegramUserNotifier>()
         .AddSingleton<TelegramMessageHandler>()
@@ -160,6 +146,8 @@ services.AddOptions<TimetableCommandMessages>().BindConfiguration("Messages:Comm
 services.AddOptions<SubscribeCommandMessages>().BindConfiguration("Messages:Commands:Subscribe");
 services.AddOptions<NewFilterCommandMessages>().BindConfiguration("Messages:Commands:NewFilter");
 services.AddOptions<FilterCommandMessages>().BindConfiguration("Messages:Commands:Filter");
+
+services.AddHttpClient<LessonTimeService>();
 
 services.AddControllers()
     .AddJsonOptions(opt => JsonBotAPI.Configure(opt.JsonSerializerOptions));
