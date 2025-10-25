@@ -6,9 +6,9 @@ namespace Dto.Timetable;
 
 public class MoodleDto : IDto
 {
-    [JsonPropertyName(IDto.TypePropertyName)] 
+    [JsonPropertyName(IDto.TypePropertyName)]
     [JsonConverter(typeof(JsonStringEnumConverter))]
-    public DtoType Type { get; }
+    public DtoType Type => DtoType.Moodle;
     [JsonPropertyName("moodleType")]
     [JsonConverter(typeof(MoodleTypeEnumConverter))]
     public MoodleType MoodleType { get; init; }

@@ -8,6 +8,7 @@ public enum DtoType
     Week = 3,
     Lesson = 5,
     LessonTime = 6,
+    Moodle = 7,
     MetaFilter = 60,
     RoleFilter = 70,
     DifferenceList = 80,
