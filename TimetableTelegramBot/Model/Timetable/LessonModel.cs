@@ -32,9 +32,9 @@ public class LessonModel : IDtoTransformable<TimetableLessonDto>, IEquatable<Les
     public string? Note { get; private init; }
     public LessonTimeModel? Time { get; private set; }
     
-    public void UseTime(ILessonTimeService timeService)
+    public async Task UseTime(ILessonTimeService timeService)
     {
-        Time = timeService.GetTime(this);
+        Time = await timeService.GetTime(this);
     }
 
     public TimetableLessonDto ToDto()

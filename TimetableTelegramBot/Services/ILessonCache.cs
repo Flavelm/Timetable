@@ -9,6 +9,5 @@ public interface ILessonCache
     public DateOnly EarlyLimitDate { get; }
     public DateOnly LaterLimitDate { get; }
     public Task RefreshCacheIfNeeded();
-    public LessonModel[] GetByFilter(FilterByRole filter, DateOnly dateOnly);
-    public GroupDto? GetGroupByFilter(FilterByRole filter);
+    public Task<List<LessonModel>> GetByFilter(FilterByRole filter, DateOnly dateOnly);
 }

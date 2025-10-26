@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using TimetableDto.Hook;
@@ -129,10 +130,10 @@ public class BackendCache : ILessonCache, ITimetableCache
         await _refresher.DownloadAsync(cancellationTokenSource.Token);
     }
     
-    public LessonModel[] GetByFilter(FilterByRole filter, DateOnly dateOnly)
+    public async Task<List<LessonModel>> GetByFilter(FilterByRole filter, DateOnly dateOnly)
     {
         using IServiceScope scope = _serviceProvider.CreateScope();
-        using LessonContext ctx = scope.ServiceProvider.GetRequiredService<LessonContext>();
+        await using LessonContext ctx = scope.ServiceProvider.GetRequiredService<LessonContext>();
         
         IQueryable<LessonModel> model = ctx.Lessons;//.Include(e => e.Moodle);
         switch (filter.Role)
@@ -142,12 +143,9 @@ public class BackendCache : ILessonCache, ITimetableCache
             case LessonRole.Room: model = model.Where(e => e.RoomId == filter.RoleId); break;
         }
         
-        LessonModel[] lessonModels = model
+        List<LessonModel> lessonModels = await model
             .Where(e => e.Date == dateOnly)
-            .ToArray();
-        foreach (var lessonModel in lessonModels)
-            if (lessonModel.Time is null)
-                lessonModel.UseTime(_timeService); //TODO Снижает производительность?
+            .ToListAsync();
         return lessonModels;
     }
 

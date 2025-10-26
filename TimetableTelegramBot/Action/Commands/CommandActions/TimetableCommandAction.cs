@@ -4,7 +4,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Telegram.Bot;
 using Telegram.Bot.Types.ReplyMarkups;
-using TimetableDto.Timetable;
 using TimetableTelegramBot.Model.Filter;
 using TimetableTelegramBot.Model.Timetable;
 using TimetableTelegramBot.Options;
@@ -21,6 +20,7 @@ public class TimetableCommandAction(
     IOptions<TimetableCommandMessages> messages,
     IOptions<SubscribeCommandMessages> messages1,
     ILessonCache cache,
+    ILessonTimeService timeService,
     [FromKeyedServices($"{nameof(TimetableCommandAction)}_command")] CommandInfo commandInfo
     ) : PlainTextCommandAction(tg)
 {
@@ -95,34 +95,32 @@ public class TimetableCommandAction(
         DateOnly laterLimitDate = cache.LaterLimitDate;
 
         IFilter[] filters = UserSettings.EventFilter;
-        List<GroupDto> debugGroups = new();
         foreach (var filter in filters)
-        {
             if (filter is FilterByRole filterByRole)
-            {
-                neededDateLessons.AddRange(cache.GetByFilter(filterByRole, neededDate));
-                var group = cache.GetGroupByFilter(filterByRole);
-                if (group != null)
-                    debugGroups.Add(group);
-            }
-        }
-
-        string debugGroup = string.Join(',', debugGroups.Select(e => e.Name));
-
+                neededDateLessons.AddRange(await cache.GetByFilter(filterByRole, neededDate));
+        
         neededDateLessons = neededDateLessons
             .Where(e => e.Date == neededDate)
             .ToList();
         neededDateLessons.Sort((e0, e1) => e0.OrdinalNumber - e1.OrdinalNumber);
-
+        
+        List<Task> getTimes = new();
+        foreach (var lessonModel in neededDateLessons)
+            if (lessonModel.Time is null)
+                getTimes.Add(lessonModel.UseTime(timeService));
+        
         LessonMessageBuilder messageBuilder = serviceProvider.GetRequiredService<LessonMessageBuilder>();
-        messageBuilder.Date(neededDateTimeOffset.DateTime, debugGroup);
+        messageBuilder.Date(neededDateTimeOffset.DateTime);
         LessonRole[] byRole = filters
             .OfType<FilterByRole>()
             .Select(e => e.Role)
             .ToArray();
+        
+        foreach (var getTime in getTimes)
+            await getTime;
         if (neededDateLessons.Count > 0)
             foreach (var lesson in neededDateLessons)
-                messageBuilder.Lesson(byRole, lesson.ToDto());
+                messageBuilder.Lesson(byRole, lesson);
         else
             messageBuilder.NoLessons();
 

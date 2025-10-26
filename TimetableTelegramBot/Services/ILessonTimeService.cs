@@ -5,8 +5,6 @@ namespace TimetableTelegramBot.Services;
 public interface ILessonTimeService
 {
     public IDictionary<DayOfWeek, string> DayOfWeekName { get; }
-    public LessonDayModel Default { get; }
-    public IDictionary<DayOfWeek, LessonDayModel> Days { get; }
-
-    public LessonTimeModel? GetTime(LessonModel model);
+    
+    public Task<LessonTimeModel?> GetTime(LessonModel model);
 }

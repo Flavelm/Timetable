@@ -9,8 +9,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Dto" Version="1.0.2" />
-        <PackageReference Include="Hash" Version="1.0.1" />
         <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.8" />
         <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.8">
           <PrivateAssets>all</PrivateAssets>
@@ -22,9 +20,6 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Reference Include="Dto">
-        <HintPath>..\..\..\..\..\.nuget\packages\dto\1.0.1\lib\net8.0\Dto.dll</HintPath>
-      </Reference>
       <Reference Include="Microsoft.EntityFrameworkCore">
         <HintPath>..\..\..\..\..\.nuget\packages\microsoft.entityframeworkcore\8.0.8\lib\net8.0\Microsoft.EntityFrameworkCore.dll</HintPath>
       </Reference>

@@ -1,8 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Globalization;
-using System.Linq;
 using System.Net;
 using System.Net.Http.Headers;
 using Microsoft.AspNetCore.Builder;
@@ -18,7 +15,6 @@ using TimetableTelegramBot.Action.Commands;
 using TimetableTelegramBot.Action.Commands.CommandActions;
 using TimetableTelegramBot.Client;
 using TimetableTelegramBot.Contexts;
-using TimetableTelegramBot.Model.Timetable;
 using TimetableTelegramBot.Options;
 using TimetableTelegramBot.Services;
 using TimetableTelegramBot.Services.MessageBuilder;
@@ -97,8 +93,13 @@ services.AddTransient<TelegramUserNotifier>()
 
 services.AddHttpClient<BackendClient>(opt =>
 {
-    opt.BaseAddress = new Uri(builder.Configuration["Secret:Backend"]);
+    opt.BaseAddress = new Uri(builder.Configuration["Secret:Backend"] ?? throw new ArgumentException("Backend address is required"));
     opt.DefaultRequestHeaders.Add("ApiKey", builder.Configuration["Secret:BackendSecret"]);
+});
+
+services.AddHttpClient<TimeClient>(client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["Secret:Time"] ?? throw new ArgumentException("Time Uri is required"));
 });
 
 services.AddHttpClient<TimetableClient>(opt =>
@@ -126,7 +127,7 @@ services.AddHttpClient<TimetableClient>(opt =>
 
 services.AddAuthentication()
     .AddScheme<ApiKeyAuthenticationOptions, ApiKeyAuthenticationHandler>("ApiKey", 
-        opt => opt.ApiKey = builder.Configuration["Secret:ApiKey"]);
+        opt => opt.ApiKey = builder.Configuration["Secret:ApiKey"] ?? throw new ArgumentException("ApiKey is required"));
 
 services.AddAuthorization(opt =>
 {
@@ -146,8 +147,6 @@ services.AddOptions<TimetableCommandMessages>().BindConfiguration("Messages:Comm
 services.AddOptions<SubscribeCommandMessages>().BindConfiguration("Messages:Commands:Subscribe");
 services.AddOptions<NewFilterCommandMessages>().BindConfiguration("Messages:Commands:NewFilter");
 services.AddOptions<FilterCommandMessages>().BindConfiguration("Messages:Commands:Filter");
-
-services.AddHttpClient<LessonTimeService>();
 
 services.AddControllers()
     .AddJsonOptions(opt => JsonBotAPI.Configure(opt.JsonSerializerOptions));

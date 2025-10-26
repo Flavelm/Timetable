@@ -1,9 +1,6 @@
-using System.Collections;
-using System.Reflection;
 using System.Text;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
-using TimetableDto.Timetable;
 using TimetableTelegramBot.Model.Filter;
 using TimetableTelegramBot.Model.Timetable;
 using TimetableTelegramBot.Options;
@@ -18,27 +15,22 @@ public class LessonMessageBuilder(
 {
     private readonly List<Action<StringBuilder>> _steps = [];
     
-    public void Date(DateTime dateTime, string? groupName)
+    public void Date(DateTime dateTime)
     {
         _steps.Add(sb =>
         {
             string dayOfName = lessonTimeService.DayOfWeekName[dateTime.DayOfWeek];
-            sb.AppendFormat(formatOptions.Value.LessonDay.TimetableHeader, dayOfName, dateTime, groupName);
+            sb.AppendFormat(formatOptions.Value.LessonDay.TimetableHeader, dayOfName, dateTime);
         });
     }
     
-    public void Lesson(LessonRole[] visionRole, TimetableLessonDto lessonDto)
+    public void Lesson(LessonRole[] visionRole, LessonModel lesson)
     {
         if (visionRole is null)
             throw new ArgumentException("Cannot be null", nameof(visionRole));
-        if (lessonDto is null)
-            throw new ArgumentException("Cannot be null", nameof(lessonDto));
         if (visionRole.Length <= 0)
             return;
-
-        LessonModel lesson = LessonModel.From(lessonDto);
-        lesson.UseTime(lessonTimeService);
-
+        
         _steps.Add(sb =>
         {
             HashSet<LessonRole> roles = visionRole.ToHashSet(); 
