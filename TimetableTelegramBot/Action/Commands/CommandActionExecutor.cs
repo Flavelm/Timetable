@@ -64,26 +64,26 @@ public class CommandActionExecutor(
             );
             if (cm.From is { Username: not null })
             {
-                logger.LogInformation("Execute action {} by {} ({})",
+                logger.LogInformation("Execute action {ActionName} by {Username} ({Id})",
                     action.GetType().Name,
                     cm.From.Username,
                     cm.From.Id);
             }
             else
             {
-                logger.LogInformation("Execute action {} by {} ({})",
+                logger.LogInformation("Execute action {ActionName} by {Username} ({Id})",
                     action.GetType().Name,
                     "(username not found)",
                     "id not found");
             }
             await action.ExecuteAsync();
             stopwatch.Stop();
-            logger.LogInformation("Action {} finished in {} milliseconds", action.GetType().Name, stopwatch.Elapsed.TotalMilliseconds);
+            logger.LogInformation("Action {ActionName} finished in {ElapsedMilliseconds} milliseconds", action.GetType().Name, stopwatch.Elapsed.TotalMilliseconds);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Error executing command {} {}", command.Name, ex);
-            await userNotifier.NotifyAdminsAsync($"Error executing command {command.Name} {ex.Message}");
+            logger.LogError(ex, "Error while executing command {CommandName} {Exception}", command.Name, ex);
+            await userNotifier.NotifyAdminsAsync($"Error while executing command {command.Name} {ex.Message}");
         }
     }
     

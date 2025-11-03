@@ -28,7 +28,6 @@ namespace TimetableTelegramBot.Migrations
             modelBuilder.Entity("TimetableTelegramBot.Model.Timetable.LessonModel", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateOnly>("Date")
@@ -49,6 +48,9 @@ namespace TimetableTelegramBot.Migrations
 
                     b.Property<string>("Index")
                         .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Moodle")
                         .HasColumnType("text");
 
                     b.Property<string>("Note")
@@ -92,50 +94,6 @@ namespace TimetableTelegramBot.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Lessons");
-                });
-
-            modelBuilder.Entity("TimetableTelegramBot.Model.Timetable.MoodleModel", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateOnly>("Date")
-                        .HasColumnType("date");
-
-                    b.Property<Guid>("LessonId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Note")
-                        .HasColumnType("text");
-
-                    b.Property<TimeOnly?>("Time")
-                        .HasColumnType("time without time zone");
-
-                    b.Property<int>("Type")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("LessonId");
-
-                    b.ToTable("Moodles");
-                });
-
-            modelBuilder.Entity("TimetableTelegramBot.Model.Timetable.MoodleModel", b =>
-                {
-                    b.HasOne("TimetableTelegramBot.Model.Timetable.LessonModel", "Lesson")
-                        .WithMany("Moodle")
-                        .HasForeignKey("LessonId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Lesson");
-                });
-
-            modelBuilder.Entity("TimetableTelegramBot.Model.Timetable.LessonModel", b =>
-                {
-                    b.Navigation("Moodle");
                 });
 #pragma warning restore 612, 618
         }

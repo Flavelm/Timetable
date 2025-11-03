@@ -221,26 +221,6 @@ var sp = app.Services;
 using (var scope = sp.CreateScope())
 {
     var scopeSp = scope.ServiceProvider;
-    await using var userCtx = scopeSp.GetRequiredService<UserContext>();
-    try
-    {
-        userCtx.Database.Migrate();
-    }
-    catch (Exception e)
-    {
-        logger.LogInformation(e, "{} is already migrated", nameof(UserContext));
-    }
-
-    await using var lessonCtx = scopeSp.GetRequiredService<LessonContext>();
-    try
-    {
-        lessonCtx.Database.Migrate();
-    }
-    catch (Exception e)
-    {
-        logger.LogInformation(e, "{} is already migrated", nameof(LessonContext));
-    }
-  
 
     var lessonCache = scopeSp.GetRequiredService<ILessonCache>();
     await lessonCache.RefreshCacheIfNeeded();
