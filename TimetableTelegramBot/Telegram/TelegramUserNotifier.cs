@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
@@ -56,6 +57,9 @@ public class TelegramUserNotifier(
             logger.LogInformation("No one to notify");
             return;
         }
+
+        Stopwatch stopwatch = new Stopwatch();
+        stopwatch.Start();
 
         List<UserSettingsModel> userSettingsModels;
         using (IServiceScope scope = scopeFactory.CreateScope())
@@ -262,6 +266,8 @@ public class TelegramUserNotifier(
         
         logger.LogInformation("Notified users ({})", users.Count);
         logger.LogInformation("Notified groups ({})", groups.Count);
+        stopwatch.Stop();
+        await NotifyAdminsAsync($"{users.Count} ({groups.Count} groups) messages sent in {stopwatch.ElapsedMilliseconds}ms");
     }
 
     public async Task NotifyUsersAsync(long[] telegramIds, string text)
