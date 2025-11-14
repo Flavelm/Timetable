@@ -26,7 +26,6 @@ public class TeacherMapper
         InternalId = model.Id.ToString(),
         Id = model.DtoId,
         Name = model.Name,
-        GetId = model.DtoId,
         IsTeacher = model.IsTeacher
     };
 }

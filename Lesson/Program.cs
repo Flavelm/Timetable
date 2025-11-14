@@ -1,12 +1,7 @@
 ﻿using System.Text.Json.Serialization;
 using Dto.Converters;
 using Dto.Timetable;
-using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
 using Lesson.Contexts;
 using Lesson.Mapper;
 using Lesson.Model;
@@ -80,8 +75,6 @@ services.AddScoped<IMapper<RoomModel, RoomDto>, RoomMapper>();
 services.AddScoped<IMapper<WeekDto, WeekModel>, WeekMapper>();
 services.AddScoped<IMapper<WeekModel, WeekDto>, WeekMapper>();
 
-
-//TODO Ты кучу дерьма написал по моему, одни и те же методы без базы
 services.AddScoped<ILessonService, LessonService>();
 services.AddScoped<IGroupService, GroupService>();
 services.AddScoped<ITeacherService, TeacherService>(); 

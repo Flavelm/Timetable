@@ -13,35 +13,30 @@ public class LessonService(
     IMapper<LessonDto, LessonModel> dtoToModel,
     IMapper<LessonModel, LessonDto> modelToDto,
     IConfiguration? configuration = null)
-    : EntityServiceBase<LessonModel, LessonDto>, ILessonService
+    : RepositoryService<LessonModel, LessonDto>(logger, context, dtoToModel, modelToDto), ILessonService
 {
     private readonly TimeSpan _serverOffset = configuration?.GetValue<TimeSpan?>("ServerTimeOffset") ?? TimeSpan.Zero;
-
-    protected override ILogger Logger { get; } = logger;
-    protected override LessonContext Context { get; } = context;
-    protected override IMapper<LessonDto, LessonModel> ModelMapper { get; } = dtoToModel;
-    protected override IMapper<LessonModel, LessonDto> DtoMapper { get; } = modelToDto;
     
     public DateOnly EarlyLimitDate { get; private set; } = DateOnly.MinValue;
     public DateOnly LaterLimitDate  { get; private set; } = DateOnly.MinValue;
 
     public async Task<IEnumerable<LessonDto>> AddLessons(IEnumerable<LessonDto> lessons)
     {
-        var lessonModels = lessons.Select(ModelMapper.Convert).ToList();
+        var lessonModels = lessons.Select(dtoToModel.Convert).ToList();
 
-        await Context.Lessons.AddRangeAsync(lessonModels);
-        await Context.SaveChangesAsync();
+        await context.Lessons.AddRangeAsync(lessonModels);
+        await context.SaveChangesAsync();
 
         if (lessonModels.Count > 0)
         {
-            var min = Context.Lessons.Min(e => e.Date);
-            var max = Context.Lessons.Max(l => l.Date);
+            var min = context.Lessons.Min(e => e.Date);
+            var max = context.Lessons.Max(l => l.Date);
             if (EarlyLimitDate == DateOnly.MinValue || min < EarlyLimitDate) EarlyLimitDate = min;
             if (LaterLimitDate  == DateOnly.MinValue || max > LaterLimitDate)  LaterLimitDate  = max;
         }
 
-        Logger.LogInformation("Added {Count} lessons", lessonModels.Count);
-        return lessonModels.Select(DtoMapper.Convert);
+        logger.LogInformation("Added {Count} lessons", lessonModels.Count);
+        return lessonModels.Select(modelToDto.Convert);
     }
 
     public async Task<IEnumerable<LessonDto>> TryGetByWeeksCount(int count)
@@ -51,74 +46,74 @@ public class LessonService(
         var start = ComputeNeededDate(dateOnly: null, dayOfWeek: null, offset: TimeSpan.Zero);
         var end   = start.AddDays(count * 7 - 1);
 
-        var models = await Context.Lessons
+        var models = await context.Lessons
             .AsNoTracking()
             .Where(l => l.Date >= start && l.Date <= end)
             .ToListAsync();
 
-        return models.Select(DtoMapper.Convert);
+        return models.Select(modelToDto.Convert);
     }
 
     public async Task<IEnumerable<LessonDto>> GetBy(DtoType type, int dtoId, DateOnly? dateOnly, TimeSpan? offset)
     {
         var neededDate = ComputeNeededDate(dateOnly, null, offset ?? TimeSpan.Zero);
 
-        var models = await ApplyFilterByType(Context.Lessons.AsNoTracking(), type, dtoId)
+        var models = await ApplyFilterByType(context.Lessons.AsNoTracking(), type, dtoId)
             .Where(l => l.Date == neededDate)
             .ToListAsync();
 
-        return models.Select(DtoMapper.Convert);
+        return models.Select(modelToDto.Convert);
     }
 
     public async Task<IEnumerable<LessonDto>> GetBy(DtoType type, int dtoId, DayOfWeek dayOfWeek, TimeSpan? offset)
     {
         var neededDate = ComputeNeededDate(null, dayOfWeek, offset ?? TimeSpan.Zero);
 
-        var models = await ApplyFilterByType(Context.Lessons.AsNoTracking(), type, dtoId)
+        var models = await ApplyFilterByType(context.Lessons.AsNoTracking(), type, dtoId)
             .Where(l => l.Date == neededDate)
             .ToListAsync();
 
-        return models.Select(DtoMapper.Convert);
+        return models.Select(modelToDto.Convert);
     }
 
     public async Task<IEnumerable<LessonDto>> GetBy(DtoType type, int dtoId, DateOnly startDate, DateOnly endDate)
     {
-        var models = await ApplyFilterByType(Context.Lessons.AsNoTracking(), type, dtoId)
+        var models = await ApplyFilterByType(context.Lessons.AsNoTracking(), type, dtoId)
             .Where(l => l.Date >= startDate && l.Date <= endDate)
             .ToListAsync();
 
-        return models.Select(DtoMapper.Convert);
+        return models.Select(modelToDto.Convert);
     }
 
     public async Task<IEnumerable<LessonDto>> GetBy(DateOnly startDate, DateOnly endDate)
     {
-        var models = await Context.Lessons
+        var models = await context.Lessons
             .AsNoTracking()
             .Where(l => l.Date >= startDate && l.Date <= endDate)
             .ToListAsync();
 
-        return models.Select(DtoMapper.Convert);
+        return models.Select(modelToDto.Convert);
     }
 
     public async Task<IEnumerable<LessonDto>> GetAll()
     {
-        var models = await Context.Lessons.AsNoTracking().ToListAsync();
-        return models.Select(DtoMapper.Convert);
+        var models = await context.Lessons.AsNoTracking().ToListAsync();
+        return models.Select(modelToDto.Convert);
     }
 
     public async Task DeleteLessonsBy(IEnumerable<Guid> ids)
     {
         var set = ids.ToHashSet();
-        var toDelete = await Context.Lessons
+        var toDelete = await context.Lessons
             .Where(l => l.Id.HasValue && set.Contains(l.Id.Value))
             .ToListAsync();
 
         if (toDelete.Count == 0) return;
 
-        Context.Lessons.RemoveRange(toDelete);
-        await Context.SaveChangesAsync();
+        context.Lessons.RemoveRange(toDelete);
+        await context.SaveChangesAsync();
 
-        Logger.LogInformation("Deleted {Count} lessons", toDelete.Count);
+        logger.LogInformation("Deleted {Count} lessons", toDelete.Count);
     }
 
     private static IQueryable<LessonModel> ApplyFilterByType(

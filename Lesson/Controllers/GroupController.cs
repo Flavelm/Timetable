@@ -60,8 +60,8 @@ public class GroupController(IGroupService service) : ControllerBase
 
         try
         {
-            var deletedAny = await service.DeleteAsync(ids);
-            return deletedAny
+            var deletedAny = await service.DeleteBulkAsync(ids);
+            return deletedAny > 0
                 ? NoContent()
                 : NotFound(new { message = "No groups found for provided ids" });
         }
