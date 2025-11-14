@@ -4,7 +4,6 @@ using Dto.Timetable;
 
 namespace Hash;
 
-[Table("Lessons")]
 public class Lesson(LessonDto dto) : Hashable, IEquatable<Lesson>
 {
     public LessonDto Dto => dto;
