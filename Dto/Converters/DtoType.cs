@@ -11,6 +11,7 @@ public enum DtoType
     Moodle = 7,
     MetaFilter = 60,
     RoleFilter = 70,
+    LessonQuery = 71,
     DifferenceList = 80,
     //Gateway
     About = 100,
