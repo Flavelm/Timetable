@@ -7,7 +7,7 @@ namespace Lesson.Controllers;
 [ApiController]
 [Route("[controller]")]
 [Produces("application/json")]
-public class GroupController(IGroupService service) : ControllerBase
+public class GroupController(IGroupService repository) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> Get([FromQuery(Name = "id")] Guid[]? ids)
@@ -16,11 +16,11 @@ public class GroupController(IGroupService service) : ControllerBase
         {
             if (ids is null || ids.Length == 0)
             {
-                var allGroups = await service.GetAllAsync();
+                var allGroups = await repository.GetAllAsync();
                 return Ok(allGroups);
             }
 
-            var groups = await service.GetByIdsAsync(ids);
+            var groups = await repository.GetByIdsAsync(ids);
             if (!groups.Any())
                 return NotFound(new { message = "No groups found for provided ids" });
 
@@ -40,7 +40,7 @@ public class GroupController(IGroupService service) : ControllerBase
 
         try
         {
-            var created = await service.CreateAsync(dtos);
+            var created = await repository.CreateBulkAsync(dtos);
             if (!created.Any())
                 return Problem("No groups were created");
 
@@ -60,7 +60,7 @@ public class GroupController(IGroupService service) : ControllerBase
 
         try
         {
-            var deletedAny = await service.DeleteBulkAsync(ids);
+            var deletedAny = await repository.DeleteBulkAsync(ids);
             return deletedAny > 0
                 ? NoContent()
                 : NotFound(new { message = "No groups found for provided ids" });

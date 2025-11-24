@@ -3,7 +3,7 @@ using Dto.Hook;
 
 namespace Lesson.Services;
 
-public interface IRepositoryService<T> where T : IDto
+public interface IRepository<T> where T : IDto
 {
     Task<T?> GetByIdAsync(Guid id);
     Task<IEnumerable<T>> GetByIdsAsync(IEnumerable<Guid> ids);

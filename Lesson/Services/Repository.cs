@@ -6,16 +6,16 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Lesson.Services;
 
-public abstract class RepositoryService<TModel, TDto>(
+public abstract class Repository<TModel, TDto>(
     ILogger logger,
     DbContext context,
     IMapper<TDto, TModel> modelMapper,
     IMapper<TModel, TDto> dtoMapper
-    ) : IRepositoryService<TDto>
+    ) : IRepository<TDto>
     where TModel : class, IKeyable
     where TDto : IDto
 {
-    private DbSet<TModel> Set => context.Set<TModel>();
+    protected DbSet<TModel> Set => context.Set<TModel>();
 
     public async Task<TDto?> GetByIdAsync(Guid id)
     {
@@ -47,9 +47,8 @@ public abstract class RepositoryService<TModel, TDto>(
         TModel model = modelMapper.Convert(dto);
 
         model.ComputeId();
-        
-        await Set.AddAsync(model);
-        await context.SaveChangesAsync();
+
+        await Add(model);
 
         return dtoMapper.Convert(model);
     }
@@ -59,11 +58,28 @@ public abstract class RepositoryService<TModel, TDto>(
         List<TModel> models = dtos.Select(modelMapper.Convert).ToList();
 
         models.ForEach(e => e.ComputeId());
-        
-        await Set.AddRangeAsync(models);
-        await context.SaveChangesAsync();
+
+        await Add(models);
 
         return models.Select(dtoMapper.Convert).ToList();
+    }
+    
+    protected virtual async Task Add(TModel model)
+    {
+        await Set.AddAsync(model);
+        await Save();
+    }
+
+
+    protected virtual async Task Add(List<TModel> models)
+    {
+        await Set.AddRangeAsync(models);
+        await Save();
+    }
+
+    protected virtual async Task Save()
+    {
+        await context.SaveChangesAsync();
     }
 
     public async Task<bool> DeleteAsync(Guid id)

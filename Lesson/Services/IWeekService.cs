@@ -2,4 +2,6 @@ using Dto.Timetable;
 
 namespace Lesson.Services;
 
-public interface IWeekService : IRepositoryService<WeekDto>;
+public interface IWeekService : IRepository<WeekDto>
+{
+}

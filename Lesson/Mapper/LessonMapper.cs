@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Linq;
 using System.Text.Json;
 using Dto.Converters;
 using Dto.Timetable;
@@ -44,7 +45,9 @@ public class LessonMapper
             ShortName = dto.ShortName,
             Index = dto.Index,
             OrdinalNumber = dto.OrdinalNumber,
-            Moodle = !string.IsNullOrWhiteSpace(dto.Moodle) ? Moodle.FromArray(dto.Moodle).ToArray() : null,
+            Moodle = dto.Moodle is { Length: > 0 }
+                ? dto.Moodle.Select(Model.Lesson.Moodle.From).ToArray()
+                : null,
             TeacherId = dto.TeacherId,
             TeacherSurname = dto.TeacherSurname,
             TeacherName = dto.TeacherName,
@@ -74,7 +77,7 @@ public class LessonMapper
         ShortName = model.ShortName,
         Index = model.Index,
         OrdinalNumber = model.OrdinalNumber,
-        Moodle = Moodle.ToString(model.Moodle),
+        Moodle = model.Moodle?.Select(m => m.ToDto()).ToArray(),
         TeacherId = model.TeacherId,
         TeacherSurname = model.TeacherSurname,
         TeacherName = model.TeacherName,

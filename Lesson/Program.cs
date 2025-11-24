@@ -77,9 +77,9 @@ services.AddScoped<IMapper<WeekModel, WeekDto>, WeekMapper>();
 
 services.AddScoped<ILessonService, LessonService>();
 services.AddScoped<IGroupService, GroupService>();
-services.AddScoped<ITeacherService, TeacherService>(); 
-services.AddScoped<IRoomService, RoomService>(); 
-services.AddScoped<IWeekService, WeekService>(); 
+services.AddScoped<ITeacherService, TeacherService>();
+services.AddScoped<IRoomService, RoomService>();
+services.AddScoped<IWeekService, WeekService>();
 
 var app = builder.Build();
     

@@ -7,7 +7,7 @@ namespace Lesson.Controllers;
 [ApiController]
 [Route("[controller]")]
 [Produces("application/json")]
-public class RoomController(IRoomService service) : ControllerBase
+public class RoomController(IRoomService repository) : ControllerBase
 {
     /// <summary>
     /// Get all rooms or a subset by ids
@@ -19,11 +19,11 @@ public class RoomController(IRoomService service) : ControllerBase
 
         if (ids == null || !ids.Any())
         {
-            rooms = await service.GetAllAsync();
+            rooms = await repository.GetAllAsync();
         }
         else
         {
-            rooms = await service.GetByIdsAsync(ids);
+            rooms = await repository.GetByIdsAsync(ids);
         }
 
         return Ok(rooms);
@@ -38,7 +38,7 @@ public class RoomController(IRoomService service) : ControllerBase
         if (dtos == null || !dtos.Any())
             return BadRequest("No rooms provided.");
 
-        var created = await service.CreateBulkAsync(dtos);
+        var created = await repository.CreateBulkAsync(dtos);
 
         if (!created.Any())
             return BadRequest("No rooms were created.");
@@ -55,7 +55,7 @@ public class RoomController(IRoomService service) : ControllerBase
         if (ids == null || !ids.Any())
             return BadRequest("No IDs provided.");
 
-        var deletedCount = await service.DeleteBulkAsync(ids);
+        var deletedCount = await repository.DeleteBulkAsync(ids);
 
         if (deletedCount == 0)
             return NotFound("No rooms were found to delete.");

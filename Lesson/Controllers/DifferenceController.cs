@@ -48,7 +48,7 @@ public class DifferenceController(
         return await UpdateAsync(weekService, difference);
     }
 
-    private async Task<IActionResult> UpdateAsync<T>(IRepositoryService<T> service, DifferenceList<T>? difference) 
+    private async Task<IActionResult> UpdateAsync<T>(IRepository<T> service, DifferenceList<T>? difference) 
         where T : IDto
     {
         if (difference == null)

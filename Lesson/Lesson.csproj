@@ -9,7 +9,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <PackageReference Include="Dto" Version="1.0.2" />
+      <PackageReference Include="Dto" Version="1.0.3" />
       <PackageReference Include="Hash" Version="1.0.1" />
       <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.8" />
       <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.8">
@@ -23,11 +23,11 @@
     </ItemGroup>
 
     <ItemGroup>
-      <None Remove="appsettings.json" />
+      <Content Remove="appsettings.json" />
       <Content Include="appsettings.json">
         <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       </Content>
-      <None Remove="appsettings.secrets.json" />
+      <Content Remove="appsettings.secrets.json" />
     </ItemGroup>
 
     <ItemGroup>

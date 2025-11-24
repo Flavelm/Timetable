@@ -6,7 +6,7 @@ namespace Lesson.Controllers;
 
 [ApiController]
 [Route("[controller]")]
-public class WeekController(IWeekService service) : ControllerBase
+public class WeekController(IWeekService repository) : ControllerBase
 {
     /// <summary>
     /// Bulk insert a set of weeks
@@ -22,7 +22,7 @@ public class WeekController(IWeekService service) : ControllerBase
         {
             try
             {
-                var created = await service.CreateAsync(dto);
+                var created = await repository.CreateAsync(dto);
                 resultList.Add(created);
             }
             catch (Exception ex)
@@ -52,7 +52,7 @@ public class WeekController(IWeekService service) : ControllerBase
                 var results = new List<WeekDto>();
                 foreach (var id in ids)
                 {
-                    var week = await service.GetByIdAsync(id);
+                    var week = await repository.GetByIdAsync(id);
                     if (week != null) results.Add(week);
                 }
 
@@ -60,7 +60,7 @@ public class WeekController(IWeekService service) : ControllerBase
             }
             else
             {
-                weeks = await service.GetAllAsync();
+                weeks = await repository.GetAllAsync();
             }
 
             return weeks.Any() ? Ok(weeks) : NotFound("No elements found.");
@@ -86,7 +86,7 @@ public class WeekController(IWeekService service) : ControllerBase
         {
             try
             {
-                var deleted = await service.DeleteAsync(id);
+                var deleted = await repository.DeleteAsync(id);
                 if (deleted) anyDeleted = true;
             }
             catch (Exception ex)

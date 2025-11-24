@@ -8,7 +8,7 @@ namespace Lesson.Controllers;
 [ApiController]
 [Route("[controller]")]
 [Produces("application/json")]
-public class TeacherController(ITeacherService service) : ControllerBase
+public class TeacherController(ITeacherService repository) : ControllerBase
 {
     /// <summary>
     /// Bulk insert teachers
@@ -19,7 +19,7 @@ public class TeacherController(ITeacherService service) : ControllerBase
         if (dtos is null || !dtos.Any())
             return BadRequest("Request body is empty.");
 
-        var created = await service.CreateAsync(dtos);
+        var created = await repository.CreateBulkAsync(dtos);
 
         if (!created.Any())
             return Problem("No teachers were created.", statusCode: StatusCodes.Status500InternalServerError);
@@ -33,7 +33,16 @@ public class TeacherController(ITeacherService service) : ControllerBase
     [HttpGet]
     public async Task<IActionResult> Get([FromQuery(Name = "id")] IEnumerable<Guid>? ids)
     {
-        var teachers = await service.GetAsync(ids);
+        IEnumerable<TeacherDto> teachers;
+
+        if (ids is null || !ids.Any())
+        {
+            teachers = await repository.GetAllAsync();
+        }
+        else
+        {
+            teachers = await repository.GetByIdsAsync(ids);
+        }
 
         if (!teachers.Any())
             return NotFound("No teachers found.");
@@ -50,9 +59,9 @@ public class TeacherController(ITeacherService service) : ControllerBase
         if (ids is null || !ids.Any())
             return BadRequest("Ids are required for bulk delete.");
 
-        var deleted = await service.DeleteAsync(ids);
+        var deletedCount = await repository.DeleteBulkAsync(ids);
 
-        if (!deleted)
+        if (deletedCount == 0)
             return NotFound("No teachers were deleted.");
 
         return NoContent();
