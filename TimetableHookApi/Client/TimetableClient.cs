@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
-using TimetableDto.Hook;
+using Dto.Converters;
 using TimetableHookApi.Client.Filter;
 using TimetableHookApi.Models.Timetable;
 using TimetableHookApi.Services;

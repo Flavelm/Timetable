@@ -1,4 +1,5 @@
 using TimetableHookApi.Client.Filter;
+using TimetableHookApi.Models.Abstracts;
 using TimetableHookApi.Models.ChangeTracker;
 
 namespace TimetableHookApi.Services.ChangeTracker;
@@ -7,7 +8,7 @@ public class ChangeTrackerFactory(IFilterPersistent cache, IServiceProvider serv
 {
     private readonly Dictionary<Type, object> _typed = new();
     
-    public ValueTask<IChangeTracker<T>> CreateAsync<T>(params IClientFilter[] filters) where T : IEquatable<T>
+    public ValueTask<IChangeTracker<T>> CreateAsync<T>(params IClientFilter[] filters) where T : IEquatable<T>, IDtoTransformable
     {
         Type tType = typeof(T);
         lock (_typed)

@@ -1,11 +1,6 @@
-using System;
-using System.Collections.Generic;
 using System.Net;
-using System.Net.Http;
 using System.Net.Http.Json;
-using System.Threading;
-using System.Threading.Tasks;
-using TimetableDto.Timetable;
+using Dto.Source;
 
 namespace TimetableTelegramBot.Client;
 
@@ -21,9 +16,9 @@ public class BackendClient(HttpClient client)
         return await httpResponse.Content.ReadFromJsonAsync<T>(cancellationToken: cancellationToken);
     }
     
-    public async Task<List<TimetableLessonDto>?> ReceiveTimetable(CancellationToken cancellationToken)
+    public async Task<List<LessonDto>?> ReceiveTimetable(CancellationToken cancellationToken)
     {
-        return await ReceiveAsync<List<TimetableLessonDto>>("timetable", cancellationToken);
+        return await ReceiveAsync<List<LessonDto>>("timetable", cancellationToken);
     }
     
     public async Task<List<GroupDto>?> ReceiveGroups(CancellationToken cancellationToken)

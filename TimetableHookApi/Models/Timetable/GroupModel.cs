@@ -1,5 +1,5 @@
 using System.Text.Json.Serialization;
-using TimetableDto.Timetable;
+using Dto.Source;
 using TimetableHookApi.DtoMapping;
 using TimetableHookApi.Models.Abstracts;
 

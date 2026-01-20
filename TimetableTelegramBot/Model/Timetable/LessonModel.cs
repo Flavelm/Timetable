@@ -1,17 +1,17 @@
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using TimetableDto.Timetable;
+using Dto.Timetable;
+using Hash;
 using TimetableTelegramBot.Services;
 
 namespace TimetableTelegramBot.Model.Timetable;
 
 [Table("Lessons")]
-public class LessonModel : IDtoTransformable<TimetableLessonDto>, IEquatable<LessonModel>, IBinaryTransformable
+public class LessonModel : IDtoTransformable<LessonDto>, IEquatable<LessonModel>
 {
     [JsonIgnore] public Guid Id { get; private set; } //NOT RANDOM!!! Depends on the values in the model!
-    public int DtoId { get; private init; } 
+    public int DtoId { get; private init; }
     public DateOnly Date { get; private init; }
     public int GroupId { get; private init; }
     public int Subgroup { get; private init; }
@@ -27,19 +27,23 @@ public class LessonModel : IDtoTransformable<TimetableLessonDto>, IEquatable<Les
     public ICollection<MoodleModel>? Moodle { get; private init; }
     public int? TeacherId { get; private init; }
     public string? TeacherSurname { get; private init; }
-    public string? TeacherName { get; private init; } 
+    public string? TeacherName { get; private init; }
     public string? TeacherSecondname { get; private init; }
     public string? Note { get; private init; }
     public LessonTimeModel? Time { get; private set; }
     
+    public LessonModel()
+    {
+    }
+
     public async Task UseTime(ILessonTimeService timeService)
     {
         Time = await timeService.GetTime(this);
     }
 
-    public TimetableLessonDto ToDto()
+    public LessonDto ToDto()
     {
-        var dto = new TimetableLessonDto
+        return new LessonDto
         {
             Id = DtoId,
             Date = Date.ToString("yyyy-MM-dd"),
@@ -54,18 +58,16 @@ public class LessonModel : IDtoTransformable<TimetableLessonDto>, IEquatable<Les
             ShortName = ShortName,
             Index = Index,
             OrdinalNumber = OrdinalNumber,
-            Moodle = MoodleModel.ToString(Moodle),
+            Moodle = Moodle?.Select(m => m.ToDto()).ToArray(),
             TeacherId = TeacherId,
             TeacherSurname = TeacherSurname,
             TeacherName = TeacherName,
             TeacherSecondname = TeacherSecondname,
             Note = Note
         };
-        
-        return dto;
     }
 
-    public static LessonModel From(TimetableLessonDto dto)
+    public static LessonModel From(LessonDto dto)
     {
         var model = new LessonModel
         {
@@ -82,34 +84,37 @@ public class LessonModel : IDtoTransformable<TimetableLessonDto>, IEquatable<Les
             ShortName = dto.ShortName,
             Index = dto.Index,
             OrdinalNumber = dto.OrdinalNumber,
-            Moodle = !string.IsNullOrWhiteSpace(dto.Moodle) ? MoodleModel.FromArray(dto.Moodle).ToArray() : null,
+            Moodle = dto.Moodle is { Length: > 0 } ? dto.Moodle.Select(MoodleModel.From).ToArray() : null,
             TeacherId = dto.TeacherId,
             TeacherSurname = dto.TeacherSurname,
             TeacherName = dto.TeacherName,
             TeacherSecondname = dto.TeacherSecondname,
-            Note = dto.Note
+            Note = dto.Note,
+            Time = dto.LessonTime is null ? null : new LessonTimeModel(dto.LessonTime.Start, dto.LessonTime.End)
         };
-        
-        model.Id = model.ComputeId();
+
+        model.Id = ComputeLessonId(dto);
 
         return model;
     }
-    
+
     public static LessonModel From(string? dto)
     {
         if (dto == null)
             throw new ArgumentException("Not valid lesson dto", nameof(dto));
-        TimetableLessonDto? realDto;
+        LessonDto? realDto;
         try
         {
-            realDto = JsonSerializer.Deserialize<TimetableLessonDto>(dto);
+            realDto = JsonSerializer.Deserialize<LessonDto>(dto);
         }
         catch (JsonException exception)
         {
             throw new AggregateException(new FormatException($"Invalid lesson format: {dto}"), exception);
         }
+
         if (realDto == null)
             throw new ArgumentException("Not valid lesson dto", nameof(dto));
+
         return From(realDto);
     }
 
@@ -168,28 +173,38 @@ public class LessonModel : IDtoTransformable<TimetableLessonDto>, IEquatable<Les
         hashCode.Add(TeacherSecondname);
         hashCode.Add(Note);
         return hashCode.ToHashCode();
-    }    
+    }
 
-    public void WriteTo(BinaryWriter writer)
+    private static Guid ComputeLessonId(LessonDto dto)
     {
-        writer.Write(DtoId);
-        if (RoomId != null) writer.Write(Date.ToString("d", CultureInfo.InvariantCulture));
-        writer.Write(GroupId);
-        writer.Write(Subgroup);
-        writer.Write(GroupName);
-        writer.Write(GroupStudyForm);
-        if (RoomId != null) writer.Write(RoomId.Value);
-        if (RoomName != null) writer.Write(RoomName);
-        writer.Write(SubjectId);
-        writer.Write(SubjectName);
-        writer.Write(ShortName);
-        writer.Write(Index);
-        writer.Write(OrdinalNumber);
-        if (Moodle != null) Moodle.ToList().ForEach(e => e.WriteTo(writer));
-        if (TeacherId != null) writer.Write(TeacherId.Value);
-        if (TeacherSurname != null) writer.Write(TeacherSurname);
-        if (TeacherName != null) writer.Write(TeacherName);
-        if (TeacherSecondname != null) writer.Write(TeacherSecondname);
-        if (Note != null) writer.Write(Note);
+        return new Lesson(dto).ComputeKey();
+    }
+
+    // Добавьте этот защищённый конструктор копирования.
+    protected LessonModel(LessonModel source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+
+        Id = source.Id;
+        DtoId = source.DtoId;
+        Date = source.Date;
+        GroupId = source.GroupId;
+        Subgroup = source.Subgroup;
+        GroupName = source.GroupName;
+        GroupStudyForm = source.GroupStudyForm;
+        RoomId = source.RoomId;
+        RoomName = source.RoomName;
+        SubjectId = source.SubjectId;
+        SubjectName = source.SubjectName;
+        ShortName = source.ShortName;
+        Index = source.Index;
+        OrdinalNumber = source.OrdinalNumber;
+        Moodle = source.Moodle?.ToArray();
+        TeacherId = source.TeacherId;
+        TeacherSurname = source.TeacherSurname;
+        TeacherName = source.TeacherName;
+        TeacherSecondname = source.TeacherSecondname;
+        Note = source.Note;
+        Time = source.Time is null ? null : new LessonTimeModel(source.Time.Value);
     }
 }

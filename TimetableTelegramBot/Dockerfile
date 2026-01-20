@@ -6,7 +6,6 @@ FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 COPY ["TimetableTelegramBot/TimetableTelegramBot.csproj", "TimetableTelegramBot/"]
-COPY ["TimetableDto/TimetableDto.csproj", "TimetableDto/"]
 RUN dotnet restore "TimetableTelegramBot/TimetableTelegramBot.csproj"
 COPY . .
 WORKDIR "/src/TimetableTelegramBot"

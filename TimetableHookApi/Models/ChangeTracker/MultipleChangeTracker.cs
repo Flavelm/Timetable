@@ -1,8 +1,9 @@
 using TimetableHookApi.Client.Filter;
+using TimetableHookApi.Models.Abstracts;
 
 namespace TimetableHookApi.Models.ChangeTracker;
 
-public class MultipleChangeTracker<T> : IChangeTracker<T> where T : IEquatable<T>
+public class MultipleChangeTracker<T> : IChangeTracker<T> where T : IEquatable<T>, IDtoTransformable
 {
     private readonly Mutex _mutex = new();
 

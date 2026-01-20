@@ -13,6 +13,10 @@ public readonly struct LessonTimeModel
         Start = start;
         End = end;
     }
+    
+    public LessonTimeModel(LessonTimeModel other) : this(other.Start, other.End)
+    {
+    }
 
     public TimeOnly Start { get; }
     public TimeOnly End { get; }

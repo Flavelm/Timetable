@@ -3,7 +3,7 @@ using System.Collections.ObjectModel;
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using TimetableDto.Timetable;
+using Dto.Timetable;
 using TimetableHookApi.Client.Filter;
 using TimetableHookApi.Models.Abstracts;
 using TimetableHookApi.Models.ChangeTracker;
@@ -24,11 +24,11 @@ public static class ModelMapper
         Types = new Dictionary<Type, Type>
         {
             { typeof(GroupModel), typeof(GroupDto) },
-            { typeof(LessonModel), typeof(TimetableLessonDto) },
+            { typeof(LessonModel), typeof(LessonDto) },
             { typeof(TeacherModel), typeof(TeacherDto) },
             { typeof(RoomModel), typeof(RoomDto) },
             { typeof(WeekModel), typeof(WeekDto) },
-            { typeof(DifferenceList<>), typeof(TimetableDto.Hook.DifferenceList<>) },
+            { typeof(DifferenceList<>), typeof(Dto.Hook.DifferenceList<>) },
             { typeof(TimetableClientFilter), typeof(TimetableClientFilter) }
         }.AsReadOnly();
         

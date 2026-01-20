@@ -6,10 +6,11 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Dto.Converters;
 using Telegram.Bot;
 using Telegram.Bot.Exceptions;
-using TimetableDto.Hook;
-using TimetableDto.Timetable;
+using Dto.Hook;
+using Dto.Timetable;
 using TimetableTelegramBot.Contexts;
 using TimetableTelegramBot.Model;
 using TimetableTelegramBot.Options;
@@ -27,30 +28,29 @@ public class TelegramUserNotifier(
     IServiceScopeFactory scopeFactory
     ) : IExceptionReport
 {
-    public async Task NotifyAboutUpdateAsync(IUpdate update)
+public async Task NotifyAboutUpdateAsync(object update, DtoType updateType)
+{
+    DifferenceList<ITimetableDto> dlist;
+    switch (update)
     {
-        DifferenceList<ITimetableDto> dlist;
-
-        switch (update)
-        {
-            case DifferenceList<TimetableLessonDto> { Type: DtoType.Timetable } differenceList:
-                dlist = differenceList.Cast<ITimetableDto>();
-                break;
-            case DifferenceList<GroupDto> { Type: DtoType.Group } differenceList:
-                dlist = differenceList.Cast<ITimetableDto>();
-                break;
-            case DifferenceList<TeacherDto> { Type: DtoType.Teacher } differenceList:
-                dlist = differenceList.Cast<ITimetableDto>();
-                break;
-            case DifferenceList<RoomDto> { Type: DtoType.Room } differenceList:
-                dlist = differenceList.Cast<ITimetableDto>();
-                break;
-            case DifferenceList<WeekDto> { Type: DtoType.Week } differenceList:
-                dlist = differenceList.Cast<ITimetableDto>();
-                break;
-            default:
-                throw new NotSupportedException("Unsupported type of IUpdate");
-        }
+        case DifferenceList<LessonDto> differenceList:
+            dlist = differenceList.Cast<ITimetableDto>();
+            break;
+        case DifferenceList<GroupDto> differenceList:
+            dlist = differenceList.Cast<ITimetableDto>();
+            break;
+        case DifferenceList<TeacherDto> differenceList:
+            dlist = differenceList.Cast<ITimetableDto>();
+            break;
+        case DifferenceList<RoomDto> differenceList:
+            dlist = differenceList.Cast<ITimetableDto>();
+            break;
+        case DifferenceList<WeekDto> differenceList:
+            dlist = differenceList.Cast<ITimetableDto>();
+            break;
+        default:
+            throw new NotSupportedException("Unsupported update payload");
+    }
         
         if (dlist is  { Added.Count: <= 0, Removed.Count: <= 0 })
         {
@@ -91,12 +91,7 @@ public class TelegramUserNotifier(
                 if (updates.TryGetValue(profile.ProfileId, out var differenceList))
                     userDifferenceList = differenceList;
                 else
-                    updates[profile.ProfileId] = userDifferenceList = new DifferenceList<ITimetableDto>
-                    {
-                        Type = dlist.Type,
-                        Added = [],
-                        Removed = []
-                    };
+                    updates[profile.ProfileId] = userDifferenceList = new DifferenceList<ITimetableDto>();
                 foreach (var filter in userSettings.EventFilter)
                 {
                     userDifferenceList.Added.AddRange(dlist.Added.Where(filter.Filter));
@@ -125,13 +120,14 @@ public class TelegramUserNotifier(
 
             users.Add(userRelatedUpdate.Key);
             
-            switch (userRelatedUpdate.Value)
+            switch (updateType)
             {
-                case { Type: DtoType.Timetable } differenceList:
-                    List<TimetableLessonDto> added = differenceList.Cast<TimetableLessonDto>().Added;
-                    List<TimetableLessonDto> removed = differenceList.Cast<TimetableLessonDto>().Removed;
+                case DtoType.Lesson:
+                    DifferenceList<LessonDto> differenceList = userRelatedUpdate.Value.Cast<LessonDto>();
+                    List<LessonDto> added = differenceList.Added;
+                    List<LessonDto> removed = differenceList.Removed;
                     //<From To>
-                    Dictionary<TimetableLessonDto, TimetableLessonDto?> replaced = added
+                    Dictionary<LessonDto, LessonDto?> replaced = added
                             .Select(AsKeyValuePair)
                             .Where(e => e.Value != default)
                             .ToDictionary(e => e.Key, e => e.Value);
@@ -145,7 +141,7 @@ public class TelegramUserNotifier(
                             DateOnly.ParseExact(e.Date, "O", CultureInfo.InvariantCulture))
                         .Aggregate((current, next) => next > current ? next : current);
 
-                    List<TimetableLessonDto> merge = added.Concat(removed).ToList();
+                    List<LessonDto> merge = added.Concat(removed).ToList();
                     
                     foreach (var currentDate in GetDates(minDate, maxDate))
                     {
@@ -193,18 +189,16 @@ public class TelegramUserNotifier(
                     
                     break;
                 
-                    KeyValuePair<TimetableLessonDto, TimetableLessonDto?> AsKeyValuePair(TimetableLessonDto e)
+                    KeyValuePair<LessonDto, LessonDto?> AsKeyValuePair(LessonDto e)
                     {
-                        return new KeyValuePair<TimetableLessonDto, TimetableLessonDto?>(e, removed.FirstOrDefault(i =>
+                        return new KeyValuePair<LessonDto, LessonDto?>(e, removed.FirstOrDefault(i =>
                             i.GroupName == e.GroupName
                             && i.OrdinalNumber == e.OrdinalNumber
                             && i.Date == e.Date));
                     }
-                case { Type: not DtoType.Timetable } differenceList:
+                default:
                     //TODO
                     break;
-                default:
-                    throw new NotSupportedException("Unsupported type of IUpdate");
             }
 
             text.AppendLine(messages.Value.Broadcast.NotificationFooter);
@@ -220,11 +214,7 @@ public class TelegramUserNotifier(
                 IConfigurationSection section = configuration.GetSection("Model:Format:ExceptionModel");
                 
                 var formatter = new ModelFormatter(configuration);
-                string messageModel =
-                    formatter.BuildModel(
-                        new ExceptionModel(exception0),
-                        section.Get<ModelFormatOptions>()!
-                    );
+                string messageModel = formatter.BuildModel(new ExceptionModel(exception0));
 
                 if (exception0 is ApiRequestException requestEx
                     && (requestEx.Message.Contains("bot was blocked by the user")
@@ -294,10 +284,7 @@ public class TelegramUserNotifier(
         {
             var formatter = new ModelFormatter(configuration);
             string messageModel =
-                formatter.BuildModel(
-                    new ExceptionModel(exception),
-                    section.Get<ModelFormatOptions>()!
-                );
+                formatter.BuildModel(new ExceptionModel(exception));
             task = NotifyAdminsAsync(messageModel);
         }
         else

@@ -1,5 +1,6 @@
 using System.Text;
-using TimetableDto.Hook;
+using Dto.Converters;
+using Dto.Hook;
 using TimetableHookApi.DtoMapping;
 using TimetableHookApi.Models.Abstracts;
 
@@ -54,8 +55,8 @@ public class MetaClientFilter : IClientFilter, IDtoTransformable, IEquatable<Met
 
     public static MetaClientFilter By(DtoType type)
     {
-        if (type == DtoType.Timetable)
-            throw new ArgumentException($"For Timetable use {nameof(TimetableClientFilter)}", nameof(type));
+        if (type == DtoType.Lesson)
+            throw new ArgumentException($"For Lesson use {nameof(TimetableClientFilter)}", nameof(type));
         return new MetaClientFilter(type);
     }
 
@@ -79,6 +80,6 @@ public class MetaClientFilter : IClientFilter, IDtoTransformable, IEquatable<Met
 
     public object ToDirectDto() => new MetaFilterDto
     {
-        Type = Type
+        FilterType = Type
     };
 }

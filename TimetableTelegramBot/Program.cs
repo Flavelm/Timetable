@@ -61,20 +61,12 @@ services.AddDbContext<UserContext>(opt =>
     opt.UseNpgsql(builder.Configuration.GetConnectionString("Npgsql"));
 });
 
-services.AddDbContext<LessonContext>(opt =>
-{
-    opt.UseNpgsql(builder.Configuration.GetConnectionString("Npgsql"));
-    if (builder.Environment.IsDevelopment())
-        opt.EnableSensitiveDataLogging();
-});
-
 /*if (builder.Configuration.GetConnectionString("Redis") is {} conStr)
     services.AddStackExchangeRedisCache(opt => opt.Configuration = conStr);
 else
     services.AddDistributedMemoryCache();*/
 
-services.AddTransient<LessonMessageBuilder>()
-        .AddTransient<ModelFormatter>();
+services.AddTransient<ModelFormatter>();
 
 services.AddTransient<IExceptionReport, TelegramUserNotifier>(sp => sp.GetRequiredService<TelegramUserNotifier>())
         .AddSingleton<ILessonCache, BackendCache>()
@@ -94,35 +86,13 @@ services.AddTransient<TelegramUserNotifier>()
 services.AddHttpClient<BackendClient>(opt =>
 {
     opt.BaseAddress = new Uri(builder.Configuration["Secret:Backend"] ?? throw new ArgumentException("Backend address is required"));
+    opt.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("TimetableBot", "0.1"));
     opt.DefaultRequestHeaders.Add("ApiKey", builder.Configuration["Secret:BackendSecret"]);
 });
 
 services.AddHttpClient<TimeClient>(client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["Secret:Time"] ?? throw new ArgumentException("Time Uri is required"));
-});
-
-services.AddHttpClient<TimetableClient>(opt =>
-{
-    opt.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("TimetableBot", "0.1"));
-}).ConfigurePrimaryHttpMessageHandler(opt =>
-{
-    TimetableClientOptions? options = opt.GetRequiredService<IOptions<SecretOptions>>().Value.TimetableClientOptions;
-    WebProxy? proxy = null;
-    if (options is { Proxy: not null })
-        proxy = new WebProxy(new Uri(options.Proxy));
-    else 
-        logger.LogWarning("Proxy for timetable not set");
-    if (proxy is { Address.UserInfo.Length: > 0 })
-    {
-        var auth = proxy.Address.UserInfo.Split(":");
-        proxy.Credentials = new NetworkCredential(auth[0], auth[1]);
-    }
-    return new HttpClientHandler
-    {
-        UseProxy = proxy is { },
-        Proxy = proxy
-    };
 });
 
 services.AddAuthentication()
@@ -141,7 +111,6 @@ services.AddOptions<SecretOptions>().BindConfiguration("Secret");
 services.AddOptions<List<CommandTemplate>>().BindConfiguration("CommandTemplates");
 services.AddOptions<Messages>().BindConfiguration("Messages");
 services.AddOptions<TimeModelOptions>().BindConfiguration("Model:Time");
-services.AddOptions<FormatOptions>().BindConfiguration("Model:Format");
 
 services.AddOptions<TimetableCommandMessages>().BindConfiguration("Messages:Commands:Timetable");
 services.AddOptions<SubscribeCommandMessages>().BindConfiguration("Messages:Commands:Subscribe");

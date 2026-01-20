@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Text.Json.Serialization;
-using TimetableDto.Timetable;
+using Dto.Source;
 using TimetableHookApi.DtoMapping;
 using TimetableHookApi.Models.Abstracts;
 
@@ -16,7 +16,7 @@ public class WeekModel : ITimetableModel, IDtoTransformable, IEquatable<WeekMode
 
     public object ToDirectDto() => ToTypedDto();
 
-    public WeekDto ToTypedDto() =>  new()
+    public WeekDto ToTypedDto() => new()
     {
         StartWeek = StartWeek.ToString("yyyy-MM-dd"),
         EndWeek = EndWeek.ToString("yyyy-MM-dd")

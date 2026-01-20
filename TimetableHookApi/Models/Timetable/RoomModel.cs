@@ -1,5 +1,5 @@
 using System.Text.Json.Serialization;
-using TimetableDto.Timetable;
+using Dto.Source;
 using TimetableHookApi.DtoMapping;
 using TimetableHookApi.Models.Abstracts;
 
@@ -13,7 +13,7 @@ public class RoomModel : ITimetableModel, IDtoTransformable, IEquatable<RoomMode
     public int DtoId { get; init; }
     public string Name { get; init; }
     public int? Capacity { get; init; }
-    public object? Note { get; init; }
+    public string? Note { get; init; }
     
     public object ToDirectDto() => new RoomDto
     {

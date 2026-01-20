@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
-using TimetableDto.Hook;
-using TimetableDto.Timetable;
+using Dto.Converters;
+using Dto.Hook;
+using Dto.Timetable;
 
 namespace TimetableTelegramBot.Model.Filter;
 

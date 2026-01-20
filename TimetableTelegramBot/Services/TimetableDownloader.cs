@@ -1,7 +1,8 @@
 using System.Collections.ObjectModel;
+using Dto.Converters;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using TimetableDto.Timetable;
+using Dto.Timetable;
 using TimetableTelegramBot.Client;
 using TimetableTelegramBot.Telegram;
 
@@ -12,7 +13,7 @@ public class TimetableDownloader(ILogger<TimetableDownloader> logger, TelegramUs
     private readonly object _lock = new();
     private DateTime _lastReceiveTime = DateTime.UnixEpoch;
 
-    public event EventHandler<ReadOnlyCollection<ITimetableDto>>? Received;
+    public event EventHandler<ReadOnlyCollection<IDto>>? Received;
 
     public async Task DownloadAsync(CancellationToken cancellationToken)
     {
@@ -27,12 +28,13 @@ public class TimetableDownloader(ILogger<TimetableDownloader> logger, TelegramUs
         
         try
         {
-            List<ITimetableDto> dtos =
+            List<IDto> dtos =
             [
                 ..(await client.ReceiveTimetable(cancellationToken))!,
                 ..(await client.ReceiveGroups(cancellationToken))!,
                 ..(await client.ReceiveTeachers(cancellationToken))!,
-                ..(await client.ReceiveRooms(cancellationToken))!
+                ..(await client.ReceiveRooms(cancellationToken))!,
+                ..(await client.ReceiveWeeks(cancellationToken))!
             ];
             
             try

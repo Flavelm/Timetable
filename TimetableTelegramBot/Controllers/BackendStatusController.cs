@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using Telegram.Bot;
-using TimetableDto.Backend;
+using Dto.Backend;
 using TimetableTelegramBot.Options;
 using TimetableTelegramBot.Telegram;
 

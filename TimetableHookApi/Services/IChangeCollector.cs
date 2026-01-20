@@ -1,5 +1,5 @@
 using System.Collections.ObjectModel;
-using TimetableDto.Timetable;
+using Dto.Timetable;
 using TimetableHookApi.Client.Filter;
 using TimetableHookApi.Models.ChangeTracker;
 using TimetableHookApi.Models.Timetable;

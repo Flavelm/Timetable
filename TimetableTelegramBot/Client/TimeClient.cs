@@ -4,10 +4,8 @@ using System.Text.Json;
 using Dto.Timetable;
 using Hash;
 using Microsoft.Extensions.Logging;
-using TimetableDto.Timetable;
 using TimetableTelegramBot.Model.Timetable;
 using TimetableTelegramBot.Services;
-using MoodleDto = Dto.Timetable.MoodleDto;
 
 namespace TimetableTelegramBot.Client;
 
@@ -16,7 +14,7 @@ public class TimeClient(
     HttpClient client,
     IExceptionReport report)
 {
-    public async Task<LessonTimeModel?> PostTimeAsync(TimetableLessonDto dto)
+    public async Task<LessonTimeModel?> PostTimeAsync(LessonDto dto)
     {
         try
         {
@@ -34,13 +32,8 @@ public class TimeClient(
                 ShortName = dto.ShortName,
                 Index = dto.Index,
                 OrdinalNumber = dto.OrdinalNumber,
-                Moodle = dto.Moodle != null ? JsonSerializer.Deserialize<List<Dto.Source.MoodleDto>>(dto.Moodle)!.Select(e => new MoodleDto
-                {
-                    MoodleType = e.MoodleType,
-                    Url = e.Url,
-                    Date = e.Date,
-                    Time = e.Time
-                }).ToArray() : null,
+                Moodle = dto.Moodle,
+                LessonTime = dto.LessonTime,
                 TeacherId = dto.TeacherId,
                 TeacherSurname = dto.TeacherSurname,
                 TeacherName = dto.TeacherName,
@@ -105,7 +98,7 @@ public class TimeClient(
         logger.LogTrace("Lessons delete request code {}", response);
     }
     
-    public async Task DeleteTime(List<TimetableLessonDto> dtos)
+    public async Task DeleteTime(List<LessonDto> dtos)
     {
         List<Guid> ids = dtos.Select(dto =>
         {
@@ -123,16 +116,8 @@ public class TimeClient(
                 ShortName = dto.ShortName,
                 Index = dto.Index,
                 OrdinalNumber = dto.OrdinalNumber,
-                Moodle = dto.Moodle != null
-                    ? JsonSerializer.Deserialize<List<Dto.Source.MoodleDto>>(dto.Moodle)!.Select(moodleDto =>
-                        new MoodleDto
-                        {
-                            MoodleType = moodleDto.MoodleType,
-                            Url = moodleDto.Url,
-                            Date = moodleDto.Date,
-                            Time = moodleDto.Time
-                        }).ToArray()
-                    : null,
+                Moodle = dto.Moodle,
+                LessonTime = dto.LessonTime,
                 TeacherId = dto.TeacherId,
                 TeacherSurname = dto.TeacherSurname,
                 TeacherName = dto.TeacherName,

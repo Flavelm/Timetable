@@ -1,4 +1,4 @@
-using TimetableDto.Backend;
+using Dto.Backend;
 
 namespace TimetableHookApi;
 

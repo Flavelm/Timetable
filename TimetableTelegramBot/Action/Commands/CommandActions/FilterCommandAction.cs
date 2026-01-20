@@ -1,12 +1,13 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using Dto.Converters;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Telegram.Bot;
-using TimetableDto.Hook;
-using TimetableDto.Timetable;
+using Dto.Hook;
+using Dto.Timetable;
 using TimetableTelegramBot.Contexts;
 using TimetableTelegramBot.Model;
 using TimetableTelegramBot.Model.Filter;

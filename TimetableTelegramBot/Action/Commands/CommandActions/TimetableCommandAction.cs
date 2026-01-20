@@ -1,6 +1,8 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Telegram.Bot;
 using Telegram.Bot.Types.ReplyMarkups;
@@ -15,12 +17,12 @@ namespace TimetableTelegramBot.Action.Commands.CommandActions;
 
 public class TimetableCommandAction(
     ITelegramBotClient tg, 
-    IServiceProvider serviceProvider,
     IConfiguration configuration,
     IOptions<TimetableCommandMessages> messages,
     IOptions<SubscribeCommandMessages> messages1,
     ILessonCache cache,
     ILessonTimeService timeService,
+    ModelFormatter formatter,
     [FromKeyedServices($"{nameof(TimetableCommandAction)}_command")] CommandInfo commandInfo
     ) : PlainTextCommandAction(tg)
 {
@@ -50,6 +52,8 @@ public class TimetableCommandAction(
         TimeSpan offset = TimeSpan.Zero;
         if (configuration.GetValue<TimeSpan?>("ServerTimeOffset") is { } o)
             serverOffset = o;
+
+        CultureInfo dateCulture = CultureInfo.GetCultureInfo("en-US");
         
         DateOnly neededDateWithoutOffset = DateOnly.FromDateTime(DateTimeOffset.UtcNow.Add(serverOffset).DateTime);
         
@@ -73,7 +77,8 @@ public class TimetableCommandAction(
             }
             else if (parsed.TryGetValue("date", out var dateStr))
             {
-                DateOnly.TryParse(dateStr, out neededDateWithoutOffset);
+                if (!DateOnly.TryParse(dateStr, dateCulture, out neededDateWithoutOffset))
+                    DateOnly.TryParse(dateStr, out neededDateWithoutOffset);
             }
             if (parsed.TryGetValue("offset", out var offsetStr))
             {
@@ -85,7 +90,7 @@ public class TimetableCommandAction(
         DateTimeOffset neededDateTimeOffsetWithoutOffset =
             neededDateWithoutOffset.ToDateTime(TimeOnly.FromDateTime(DateTimeOffset.UtcNow.Add(serverOffset).DateTime));
         
-        DateTimeOffset neededDateTimeOffset = neededDateTimeOffsetWithoutOffset.Add(offset); 
+        DateTimeOffset neededDateTimeOffset = neededDateTimeOffsetWithoutOffset.Add(offset);
         
         DateOnly neededDate = DateOnly.FromDateTime(neededDateTimeOffset.DateTime);
 
@@ -109,33 +114,37 @@ public class TimetableCommandAction(
             if (lessonModel.Time is null)
                 getTimes.Add(lessonModel.UseTime(timeService));
         
-        LessonMessageBuilder messageBuilder = serviceProvider.GetRequiredService<LessonMessageBuilder>();
-        messageBuilder.Date(neededDateTimeOffset.DateTime);
         LessonRole[] byRole = filters
             .OfType<FilterByRole>()
             .Select(e => e.Role)
+            .Distinct()
             .ToArray();
         
         foreach (var getTime in getTimes)
             await getTime;
-        if (neededDateLessons.Count > 0)
-            foreach (var lesson in neededDateLessons)
-                messageBuilder.Lesson(byRole, lesson);
-        else
-            messageBuilder.NoLessons();
+        LessonModel[] visionLessons = neededDateLessons.Count > 0
+            ? neededDateLessons.Select(lesson => LessonVisionModelFactory.Create(byRole, lesson)).ToArray()
+            : Array.Empty<LessonModel>();
 
-        ReplyText.Append(messageBuilder.Build());
+        LessonsDateModel lessonsDateModel = LessonsDateModel.From(
+            neededDate,
+            timeService.DayOfWeekName.TryGetValue(neededDateTimeOffset.DayOfWeek, out var name)
+                ? name
+                : neededDateTimeOffset.DayOfWeek.ToString(),
+            visionLessons);
+        
+        ReplyText.Append(formatter.BuildModel(lessonsDateModel));
 
         List<InlineKeyboardButton> firstLine = new();
         if (neededDate > earlyLimitDate)
             firstLine.Add(InlineKeyboardButton.WithCallbackData(messages.Value.ArrowLeft, 
-                $"{commandInfo.Name} date {neededDate.AddDays(-1).ToString("d")}"));
+                $"{commandInfo.Name} date {neededDate.AddDays(-1).ToString("d", dateCulture)}"));
         if (neededDate != DateOnly.FromDateTime(DateTimeOffset.UtcNow.Add(serverOffset).DateTime))
             firstLine.Add(InlineKeyboardButton.WithCallbackData(messages.Value.Today, 
                 commandInfo.Name));
         if (neededDate < laterLimitDate)
             firstLine.Add(InlineKeyboardButton.WithCallbackData(messages.Value.ArrowRight,
-                $"{commandInfo.Name} date {neededDate.AddDays(1).ToString("d")}"));
+                $"{commandInfo.Name} date {neededDate.AddDays(1).ToString("d", dateCulture)}"));
         Buttons.Add(firstLine);
         
         var daysOfWeek = _dayOfWeekName

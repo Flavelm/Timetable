@@ -3,8 +3,9 @@ using System.Collections.ObjectModel;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using TimetableDto.Hook;
-using TimetableDto.Timetable;
+using Dto.Converters;
+using Dto.Hook;
+using Dto.Source;
 using TimetableHookApi.Client.Filter;
 using TimetableHookApi.DtoMapping;
 using TimetableHookApi.Models.Abstracts;
@@ -27,7 +28,7 @@ public class TimetableModelConverter :  JsonConverter<ITimetableModel>
             typeof(RoomDto),
             typeof(MoodleDto),
             typeof(WeekDto),
-            typeof(TimetableLessonDto)
+            typeof(LessonDto)
         ];
 
         Types = dtos.Select(e => new InheritedType(e)).ToImmutableList();
@@ -35,7 +36,7 @@ public class TimetableModelConverter :  JsonConverter<ITimetableModel>
 
     public static Dictionary<Type, Type> CreateDtoToModel() => new()
     {
-        { typeof(TimetableLessonDto), typeof(LessonModel) },
+        { typeof(LessonDto), typeof(LessonModel) },
         { typeof(GroupDto), typeof(GroupModel) },
         { typeof(TeacherDto), typeof(TeacherModel) },
         { typeof(RoomDto), typeof(RoomModel) },
@@ -183,38 +184,28 @@ public class LessonModelConverter : ModelConverter<LessonModel>;
 public class TimetableClientFilterModelConverter : ModelConverter<TimetableClientFilter>;
 public class MetaClientFilterModelConverter : ModelConverter<MetaClientFilter>;
 
-public class DifferenceListConverter :  JsonConverter<IDifferenceList>
+public class DifferenceListConverter : JsonConverter<IDifferenceList>
 {
-    private static readonly ReadOnlyDictionary<DtoType, Type> DtoTypes = CreateDtoTypes().AsReadOnly();
-    
-    private static readonly ReadOnlyDictionary<Type, DtoType> DtoTypesReverse = CreateDtoTypes()
-        .ToDictionary(e => e.Value, e => e.Key)
-        .AsReadOnly();
-
-    private static Dictionary<DtoType, Type> CreateDtoTypes() => new()
+    private static readonly ReadOnlyDictionary<DtoType, Type> DtoTypes = new Dictionary<DtoType, Type>
     {
         { DtoType.Group, typeof(GroupModel) },
         { DtoType.Teacher, typeof(TeacherModel) },
         { DtoType.Room, typeof(RoomModel) },
         { DtoType.Week, typeof(WeekModel) },
-        { DtoType.Timetable, typeof(LessonModel) }
-    };
-    
-    private static readonly string AddedPropertyName = nameof(Models.ChangeTracker.DifferenceList<GroupModel>.Added); 
-    private static readonly string RemovedPropertyName = nameof(Models.ChangeTracker.DifferenceList<GroupModel>.Removed); 
-    
-    private static readonly string TypeName;
+        { DtoType.Lesson, typeof(LessonModel) }
+    }.AsReadOnly();
+
+    private static readonly string AddedPropertyName = nameof(Models.ChangeTracker.DifferenceList<GroupModel>.Added);
+    private static readonly string RemovedPropertyName = nameof(Models.ChangeTracker.DifferenceList<GroupModel>.Removed);
     private static readonly string RemovedName;
     private static readonly string AddedName;
 
     static DifferenceListConverter()
     {
-        Type ofDifference = typeof(TimetableDto.Hook.DifferenceList<object>);
-        string propType = nameof(TimetableDto.Hook.DifferenceList<object>.Type);
-        TypeName = GetJsonName(ofDifference.GetProperty(propType));
-        string propRemoved = nameof(TimetableDto.Hook.DifferenceList<object>.Removed);
+        Type ofDifference = typeof(Dto.Hook.DifferenceList<IDto>);
+        string propRemoved = nameof(Dto.Hook.DifferenceList<IDto>.Removed);
         RemovedName = GetJsonName(ofDifference.GetProperty(propRemoved));
-        string propAdded = nameof(TimetableDto.Hook.DifferenceList<object>.Added);
+        string propAdded = nameof(Dto.Hook.DifferenceList<IDto>.Added);
         AddedName = GetJsonName(ofDifference.GetProperty(propAdded));
     }
 
@@ -227,7 +218,7 @@ public class DifferenceListConverter :  JsonConverter<IDifferenceList>
                 return nameAttribute.Name;
         return member.Name;
     }
-    
+
     public override bool CanConvert(Type typeToConvert)
     {
         return typeToConvert.IsAssignableTo(typeof(IDifferenceList));
@@ -237,16 +228,15 @@ public class DifferenceListConverter :  JsonConverter<IDifferenceList>
     {
         using JsonDocument doc = JsonDocument.ParseValue(ref reader);
         var rootElement = doc.RootElement;
-        
-        var type = rootElement.GetProperty(TypeName).GetString();
-        if (!Enum.TryParse<DtoType>(type, true, out var dtoType)
-            || !DtoTypes.TryGetValue(dtoType, out var modelType))
-            throw new JsonException("Unknown difference type");
 
-        var arrType = typeof(IEnumerable<>).MakeGenericType(modelType);
-        
-        var removed = rootElement.GetProperty(RemovedName).Deserialize(arrType, options);
-        var added = rootElement.GetProperty(AddedName).Deserialize(arrType, options);
+        var dtoType = ResolveDtoType(rootElement.GetProperty(AddedName), rootElement.GetProperty(RemovedName));
+        if (!DtoTypes.TryGetValue(dtoType, out var modelType))
+            throw new JsonException("Unknown difference payload type");
+
+        var removed = rootElement.GetProperty(RemovedName)
+            .Deserialize(typeof(List<>).MakeGenericType(modelType), options);
+        var added = rootElement.GetProperty(AddedName)
+            .Deserialize(typeof(List<>).MakeGenericType(modelType), options);
 
         return (IDifferenceList?)Activator.CreateInstance(
             typeof(Models.ChangeTracker.DifferenceList<>).MakeGenericType(modelType), removed, added);
@@ -254,29 +244,39 @@ public class DifferenceListConverter :  JsonConverter<IDifferenceList>
 
     public override void Write(Utf8JsonWriter writer, IDifferenceList value, JsonSerializerOptions options)
     {
-        writer.WriteStartObject();
+        if (value is not IDtoTransformable transformable)
+            throw new JsonException("Difference list is not transformable");
+        JsonSerializer.Serialize(writer, transformable.ToDto(), options);
+    }
 
-        var ofValue = value.GetType();
-        var genericArguments = ofValue.GetGenericArguments();
-        if (genericArguments is { Length: > 1 })
-            throw new JsonException("More than one generic");
-        var valueGeneric = genericArguments[0];
-        if (!DtoTypesReverse.TryGetValue(valueGeneric, out var dtoType))
-            throw new JsonException("Dto type not found for model");
+    private static DtoType ResolveDtoType(JsonElement addedElement, JsonElement removedElement)
+    {
+        if (TryResolveFromArray(addedElement, out var dtoType) ||
+            TryResolveFromArray(removedElement, out dtoType))
+            return dtoType;
 
-        writer.WriteNumber("$type", (int)dtoType);
-        writer.WriteString(TypeName, dtoType.ToString());
-        
-        writer.WriteStartArray(RemovedName);
-        object? removeValue = ofValue.GetProperty(RemovedPropertyName)!.GetValue(value);
-        JsonSerializer.Serialize(writer, removeValue, options);
-        writer.WriteEndArray();
+        throw new JsonException("Unable to determine difference payload type.");
+    }
 
-        writer.WriteStartArray(AddedName);
-        object? addedValue = ofValue.GetProperty(AddedPropertyName)!.GetValue(value);
-        JsonSerializer.Serialize(writer, addedValue, options);
-        writer.WriteEndArray();
+    private static bool TryResolveFromArray(JsonElement array, out DtoType dtoType)
+    {
+        if (array.ValueKind != JsonValueKind.Array)
+        {
+            dtoType = default;
+            return false;
+        }
 
-        writer.WriteEndObject();
+        foreach (var element in array.EnumerateArray())
+        {
+            if (!element.TryGetProperty(IDto.TypePropertyName, out var typeProperty) ||
+                typeProperty.ValueKind != JsonValueKind.String)
+                continue;
+            var typeName = typeProperty.GetString();
+            if (Enum.TryParse(typeName, true, out dtoType) && dtoType != DtoType.DifferenceList)
+                return true;
+        }
+
+        dtoType = default;
+        return false;
     }
 }

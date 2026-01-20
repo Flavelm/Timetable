@@ -1,4 +1,4 @@
-using TimetableDto.Timetable;
+using Dto.Timetable;
 using TimetableTelegramBot.Model.Filter;
 using TimetableTelegramBot.Model.Timetable;
 

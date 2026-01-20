@@ -1,9 +1,10 @@
 using TimetableHookApi.Client.Filter;
+using TimetableHookApi.Models.Abstracts;
 using TimetableHookApi.Models.ChangeTracker;
 
 namespace TimetableHookApi.Services.ChangeTracker;
 
-internal class TypedChangeTrackerFactory<T>(IFilterPersistent cache, IServiceProvider serviceProvider) : IAsyncDisposable where T : IEquatable<T>
+internal class TypedChangeTrackerFactory<T>(IFilterPersistent cache, IServiceProvider serviceProvider) : IAsyncDisposable where T : IEquatable<T>, IDtoTransformable
 {
     private readonly Dictionary<IClientFilter, SingleChangeTracker<T>> _trackers = new();
     

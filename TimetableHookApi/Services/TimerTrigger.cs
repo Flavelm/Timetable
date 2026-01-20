@@ -1,12 +1,13 @@
-using TimetableDto.Backend;
+using Dto.Backend;
 using TimetableHookApi.Client;
 
 namespace TimetableHookApi.Services;
 
 public class TimerTrigger(
     ILogger<TimerTrigger> logger,
-    StatusReport statusReport, 
+    StatusReport statusReport,
     IHookClient client,
+    ILessonRepositoryClient lessonRepositoryClient,
     IChangeCollector collector,
     IConfiguration configuration
     ) : IHostedService
@@ -29,6 +30,7 @@ public class TimerTrigger(
             {
                 DateTime start = DateTime.Now;
                 
+                lessonRepositoryClient.PushDifferencesAsync(changes.Result, ct).Wait(ct);
                 client.SendChanges(changes.Result.ToArray(), ct).Wait(ct);
                 
                 logger.LogInformation("Milliseconds spent on sending {}", (DateTime.Now - start).TotalMilliseconds);

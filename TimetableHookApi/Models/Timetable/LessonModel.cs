@@ -1,5 +1,4 @@
 using System.Text.Json.Serialization;
-using TimetableDto.Timetable;
 using TimetableHookApi.DtoMapping;
 using TimetableHookApi.Models.Abstracts;
 
@@ -31,7 +30,7 @@ public class LessonModel : ITimetableModel, IDtoTransformable, IEquatable<Lesson
     public string? Note { get; init; }
     
 
-    public object ToDirectDto() => new TimetableLessonDto
+    public object ToDirectDto() => new Dto.Source.LessonDto
     {
         Id = DtoId,
         Date = Date.ToString("yyyy-MM-dd"),
@@ -54,7 +53,7 @@ public class LessonModel : ITimetableModel, IDtoTransformable, IEquatable<Lesson
         Note = Note
     };
 
-    public static LessonModel FromDto(TimetableLessonDto dto) => new()
+    public static LessonModel FromDto(Dto.Source.LessonDto dto) => new()
     {
         DtoId = dto.Id,
         Date = DateOnly.Parse(dto.Date),

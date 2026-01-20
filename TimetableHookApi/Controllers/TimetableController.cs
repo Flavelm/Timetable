@@ -1,6 +1,6 @@
+using Dto.Hook;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using TimetableDto.Hook;
 using TimetableHookApi.Client;
 using TimetableHookApi.Client.Filter;
 using TimetableHookApi.DtoMapping;

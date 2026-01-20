@@ -1,4 +1,4 @@
-using TimetableDto.Hook;
+using Dto.Converters;
 
 namespace TimetableHookApi.Client.Filter;
 

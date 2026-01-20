@@ -1,15 +1,15 @@
-using System.Globalization;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Unicode;
-using TimetableDto.Timetable;
-using TimetableDto.Types;
+using Dto.Timetable;
+using Dto.Types;
+using Hash;
 
 namespace TimetableTelegramBot.Model.Timetable;
 
 //[Table("Moodle")]
-public class MoodleModel : IDtoTransformable<MoodleDto>, IEquatable<MoodleModel>, IBinaryTransformable
+public class MoodleModel : IDtoTransformable<MoodleDto>, IEquatable<MoodleModel>
 {
     [JsonIgnore] public Guid Id { get; private set; } 
     //[JsonIgnore] public ICollection<LessonModel> Lesson { get; private set; }
@@ -24,8 +24,8 @@ public class MoodleModel : IDtoTransformable<MoodleDto>, IEquatable<MoodleModel>
     {
         return new MoodleDto
         {
-            Type = Type,
-            Url = Url ?? string.Empty,
+            MoodleType = Type,
+            Note = Url ?? string.Empty,
             Date = Date.ToString("yyyy-MM-dd"),
             Time = Time?.ToString("HH:mm")
         };
@@ -33,17 +33,16 @@ public class MoodleModel : IDtoTransformable<MoodleDto>, IEquatable<MoodleModel>
 
     public void FromDto(MoodleDto dto)
     {
-        Type = dto.Type;
-        Url = dto.Url;
+        Type = dto.MoodleType;
+        Url = dto.Note;
         Date = DateOnly.Parse(dto.Date);
         Time = string.IsNullOrWhiteSpace(dto.Time) ? null : TimeOnly.Parse(dto.Time);
-
-        Id = this.ComputeId();
+        Id = Hash.Moodle.From(dto).ComputeKey();
     }
 
     public static MoodleModel From(MoodleDto dto)
     {
-        var model = Uri.IsWellFormedUriString(dto.Url, UriKind.RelativeOrAbsolute) 
+        var model = Uri.IsWellFormedUriString(dto.Note, UriKind.RelativeOrAbsolute) 
             ? new MoodleModel() 
             : new NoteMoodleModel();
         model.FromDto(dto);
@@ -126,13 +125,5 @@ public class MoodleModel : IDtoTransformable<MoodleDto>, IEquatable<MoodleModel>
     public override int GetHashCode()
     {
         return HashCode.Combine((int)Type, Url, Date, Time);
-    }
-
-    public void WriteTo(BinaryWriter writer)
-    {
-        writer.Write((int)Type);
-        if (Url != null) writer.Write(Url);
-        writer.Write(Date.ToString("d", CultureInfo.InvariantCulture));
-        if (Time != null) writer.Write(Time.Value.ToString("t", CultureInfo.InvariantCulture));
     }
 }

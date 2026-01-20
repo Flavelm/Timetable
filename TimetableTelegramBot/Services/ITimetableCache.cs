@@ -1,4 +1,4 @@
-using TimetableDto.Timetable;
+using Dto.Timetable;
 
 namespace TimetableTelegramBot.Services;
 

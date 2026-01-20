@@ -1,4 +1,4 @@
-using TimetableDto.Timetable;
+using Dto.Timetable;
 using TimetableHookApi.Client.Filter;
 using TimetableHookApi.Models.Timetable;
 

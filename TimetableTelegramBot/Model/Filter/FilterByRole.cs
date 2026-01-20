@@ -1,6 +1,7 @@
 using System;
-using TimetableDto.Hook;
-using TimetableDto.Timetable;
+using Dto.Converters;
+using Dto.Hook;
+using Dto.Timetable;
 
 namespace TimetableTelegramBot.Model.Filter;
 
@@ -8,13 +9,13 @@ public class FilterByRole(LessonRole role, int roleId) : IFilter
 {
     public const byte Id = 0;
 
-    public DtoType Type => DtoType.Timetable;
+    public DtoType Type => DtoType.Lesson;
     public LessonRole Role { get; } = role;
     public int RoleId { get; } = roleId;
 
     public bool Filter(ITimetableDto dto)
     {
-        if (dto is not TimetableLessonDto lessonDto)
+        if (dto is not LessonDto lessonDto)
             return false;
         
         bool idIsEquals;

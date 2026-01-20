@@ -1,10 +1,12 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json.Serialization;
-using TimetableDto.Hook;
+using Dto.Hook;
+using Dto.Source;
 using TimetableHookApi.DtoMapping;
 using TimetableHookApi.Models.Abstracts;
 using TimetableHookApi.Models.Timetable;
+using WeekDto = Dto.Timetable.WeekDto;
 
 namespace TimetableHookApi.Client.Filter;
 
@@ -42,7 +44,11 @@ public class TimetableClientFilter : IClientFilter, IDtoTransformable, IEquatabl
         GroupId = GroupId,
         TeacherId = TeacherId,
         RoomId = RoomId,
-        Week = Week.ToTypedDto()
+        Week = new WeekDto
+        {
+            EndWeek = Week.ToTypedDto().EndWeek,
+            StartWeek = Week.ToTypedDto().StartWeek
+        }
     };
     
     public bool Equals(TimetableClientFilter? other)
@@ -135,7 +141,11 @@ public class TimetableClientFilter : IClientFilter, IDtoTransformable, IEquatabl
     
     public static TimetableClientFilter FromDto(TimetableFilterDto dto)
     {
-        var r = new TimetableClientFilter(WeekModel.FromDto(dto.Week))
+        var r = new TimetableClientFilter(WeekModel.FromDto(new Dto.Source.WeekDto
+        {
+            EndWeek = dto.Week.EndWeek,
+            StartWeek = dto.Week.StartWeek
+        }))
         {
             GroupId = dto.GroupId,
             TeacherId = dto.TeacherId,

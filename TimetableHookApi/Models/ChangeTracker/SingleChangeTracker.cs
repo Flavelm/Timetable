@@ -1,4 +1,5 @@
 using TimetableHookApi.Client.Filter;
+using TimetableHookApi.Models.Abstracts;
 using TimetableHookApi.Models.Timetable;
 using TimetableHookApi.Services;
 
@@ -9,7 +10,7 @@ public class SingleChangeTracker<T>(
     IClientFilter filter,
     IEnumerable<T>? lastReceiveState = null)
     : IChangeTracker<T>
-    where T : IEquatable<T>
+    where T : IEquatable<T>, IDtoTransformable
 {
     private readonly Mutex _mutex = new();
 

@@ -1,6 +1,6 @@
 using System.Text;
 using System.Text.Json;
-using TimetableDto.Backend;
+using Dto.Backend;
 
 namespace TimetableHookApi.Services;
 

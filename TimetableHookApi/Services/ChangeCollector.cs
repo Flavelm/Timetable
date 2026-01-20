@@ -1,11 +1,12 @@
 using System.Collections.ObjectModel;
-using TimetableDto.Backend;
+using Dto.Backend;
 using TimetableHookApi.Client.Filter;
 using TimetableHookApi.Models;
+using TimetableHookApi.Models.Abstracts;
 using TimetableHookApi.Models.ChangeTracker;
 using TimetableHookApi.Models.Timetable;
 using TimetableHookApi.Services.ChangeTracker;
-using DtoType = TimetableDto.Hook.DtoType;
+using DtoType = Dto.Converters.DtoType;
 
 namespace TimetableHookApi.Services;
 
@@ -66,7 +67,7 @@ public class ChangeCollector : IChangeCollector
             differenceLists[ofList] = list;
         }
         
-        DifferenceList<T> GetDifferenceList<T>() where T : IEquatable<T>
+        DifferenceList<T> GetDifferenceList<T>() where T : IEquatable<T>, IDtoTransformable
         {
             var diff = differenceLists
                 .Select(e => e.Value)

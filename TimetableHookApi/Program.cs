@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using Microsoft.EntityFrameworkCore;
-using TimetableDto.Backend;
+using Dto.Backend;
 using TimetableHookApi.Client;
 using TimetableHookApi.Contexts;
 using TimetableHookApi.Services;
@@ -158,6 +158,31 @@ public class Program
             UseProxy = hookProxy is not null,
             Proxy = hookProxy,
             MaxConnectionsPerServer = builder.Configuration.GetSection("MaxConnectionsPerServer").Get<int?>() ?? 16
+        });
+
+        WebProxy? lessonProxy = null;
+        if (builder.Configuration[$"Proxy:{nameof(LessonRepositoryClient)}"] is { } lessonProxyStr)
+        {
+            lessonProxy = new WebProxy(lessonProxyStr);
+            if (lessonProxy is { Address.UserInfo.Length: > 0 })
+            {
+                var auth = lessonProxy.Address.UserInfo.Split(":");
+                lessonProxy.Credentials = new NetworkCredential(auth[0], auth[1]);
+            }
+        }
+        services.AddHttpClient<ILessonRepositoryClient, LessonRepositoryClient>(hc =>
+        {
+            hc.Timeout = TimeSpan.FromSeconds(45);
+            hc.BaseAddress = new Uri(builder.Configuration["LessonRepository:Url"] ?? throw new ArgumentException("LessonRepository:Url must be set in appsettings.json"));
+            hc.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("TimetableHook", "0.1"));
+            hc.DefaultRequestHeaders.ConnectionClose = false;
+        }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+        {
+            UseProxy = lessonProxy is not null,
+            Proxy = lessonProxy,
+            MaxConnectionsPerServer = builder.Configuration.GetSection("LessonRepository:MaxConnectionsPerServer").Get<int?>()
+                ?? builder.Configuration.GetSection("MaxConnectionsPerServer").Get<int?>()
+                ?? 16
         });
     }
 }
