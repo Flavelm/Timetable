@@ -227,7 +227,8 @@ public class TelegramUserNotifier(
                     );
 
                 if (exception0 is ApiRequestException requestEx
-                    && requestEx.Message.Contains("bot was blocked by the user"))
+                    && (requestEx.Message.Contains("bot was blocked by the user")
+                        || requestEx.Message.Contains("user is deactivated")))
                 {
                     users.Remove(userRelatedUpdate.Key);
                     deleteUsers.Add(userRelatedUpdate.Key);
@@ -267,7 +268,8 @@ public class TelegramUserNotifier(
         logger.LogInformation("Notified users ({})", users.Count);
         logger.LogInformation("Notified groups ({})", groups.Count);
         stopwatch.Stop();
-        await NotifyAdminsAsync($"{users.Count} ({groups.Count} groups) messages sent in {stopwatch.ElapsedMilliseconds}ms");
+        await NotifyAdminsAsync(
+            $"{users.Count} ({groups.Count} groups) messages sent in {stopwatch.ElapsedMilliseconds}ms\n{string.Join(',', groups)}");
     }
 
     public async Task NotifyUsersAsync(long[] telegramIds, string text)
