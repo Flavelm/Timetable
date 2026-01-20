@@ -8,6 +8,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <PackageReference Include="Dto" Version="1.0.2" />
+      <PackageReference Include="Dto" Version="1.0.5" />
     </ItemGroup>
 </Project>
