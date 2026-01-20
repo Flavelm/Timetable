@@ -5,11 +5,11 @@ namespace Dto.Converters;
 
 public interface SourceMappers
 {
-    public static DtoMapper<Source.GroupDto, GroupDto> GroupMapper = new GroupDtoMapper();
-    public static DtoMapper<Source.LessonDto, LessonDto> LessonMapper => new LessonDtoMapper();
-    public static DtoMapper<Source.TeacherDto, TeacherDto> TeacherMapper => new TeacherDtoMapper();
-    public static DtoMapper<Source.RoomDto, RoomDto> RoomMapper => new RoomDtoMapper();
-    public static DtoMapper<Source.WeekDto, WeekDto> WeekMapper => new WeekDtoMapper();
+    public static DtoMapper<Source.GroupDto, GroupDto> Group => new GroupDtoMapper();
+    public static DtoMapper<Source.LessonDto, LessonDto> Lesson => new LessonDtoMapper();
+    public static DtoMapper<Source.TeacherDto, TeacherDto> Teacher => new TeacherDtoMapper();
+    public static DtoMapper<Source.RoomDto, RoomDto> Room => new RoomDtoMapper();
+    public static DtoMapper<Source.WeekDto, WeekDto> Week => new WeekDtoMapper();
 
     private class GroupDtoMapper : DtoMapper<Source.GroupDto, GroupDto>
     {
@@ -23,7 +23,7 @@ public interface SourceMappers
             EndDate = dto.EndDate,
             StudyForm = dto.StudyForm,
             Course = dto.Course,
-            Child = dto.Child.Select(Convert).ToArray()
+            Child = dto.Child != null ? dto.Child.Select(Convert).ToArray() : null
         };
         
         public override Source.GroupDto Convert(GroupDto dto) => new()
@@ -36,7 +36,7 @@ public interface SourceMappers
             EndDate = dto.EndDate,
             StudyForm = dto.StudyForm,
             Course = dto.Course,
-            Child = dto.Child.Select(Convert).ToArray()
+            Child = dto.Child != null ? dto.Child.Select(Convert).ToArray() : null
         };
     }
     
