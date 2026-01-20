@@ -42,6 +42,40 @@ public interface SourceMappers
     
     private class LessonDtoMapper : DtoMapper<Source.LessonDto, LessonDto>
     {
+        private MoodleDto[]? ConvertMoodle(string? dto)
+        {
+            if (dto == null)
+                return null;
+
+            Source.MoodleDto[]? moodles = JsonSerializer.Deserialize<Source.MoodleDto[]>(dto);
+            if (moodles == null)
+                return null;
+
+            return moodles.Select(e => new MoodleDto
+            {
+                MoodleType = e.MoodleType,
+                Date = e.Date,
+                Time = e.Time,
+                Note = e.Url
+            }).ToArray();
+        }
+        
+        private string? ConvertMoodle(MoodleDto[]? dto)
+        {
+            if (dto == null)
+                return null;
+
+            Source.MoodleDto[] moodleDtos = dto.Select(e => new Source.MoodleDto
+            {
+                MoodleType = e.MoodleType,
+                Date = e.Date,
+                Time = e.Time,
+                Url = e.Note
+            }).ToArray();
+            
+            return JsonSerializer.Serialize(moodleDtos);
+        }
+        
         public override LessonDto Convert(Source.LessonDto dto) => new()
         {
             Id = dto.Id,
@@ -57,7 +91,7 @@ public interface SourceMappers
             ShortName = dto.ShortName,
             Index = dto.Index,
             OrdinalNumber = dto.OrdinalNumber,
-            Moodle = dto.Moodle is not null ? JsonSerializer.Deserialize<MoodleDto[]>(dto.Moodle) : null,
+            Moodle = ConvertMoodle(dto.Moodle),
             TeacherId = dto.TeacherId,
             TeacherSurname = dto.TeacherSurname,
             TeacherName = dto.TeacherName,
@@ -80,7 +114,7 @@ public interface SourceMappers
             ShortName = dto.ShortName,
             Index = dto.Index,
             OrdinalNumber = dto.OrdinalNumber,
-            Moodle = dto.Moodle is not null ? JsonSerializer.Serialize(dto.Moodle) : null,
+            Moodle = ConvertMoodle(dto.Moodle),
             TeacherId = dto.TeacherId,
             TeacherSurname = dto.TeacherSurname,
             TeacherName = dto.TeacherName,

@@ -12,7 +12,7 @@ public class MoodleDto : IDto
     [JsonPropertyName("moodleType")]
     [JsonConverter(typeof(MoodleTypeEnumConverter))]
     public MoodleType MoodleType { get; init; }
-    [JsonPropertyName("url")] public string Url { get; init; }
+    [JsonPropertyName("note")] public string Note { get; init; }
     [JsonPropertyName("date")] public string Date { get; init; }
     [JsonPropertyName("time")] public string? Time { get; init; }
 }
