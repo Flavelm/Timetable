@@ -28,30 +28,8 @@ public class TelegramUserNotifier(
     IServiceScopeFactory scopeFactory
     ) : IExceptionReport
 {
-public async Task NotifyAboutUpdateAsync(object update, DtoType updateType)
-{
-    DifferenceList<ITimetableDto> dlist;
-    switch (update)
+    public async Task NotifyAboutUpdateAsync(DifferenceList<ITimetableDto> dlist, DtoType updateType)
     {
-        case DifferenceList<LessonDto> differenceList:
-            dlist = differenceList.Cast<ITimetableDto>();
-            break;
-        case DifferenceList<GroupDto> differenceList:
-            dlist = differenceList.Cast<ITimetableDto>();
-            break;
-        case DifferenceList<TeacherDto> differenceList:
-            dlist = differenceList.Cast<ITimetableDto>();
-            break;
-        case DifferenceList<RoomDto> differenceList:
-            dlist = differenceList.Cast<ITimetableDto>();
-            break;
-        case DifferenceList<WeekDto> differenceList:
-            dlist = differenceList.Cast<ITimetableDto>();
-            break;
-        default:
-            throw new NotSupportedException("Unsupported update payload");
-    }
-        
         if (dlist is  { Added.Count: <= 0, Removed.Count: <= 0 })
         {
             logger.LogInformation("No one to notify");

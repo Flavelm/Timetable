@@ -29,7 +29,7 @@ public class TimetableController(
     [HttpPost]
     public async Task<IActionResult> Post([FromBody] JsonElement update)
     {
-        var (sourceDifference, differenceType) = DifferenceListParser.Parse(update);
+        var (sourceDifference, sourceDifferenceType) = DifferenceListParser.Parse(update);
 
         var difference = sourceDifference.Select<IDto>(e =>
         {
@@ -52,6 +52,7 @@ public class TimetableController(
                     throw new Exception($"Unknown update type {e.Type}");
             }
         });
+        DtoType differenceType = difference.Added.Concat(difference.Removed).Select(e => e.Type).FirstOrDefault(DtoType.SourceLesson);
         logger.LogInformation("Received update {}", differenceType);
 
         var writeTask = Task.Run(async () =>
@@ -62,7 +63,10 @@ public class TimetableController(
                     Directory.CreateDirectory("dumps");
 
                 string fileName = $"dumps/{DateTime.Now:s}_{differenceType}";
-
+                
+                if (difference is { Added.Count: <= 0 } or { Removed.Count: <= 0 })
+                    return;
+                
                 await using FileStream fileStream = System.IO.File.Open(fileName, FileMode.CreateNew);
                 await JsonSerializer.SerializeAsync(fileStream, difference, new JsonSerializerOptions
                 {
@@ -107,7 +111,7 @@ public class TimetableController(
         
         await refresher.RefreshCacheIfNeeded();
         
-        await notifier.NotifyAboutUpdateAsync(difference, differenceType);
+        await notifier.NotifyAboutUpdateAsync(difference.Cast<ITimetableDto>(), differenceType);
 
         try
         {

@@ -1,4 +1,3 @@
-using System;
 using System.Text.Json;
 using Dto.Converters;
 using Dto.Hook;
@@ -6,6 +5,7 @@ using Dto.Source;
 
 namespace TimetableTelegramBot.Services;
 
+//TODO: Delete, violates Dto package conversion
 public static class DifferenceListParser
 {
     public static (DifferenceList<IDto> Difference, DtoType Type) Parse(JsonElement element)
@@ -33,27 +33,32 @@ public static class DifferenceListParser
         if (TryResolveFromArray(added, out var dtoType) || TryResolveFromArray(removed, out dtoType))
             return dtoType;
 
-        throw new JsonException("Unable to determine difference payload type from json.");
+        return DtoType.SourceLesson;
     }
 
     private static bool TryResolveFromArray(JsonElement element, out DtoType dtoType)
     {
-        if (element.ValueKind != JsonValueKind.Array)
-        {
-            dtoType = default;
-            return false;
-        }
+        dtoType = default;
+        if (element.ValueKind != JsonValueKind.Array) return false;
 
         foreach (var item in element.EnumerateArray())
         {
-            if (!item.TryGetProperty(IDto.TypePropertyName, out var typeProperty) ||
-                typeProperty.ValueKind != JsonValueKind.String)
-                continue;
-            if (Enum.TryParse(typeProperty.GetString(), true, out dtoType) && dtoType != DtoType.DifferenceList)
-                return true;
+            if (item.TryGetProperty(IDto.TypePropertyName, out var typeProp))
+            {
+                // Обработка чисел (самый частый случай для Enum в JSON)
+                if (typeProp.ValueKind == JsonValueKind.Number && typeProp.TryGetInt32(out int val))
+                {
+                    dtoType = (DtoType)val;
+                    if (dtoType != DtoType.DifferenceList) return true;
+                }
+                // Обработка строк
+                if (typeProp.ValueKind == JsonValueKind.String && 
+                    Enum.TryParse(typeProp.GetString(), true, out dtoType))
+                {
+                    if (dtoType != DtoType.DifferenceList) return true;
+                }
+            }
         }
-
-        dtoType = default;
         return false;
     }
 }

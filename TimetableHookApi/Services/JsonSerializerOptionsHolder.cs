@@ -16,7 +16,8 @@ public class JsonSerializerOptionsHolder : IJsonSerializerOptions
         new LessonModelConverter(),
         new TimetableClientFilterModelConverter(),
         new MetaClientFilterModelConverter(),
-        new DifferenceListConverter()
+        new DifferenceListConverter(),
+        new JsonStringEnumConverter()
     ];
     
     public JsonSerializerOptions Options { get; } = new()
@@ -30,7 +31,8 @@ public class JsonSerializerOptionsHolder : IJsonSerializerOptions
             new LessonModelConverter(),
             new TimetableClientFilterModelConverter(),
             new MetaClientFilterModelConverter(),
-            new DifferenceListConverter()
+            new DifferenceListConverter(),
+            new JsonStringEnumConverter()
         },
         DefaultIgnoreCondition = JsonIgnoreCondition.Never
     };
