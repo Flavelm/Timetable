@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 using Dto.Converters;
-using Dto.Hook;
+using Dto.Delta;
 
 namespace Dto.Timetable;
 

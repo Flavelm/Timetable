@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
 using Dto.Converters;
 
-namespace Dto.Hook;
+namespace Dto.Delta;
 
 public class MetaFilterDto : IFilter
 {

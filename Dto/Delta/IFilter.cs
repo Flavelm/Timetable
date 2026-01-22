@@ -1,5 +1,5 @@
 using Dto.Converters;
 
-namespace Dto.Hook;
+namespace Dto.Delta;
 
 public interface IFilter : IDto;

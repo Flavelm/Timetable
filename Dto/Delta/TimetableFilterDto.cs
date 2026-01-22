@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 using Dto.Converters;
 using Dto.Timetable;
 
-namespace Dto.Hook;
+namespace Dto.Delta;
 
 public class TimetableFilterDto : IFilter
 {

@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
 using Dto.Converters;
 
-namespace Dto.Hook;
+namespace Dto.Delta;
 
 public class DifferenceList<T>(List<T>? removed = null, List<T>? added = null) : IDto where T : IDto
 {
