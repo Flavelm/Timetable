@@ -1,0 +1,6 @@
+@CollegeSolApi_HostAddress = http://localhost:5184
+
+GET {{CollegeSolApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
