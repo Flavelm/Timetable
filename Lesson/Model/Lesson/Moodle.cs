@@ -22,7 +22,7 @@ public class Moodle
         return new MoodleDto
         {
             MoodleType = Type,
-            Url = Note ?? string.Empty,
+            Note = Note ?? string.Empty,
             Date = Date.ToString("yyyy-MM-dd"),
             Time = Time?.ToString("HH:mm")
         };
@@ -31,7 +31,7 @@ public class Moodle
     public void FromDto(MoodleDto dto)
     {
         Type = dto.MoodleType;
-        Note = dto.Url;
+        Note = dto.Note;
         Date = DateOnly.Parse(dto.Date);
         Time = string.IsNullOrWhiteSpace(dto.Time) ? null : TimeOnly.Parse(dto.Time);
     }

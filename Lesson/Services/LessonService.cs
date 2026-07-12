@@ -1,6 +1,6 @@
 ﻿using System.Globalization;
 using Dto.Converters;
-using Dto.Hook;
+using Dto.Delta;
 using Dto.Timetable;
 using Lesson.Contexts;
 using Lesson.Mapper;
