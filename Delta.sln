@@ -1,14 +1,6 @@
 
 Microsoft Visual Studio Solution File, Format Version 12.00
 #
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Hook", "Hook\Hook.csproj", "{897823E5-256C-4525-8CB6-ED9F0F79CD0E}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Hook.Tests", "Hook.Tests\Hook.Tests.csproj", "{25381A9B-B07A-4B49-B137-0C8BA09D550C}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Profile", "Profile\Profile.csproj", "{DBF040A4-AA39-424C-AD79-3F323F6988DD}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gateway", "Gateway\Gateway.csproj", "{87D28487-13EE-4C07-9FA1-CA8F41E4B711}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Delta", "Delta\Delta.csproj", "{8DC57B04-378F-47EE-9B4E-BF49DCED496B}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Delta.Tests", "Delta.Tests\Delta.Tests.csproj", "{EC9AE88A-0F66-4DC4-979C-1F346D62F9CB}"
@@ -19,22 +11,6 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{897823E5-256C-4525-8CB6-ED9F0F79CD0E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{897823E5-256C-4525-8CB6-ED9F0F79CD0E}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{897823E5-256C-4525-8CB6-ED9F0F79CD0E}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{897823E5-256C-4525-8CB6-ED9F0F79CD0E}.Release|Any CPU.Build.0 = Release|Any CPU
-		{25381A9B-B07A-4B49-B137-0C8BA09D550C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{25381A9B-B07A-4B49-B137-0C8BA09D550C}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{25381A9B-B07A-4B49-B137-0C8BA09D550C}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{25381A9B-B07A-4B49-B137-0C8BA09D550C}.Release|Any CPU.Build.0 = Release|Any CPU
-		{DBF040A4-AA39-424C-AD79-3F323F6988DD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{DBF040A4-AA39-424C-AD79-3F323F6988DD}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{DBF040A4-AA39-424C-AD79-3F323F6988DD}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{DBF040A4-AA39-424C-AD79-3F323F6988DD}.Release|Any CPU.Build.0 = Release|Any CPU
-		{87D28487-13EE-4C07-9FA1-CA8F41E4B711}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{87D28487-13EE-4C07-9FA1-CA8F41E4B711}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{87D28487-13EE-4C07-9FA1-CA8F41E4B711}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{87D28487-13EE-4C07-9FA1-CA8F41E4B711}.Release|Any CPU.Build.0 = Release|Any CPU
 		{8DC57B04-378F-47EE-9B4E-BF49DCED496B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{8DC57B04-378F-47EE-9B4E-BF49DCED496B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{8DC57B04-378F-47EE-9B4E-BF49DCED496B}.Release|Any CPU.ActiveCfg = Release|Any CPU

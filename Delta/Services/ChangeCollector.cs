@@ -2,7 +2,7 @@ using Delta.Client;
 using Delta.Models;
 using Delta.Options;
 using Dto.Converters;
-using Dto.Hook;
+using Dto.Delta;
 using Dto.Timetable;
 using Microsoft.Extensions.Options;
 

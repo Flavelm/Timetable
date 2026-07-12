@@ -1,5 +1,4 @@
 ﻿using Dto.Converters;
-using Dto.Hook;
 
 namespace Delta.Client.HookClient;
 
