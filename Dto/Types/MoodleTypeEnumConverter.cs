@@ -25,7 +25,10 @@ public class MoodleTypeEnumConverter : JsonConverter<MoodleType>
     public override void Write(Utf8JsonWriter writer, MoodleType value, JsonSerializerOptions options)
     {
         if (value == MoodleType.Unknown)
+        {
             writer.WriteNullValue();
+            return;
+        }
         writer.WriteStringValue(value.ToString());
     }
 }
