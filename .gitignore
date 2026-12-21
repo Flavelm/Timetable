@@ -20,9 +20,10 @@ TestResults/
 coverage*.xml
 *.coverage
 
-# Secrets / local config
-appsettings.secrets.json
-appsettings.Development.json
+# Local config: track only appsettings.example.json (recursively)
+appsettings.json
+appsettings.*.json
+!appsettings.example.json
 *.db
 
 # Node
