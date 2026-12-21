@@ -45,7 +45,7 @@ public class Lesson(LessonDto dto) : Hashable, IEquatable<Lesson>
                && ShortName == other.ShortName
                && Index == other.Index
                && OrdinalNumber == other.OrdinalNumber
-               && Equals(Moodle, other.Moodle)
+               && (Equals(Moodle, other.Moodle) || (Moodle != null && other.Moodle != null && Moodle.SequenceEqual(other.Moodle)))
                && TeacherId == other.TeacherId
                && TeacherSurname == other.TeacherSurname
                && TeacherName == other.TeacherName
@@ -77,7 +77,13 @@ public class Lesson(LessonDto dto) : Hashable, IEquatable<Lesson>
         hashCode.Add(ShortName);
         hashCode.Add(Index);
         hashCode.Add(OrdinalNumber);
-        hashCode.Add(Moodle);
+        if (Moodle != null)
+        {
+            foreach (var m in Moodle)
+            {
+                hashCode.Add(m);
+            }
+        }
         hashCode.Add(TeacherId);
         hashCode.Add(TeacherSurname);
         hashCode.Add(TeacherName);
