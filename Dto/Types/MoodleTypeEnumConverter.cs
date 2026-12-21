@@ -18,17 +18,21 @@ public class MoodleTypeEnumConverter : JsonConverter<MoodleType>
             default:
                 if (Enum.TryParse<MoodleType>(value, out var moodleType))
                     return moodleType;
-                return MoodleType.Unknown;
+                throw new JsonException($"Unknown MoodleType: {value}");
         }
     }
 
     public override void Write(Utf8JsonWriter writer, MoodleType value, JsonSerializerOptions options)
     {
-        if (value == MoodleType.Unknown)
+        switch (value)
         {
-            writer.WriteNullValue();
-            return;
+            case MoodleType.Unknown: writer.WriteNullValue(); break;
+            case MoodleType.Resource: writer.WriteStringValue("resource"); break;
+            case MoodleType.Task: writer.WriteStringValue("task"); break;
+            case MoodleType.Meeting: writer.WriteStringValue("meeting"); break;
+            case MoodleType.MeetingRecord: writer.WriteStringValue("meeting_record"); break;
+            default:
+                throw new JsonException($"Unknown MoodleType: {value}");
         }
-        writer.WriteStringValue(value.ToString());
     }
 }
