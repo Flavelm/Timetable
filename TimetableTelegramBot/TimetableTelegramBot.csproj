@@ -36,7 +36,7 @@
 
 
     <ItemGroup>
-      <ProjectReference Include="../../Dto/Dto/Dto.csproj" />
-      <ProjectReference Include="../../Hash/Hash/Hash.csproj" />
+      <ProjectReference Include="../Dto/Dto.csproj" />
+      <ProjectReference Include="../Hash/Hash.csproj" />
     </ItemGroup>
 </Project>

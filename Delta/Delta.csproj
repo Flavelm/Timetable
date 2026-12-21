@@ -15,13 +15,13 @@
 
     <ItemGroup>
       <Reference Include="Microsoft.EntityFrameworkCore">
-        <HintPath>..\..\..\..\..\.nuget\packages\microsoft.entityframeworkcore\8.0.8\lib\net8.0\Microsoft.EntityFrameworkCore.dll</HintPath>
+        <HintPath>..\..\..\..\.nuget\packages\microsoft.entityframeworkcore\8.0.8\lib\net8.0\Microsoft.EntityFrameworkCore.dll</HintPath>
       </Reference>
     </ItemGroup>
 
 
     <ItemGroup>
-      <ProjectReference Include="../../Dto/Dto/Dto.csproj" />
-      <ProjectReference Include="../../Hash/Hash/Hash.csproj" />
+      <ProjectReference Include="../Dto/Dto.csproj" />
+      <ProjectReference Include="../Hash/Hash.csproj" />
     </ItemGroup>
 </Project>

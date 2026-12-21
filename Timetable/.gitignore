@@ -1,9 +1,0 @@
-/*/bin/
-/*/obj/
-/*/bin/**
-/*/obj/**
-/.idea/
-/.idea/*
-/*/appsettings.secrets.json
-/TimetableParser.sln.DotSettings.user
-/*/.db
