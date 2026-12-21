@@ -1,3 +1,5 @@
+# DEPRECATED: As of version 1.1.8, the DTO includes the lesson time.
+
 # Time Project
 
 **Time** — микросервис для определения времени пары, который зависит от **Lesson (soft)**, **Hash** и **Dto**.  
