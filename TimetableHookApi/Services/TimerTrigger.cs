@@ -7,7 +7,7 @@ public class TimerTrigger(
     ILogger<TimerTrigger> logger,
     StatusReport statusReport,
     IHookClient client,
-    ILessonRepositoryClient lessonRepositoryClient,
+    //ILessonRepositoryClient lessonRepositoryClient,
     IChangeCollector collector,
     IConfiguration configuration
     ) : IHostedService
@@ -26,16 +26,16 @@ public class TimerTrigger(
 
             changes.Wait(ct);
 
-            //if (!_firstRun)
+            if (!_firstRun)
             {
                 DateTime start = DateTime.Now;
                 
-                lessonRepositoryClient.PushDifferencesAsync(changes.Result, ct).Wait(ct);
+                //lessonRepositoryClient.PushDifferencesAsync(changes.Result, ct).Wait(ct);
                 client.SendChanges(changes.Result.ToArray(), ct).Wait(ct);
                 
                 logger.LogInformation("Milliseconds spent on sending {}", (DateTime.Now - start).TotalMilliseconds);
             }
-            //else
+            else
             {
                 _firstRun = false;
             }

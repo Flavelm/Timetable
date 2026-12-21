@@ -70,8 +70,9 @@ public class Program
     private static void ConfigureServices(IServiceCollection services, IHostApplicationBuilder builder)
     {
         services.AddAuthentication()
-            .AddScheme<ApiKeyAuthenticationOptions, ApiKeyAuthenticationHandler>("ApiKey", 
-                opt => opt.ApiKey = builder.Configuration["ApiKey"] ?? throw new ArgumentException("ApiKey must be set in appsettings.json"));
+            .AddScheme<ApiKeyAuthenticationOptions, ApiKeyAuthenticationHandler>("ApiKey",
+                opt => opt.ApiKey = builder.Configuration["ApiKey"] ??
+                                    throw new ArgumentException("ApiKey must be set in appsettings.json"));
         services.AddAuthorization(opt =>
         {
             opt.AddPolicy("ApiToken",
@@ -86,14 +87,14 @@ public class Program
             /*if (builder.Environment.IsDevelopment())
                 opt.EnableSensitiveDataLogging();*/
         }
-        
+
         services.AddDbContext<HookContext>(ConfigureDbContext);
         services.AddDbContext<LastReceiveContext>(ConfigureDbContext);
         services.AddDbContext<DifferenceLogContext>(ConfigureDbContext);
-        
+
         services.AddControllers()
             .AddJsonOptions(o => new JsonSerializerOptionsHolder().AppendTo(o.JsonSerializerOptions));
-        
+
         // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
         services.AddEndpointsApiExplorer();
         services.AddSwaggerGen();
@@ -110,9 +111,9 @@ public class Program
         services.AddTransient<ILog, LogDbPersistent>();
 
         services.AddSingleton<IJsonSerializerOptions, JsonSerializerOptionsHolder>();
-        
+
         services.AddSingleton<IChangeCollector, ChangeCollector>();
-        
+
         services.AddHostedService<TimerTrigger>();
 
         WebProxy? timetableProxy = null;
@@ -125,10 +126,12 @@ public class Program
                 timetableProxy.Credentials = new NetworkCredential(auth[0], auth[1]);
             }
         }
+
         services.AddHttpClient<ITimetableClient, TimetableClient>(hc =>
         {
             hc.Timeout = TimeSpan.FromSeconds(45);
-            hc.BaseAddress = new Uri(builder.Configuration["Url"] ?? throw new ArgumentException("Url must be set in appsettings.json"));
+            hc.BaseAddress = new Uri(builder.Configuration["Url"] ??
+                                     throw new ArgumentException("Url must be set in appsettings.json"));
             hc.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("TimetableHook", "0.1"));
             hc.DefaultRequestHeaders.ConnectionClose = false;
         }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
@@ -137,7 +140,7 @@ public class Program
             Proxy = timetableProxy,
             MaxConnectionsPerServer = builder.Configuration.GetSection("MaxConnectionsPerServer").Get<int?>() ?? 16
         });
-        
+
         WebProxy? hookProxy = null;
         if (builder.Configuration[$"Proxy:{nameof(HookClient)}"] is { } hookProxyStr)
         {
@@ -148,6 +151,7 @@ public class Program
                 hookProxy.Credentials = new NetworkCredential(auth[0], auth[1]);
             }
         }
+
         services.AddHttpClient<IHookClient, HookClient>(hc =>
         {
             hc.Timeout = TimeSpan.FromSeconds(45);
@@ -160,7 +164,7 @@ public class Program
             MaxConnectionsPerServer = builder.Configuration.GetSection("MaxConnectionsPerServer").Get<int?>() ?? 16
         });
 
-        WebProxy? lessonProxy = null;
+        /*WebProxy? lessonProxy = null;
         if (builder.Configuration[$"Proxy:{nameof(LessonRepositoryClient)}"] is { } lessonProxyStr)
         {
             lessonProxy = new WebProxy(lessonProxyStr);
@@ -183,6 +187,6 @@ public class Program
             MaxConnectionsPerServer = builder.Configuration.GetSection("LessonRepository:MaxConnectionsPerServer").Get<int?>()
                 ?? builder.Configuration.GetSection("MaxConnectionsPerServer").Get<int?>()
                 ?? 16
-        });
+        });*/
     }
 }
