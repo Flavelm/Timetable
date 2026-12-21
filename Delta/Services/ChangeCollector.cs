@@ -62,7 +62,13 @@ public class ChangeCollector(
             .Take(options.Value.WeeksCheckCount)
             .ToList();
 
-        var dateRange = recentWeeks.Aggregate(new DateRangeModel(), (acc, next) => acc.Extend(next));
+        if (recentWeeks.Count == 0)
+        {
+            logger.LogWarning("Список recentWeeks пуст. Проверьте конфигурацию Collector:WeeksCheckCount.");
+            return;
+        }
+
+        var dateRange = recentWeeks.Aggregate((acc, next) => acc.Extend(next));
         var filter = TimetableClientFilter.ByGroup(
             groupsComparison.NewList.Select(g => g.Id).ToArray(),
             dateRange);

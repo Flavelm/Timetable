@@ -2,5 +2,5 @@
 
 public class CollectorOptions
 {
-    public int WeeksCheckCount { get; }
+    public int WeeksCheckCount { get; set; }
 }

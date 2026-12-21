@@ -71,7 +71,7 @@ HttpMessageHandler ConfigureHandler<T>(string clientName) where T : BaseClientOp
     if (options is null)
         return new HttpClientHandler { MaxConnectionsPerServer = options.MaxConnectionsPerServer ?? 16 };
     WebProxy? proxy = null;
-    if (options is { Proxy: not null })
+    if (options is { Proxy: not null } and { Proxy.Length: > 0 })
     {
         proxy = new WebProxy(options.Proxy);
         if (proxy is { Address.UserInfo.Length: > 0 })

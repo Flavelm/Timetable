@@ -5,6 +5,11 @@ namespace Delta.Models;
 
 public readonly struct DateRangeModel : IEquatable<DateRangeModel>, IEnumerable<DateOnly>
 {
+    public DateRangeModel()
+    {
+        Validate();
+    }
+    
     private DateRangeModel(DateOnly startDate, DateOnly endDate)
     {
         StartDate = startDate;
@@ -36,7 +41,7 @@ public readonly struct DateRangeModel : IEquatable<DateRangeModel>, IEnumerable<
     }
 
     public DateRangeModel Extend(DateRangeModel model) => new(
-        model.StartDate > StartDate ? model.StartDate : StartDate,
+        model.StartDate < StartDate ? model.StartDate : StartDate,
         model.EndDate > EndDate ? model.EndDate : EndDate);
 
     public bool Equals(DateRangeModel other) => 
@@ -58,22 +63,30 @@ public readonly struct DateRangeModel : IEquatable<DateRangeModel>, IEnumerable<
 
     private class DateRangeEnumerator(DateRangeModel range) : IEnumerator<DateOnly>
     {
-        public DateOnly Current { get; private set; } = range.StartDate;
+        private bool _started = false;
+        public DateOnly Current { get; private set; }
 
         object? IEnumerator.Current => Current;
 
         public bool MoveNext()
         {
+            if (!_started)
+            {
+                Current = range.StartDate;
+                _started = true;
+                return true;
+            }
+
             if (Current >= range.EndDate)
                 return false;
-            if (Current == default)
-                Current = range.StartDate;
-            Current = range.StartDate.AddDays(1);
+
+            Current = Current.AddDays(1);
             return true;
         }
 
         public void Reset()
         {
+            _started = false;
             Current = default;
         }
 
