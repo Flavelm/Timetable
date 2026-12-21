@@ -1,6 +1,6 @@
 using System.Text.Json;
 using Dto.Converters;
-using Dto.Hook;
+using Dto.Delta;
 using Dto.Source;
 
 namespace TimetableTelegramBot.Services;

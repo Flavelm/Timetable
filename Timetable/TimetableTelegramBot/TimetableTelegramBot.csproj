@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
         <OutputType>Exe</OutputType>
@@ -10,8 +10,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <PackageReference Include="Dto" Version="1.0.5" />
-      <PackageReference Include="Hash" Version="1.0.2" />
       <PackageReference Include="Jint" Version="4.1.0" />
       <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.8" />
       <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.8">
@@ -36,4 +34,9 @@
       <Content Include="appsettings.secrets.json" Condition="Exists('appsettings.secrets.json')" />
     </ItemGroup>
 
+
+    <ItemGroup>
+      <ProjectReference Include="../../Dto/Dto/Dto.csproj" />
+      <ProjectReference Include="../../Hash/Hash/Hash.csproj" />
+    </ItemGroup>
 </Project>

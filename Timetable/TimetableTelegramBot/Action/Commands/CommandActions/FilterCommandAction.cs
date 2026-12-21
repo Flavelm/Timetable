@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Telegram.Bot;
-using Dto.Hook;
+using Dto.Delta;
 using Dto.Timetable;
 using TimetableTelegramBot.Contexts;
 using TimetableTelegramBot.Model;

@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+<Project Sdk="Microsoft.NET.Sdk.Web">
 
     <PropertyGroup>
         <TargetFramework>net8.0</TargetFramework>
@@ -9,8 +9,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <PackageReference Include="Dto" Version="1.0.3" />
-      <PackageReference Include="Hash" Version="1.0.1" />
       <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.8" />
       <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.8">
         <PrivateAssets>all</PrivateAssets>
@@ -34,4 +32,9 @@
       <Folder Include="Migrations\" />
     </ItemGroup>
 
+
+    <ItemGroup>
+      <ProjectReference Include="../../Dto/Dto/Dto.csproj" />
+      <ProjectReference Include="../../Hash/Hash/Hash.csproj" />
+    </ItemGroup>
 </Project>

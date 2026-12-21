@@ -1,0 +1,30 @@
+# IDEs
+.idea/
+.vscode/
+.vs/
+.fleet/
+*.sln.DotSettings.user
+*.DotSettings.user
+
+# .NET build
+bin/
+obj/
+out/
+*.user
+*.suo
+*.cache
+project.lock.json
+project.fragment.lock.json
+artifacts/
+TestResults/
+coverage*.xml
+*.coverage
+
+# Secrets / local config
+appsettings.secrets.json
+appsettings.Development.json
+*.db
+
+# Node
+node_modules/
+npm-debug.log*

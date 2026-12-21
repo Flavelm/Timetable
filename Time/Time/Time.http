@@ -1,0 +1,39 @@
+@Time_HostAddress = http://localhost:5020
+
+POST {{Time_HostAddress}}/Time
+Content-Type: application/json
+
+{
+  "internal_id": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+  "id": 1001,
+  "date": "2025-04-05",
+  "group_id": 205,
+  "subgroup": 1,
+  "group_name": "ИТ-42",
+  "group_study_form": 1,
+  "room_id": 307,
+  "room_name": "307а",
+  "subject_id": 50,
+  "subject_name": "Разработка приложений на C#",
+  "short_name": "C#",
+  "index": "3",
+  "num": 3,
+  "moodle": null,
+  "teacher_id": 123,
+  "teacher_surname": "Иванов",
+  "teacher_name": "Сергей",
+  "teacher_secondname": "Петрович",
+  "note": "Лабораторная работа"
+}
+
+### GET Cached time
+
+GET {{Time_HostAddress}}/Time/a1b2c3d4-e5f6-7890-1234-567890abcdef
+Accept: application/json
+
+### DELETE lesson
+
+DELETE {{Time_HostAddress}}/Time/
+Content-Type: application/json
+
+["a1b2c3d4-e5f6-7890-1234-567890abcdef"]

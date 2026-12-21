@@ -10,18 +10,18 @@ public class DifferenceList<T>(List<T>? removed = null, List<T>? added = null) :
     [JsonIgnore] private static readonly ModelMap? SReflectionMap = new()
     {
         Model = typeof(DifferenceList<>),
-        Dto = typeof(Dto.Hook.DifferenceList<>),
+        Dto = typeof(Dto.Delta.DifferenceList<>),
         PropertyMaps = [
             new PropertyMap
             {
                 ModelProperty = nameof(Removed),
-                DtoProperty = nameof(Dto.Hook.DifferenceList<IDto>.Removed),
+                DtoProperty = nameof(Dto.Delta.DifferenceList<IDto>.Removed),
                 ToDto = (_, o) => (o as IDtoTransformable).ToDto()
             },
             new PropertyMap
             {
                 ModelProperty = nameof(Added),
-                DtoProperty = nameof(Dto.Hook.DifferenceList<IDto>.Added),
+                DtoProperty = nameof(Dto.Delta.DifferenceList<IDto>.Added),
                 ToDto = (_, o) => (o as IDtoTransformable).ToDto()
             }
         ],
@@ -50,7 +50,7 @@ public class DifferenceList<T>(List<T>? removed = null, List<T>? added = null) :
 
     public object ToDirectDto() => ToDto();
 
-    public Dto.Hook.DifferenceList<IDto> ToDto() => new(
+    public Dto.Delta.DifferenceList<IDto> ToDto() => new(
         Removed.Select(e => e.ToDto()).Cast<IDto>().ToList(),
         Added.Select(e => e.ToDto()).Cast<IDto>().ToList()
         );

@@ -4,7 +4,7 @@ using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Dto.Converters;
-using Dto.Hook;
+using Dto.Delta;
 using Dto.Source;
 using TimetableHookApi.Client.Filter;
 using TimetableHookApi.DtoMapping;
@@ -202,10 +202,10 @@ public class DifferenceListConverter : JsonConverter<IDifferenceList>
 
     static DifferenceListConverter()
     {
-        Type ofDifference = typeof(Dto.Hook.DifferenceList<IDto>);
-        string propRemoved = nameof(Dto.Hook.DifferenceList<IDto>.Removed);
+        Type ofDifference = typeof(Dto.Delta.DifferenceList<IDto>);
+        string propRemoved = nameof(Dto.Delta.DifferenceList<IDto>.Removed);
         RemovedName = GetJsonName(ofDifference.GetProperty(propRemoved));
-        string propAdded = nameof(Dto.Hook.DifferenceList<IDto>.Added);
+        string propAdded = nameof(Dto.Delta.DifferenceList<IDto>.Added);
         AddedName = GetJsonName(ofDifference.GetProperty(propAdded));
     }
 

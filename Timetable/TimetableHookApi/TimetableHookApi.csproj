@@ -9,8 +9,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Dto" Version="1.0.5" />
-        <PackageReference Include="Hash" Version="1.0.2" />
         <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.8" />
         <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.8">
           <PrivateAssets>all</PrivateAssets>
@@ -27,4 +25,9 @@
       </Reference>
     </ItemGroup>
 
+
+    <ItemGroup>
+      <ProjectReference Include="../../Dto/Dto/Dto.csproj" />
+      <ProjectReference Include="../../Hash/Hash/Hash.csproj" />
+    </ItemGroup>
 </Project>

@@ -1,6 +1,6 @@
 using System.Text;
 using Dto.Converters;
-using Dto.Hook;
+using Dto.Delta;
 using TimetableHookApi.DtoMapping;
 using TimetableHookApi.Models.Abstracts;
 

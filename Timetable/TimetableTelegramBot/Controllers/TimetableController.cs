@@ -6,7 +6,7 @@ using Dto.Converters;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Dto.Hook;
+using Dto.Delta;
 using Dto.Timetable;
 using TimetableTelegramBot.Client;
 using TimetableTelegramBot.Model.Timetable;

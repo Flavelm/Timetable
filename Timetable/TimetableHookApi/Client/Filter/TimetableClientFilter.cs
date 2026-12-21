@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json.Serialization;
-using Dto.Hook;
+using Dto.Delta;
 using Dto.Source;
 using TimetableHookApi.DtoMapping;
 using TimetableHookApi.Models.Abstracts;

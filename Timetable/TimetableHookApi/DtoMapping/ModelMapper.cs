@@ -28,7 +28,7 @@ public static class ModelMapper
             { typeof(TeacherModel), typeof(TeacherDto) },
             { typeof(RoomModel), typeof(RoomDto) },
             { typeof(WeekModel), typeof(WeekDto) },
-            { typeof(DifferenceList<>), typeof(Dto.Hook.DifferenceList<>) },
+            { typeof(DifferenceList<>), typeof(Dto.Delta.DifferenceList<>) },
             { typeof(TimetableClientFilter), typeof(TimetableClientFilter) }
         }.AsReadOnly();
         

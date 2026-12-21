@@ -9,7 +9,7 @@ using Microsoft.Extensions.Options;
 using Dto.Converters;
 using Telegram.Bot;
 using Telegram.Bot.Exceptions;
-using Dto.Hook;
+using Dto.Delta;
 using Dto.Timetable;
 using TimetableTelegramBot.Contexts;
 using TimetableTelegramBot.Model;

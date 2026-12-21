@@ -1,4 +1,4 @@
-using Dto.Hook;
+using Dto.Delta;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TimetableHookApi.Client;

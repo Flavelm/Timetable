@@ -9,8 +9,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Dto" Version="1.0.8" />
-        <PackageReference Include="Hash" Version="1.0.3" />
         <PackageReference Include="Microsoft.Extensions.Http" Version="9.0.8" />
         <PackageReference Include="Swashbuckle.AspNetCore" Version="9.0.3" />
     </ItemGroup>
@@ -21,4 +19,9 @@
       </Reference>
     </ItemGroup>
 
+
+    <ItemGroup>
+      <ProjectReference Include="../../Dto/Dto/Dto.csproj" />
+      <ProjectReference Include="../../Hash/Hash/Hash.csproj" />
+    </ItemGroup>
 </Project>
