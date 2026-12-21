@@ -1,0 +1,241 @@
+@Lesson_HostAddress = http://localhost:5020
+
+### GROUP CONTROLLER
+
+@groupId = 3cce11d6-d935-44d9-a59d-453ecebe71cd
+
+### Get group by GUID
+GET {{Lesson_HostAddress}}/Group?id={{groupId}}
+Accept: application/json
+
+### Get all groups
+GET {{Lesson_HostAddress}}/Group
+Accept: application/json
+
+### Create group
+POST {{Lesson_HostAddress}}/Group
+Content-Type: application/json
+
+[
+  {
+    "id": 1,
+    "name": "CS-101",
+    "curator_id": 10,
+    "curator_name": "Dr. Smith",
+    "start_date": "2025-09-01",
+    "end_date": "2026-06-30",
+    "study_form": 1,
+    "course": 1,
+    "child": [],
+    "child_id": []
+  }
+]
+
+### Delete group
+DELETE {{Lesson_HostAddress}}/Group/
+Content-Type: application/json
+
+["{{groupId}}"]
+
+### LESSON CONTROLLER ###
+
+### Get all lessons
+GET {{Lesson_HostAddress}}/Lesson
+Accept: application/json
+
+### Get lessons with query parameters
+GET {{Lesson_HostAddress}}/Lesson?weeksCount=2&type=Lesson&typeId=1&rangeStart=2025-09-01&rangeEnd=2025-09-07
+Accept: application/json
+
+### Create lessons
+POST {{Lesson_HostAddress}}/Lesson
+Content-Type: application/json
+
+[
+  {
+    "id": 1,
+    "date": "2025-09-01",
+    "group_id": 1,
+    "subgroup": 1,
+    "group_name": "CS-101",
+    "group_study_form": 1,
+    "room_id": 1,
+    "room_name": "101",
+    "subject_id": 1,
+    "subject_name": "Mathematics",
+    "short_name": "Math",
+    "index": "A1",
+    "num": 1,
+    "moodle": null,
+    "teacher_id": 1,
+    "teacher_surname": "Doe",
+    "teacher_name": "John",
+    "teacher_secondname": "P.",
+    "note": "First lesson",
+    "time": {
+      "resolver": "Default",
+      "start": "09:00",
+      "end": "10:30"
+    }
+  }
+]
+
+### Delete lessons by GUIDs
+DELETE {{Lesson_HostAddress}}/Lesson
+Content-Type: application/json
+
+["4eca654b-95df-13e1-e008-50b12c67ba82"]
+
+### RoomController Tests
+
+@lessonId1 = 894c9427-56a4-4f27-b00d-126c02b2ba3e
+@lessonId2 = e1bad236-92cf-1850-4e6f-bbde0d1c2134
+
+### Get all rooms
+GET {{Lesson_HostAddress}}/room
+Accept: application/json
+
+### Get rooms by IDs
+GET {{Lesson_HostAddress}}/room?id={{lessonId1}}&id={{lessonId2}}
+Accept: application/json
+
+### Create rooms (valid)
+POST {{Lesson_HostAddress}}/room
+Content-Type: application/json
+
+[
+  {
+    "id": 1,
+    "name": "Room A",
+    "capacity": 30,
+    "note": "First floor"
+  },
+  {
+    "id": 2,
+    "name": "Room B",
+    "capacity": 20
+  }
+]
+
+### Create rooms (empty list)
+POST {{Lesson_HostAddress}}/room
+Content-Type: application/json
+
+[]
+
+### Delete rooms (valid)
+DELETE {{Lesson_HostAddress}}/room
+Content-Type: application/json
+
+[
+  "{{lessonId1}}",
+  "{{lessonId2}}"
+]
+
+### Delete rooms (empty list)
+DELETE {{Lesson_HostAddress}}/room
+Content-Type: application/json
+
+[]
+
+### TeacherController Tests
+
+@teacherId1 = 2b927ff0-2ae0-32d6-45ad-1c0d2243f4f6
+@teacherId2 = 69c8dfd3-7082-fe03-7c71-9bee33f3488a
+
+### Get all teachers
+GET {{Lesson_HostAddress}}/teacher
+Accept: application/json
+
+### Get teachers by IDs
+GET {{Lesson_HostAddress}}/teacher?id={{teacherId1}}&id={{teacherId2}}
+Accept: application/json
+
+### Create teachers (valid)
+POST {{Lesson_HostAddress}}/teacher
+Content-Type: application/json
+
+[
+  {
+    "id": 1,
+    "name": "John Doe",
+    "getId": 1,
+    "is_teacher": true
+  },
+  {
+    "id": 2,
+    "name": "Jane Smith",
+    "getId": 2,
+    "is_teacher": true
+  }
+]
+
+### Create teachers (empty)
+POST {{Lesson_HostAddress}}/teacher
+Content-Type: application/json
+
+[]
+
+### Delete teachers (valid)
+DELETE {{Lesson_HostAddress}}/teacher
+Content-Type: application/json
+
+[
+  "{{teacherId1}}",
+  "{{teacherId2}}"
+]
+
+### Delete teachers (empty)
+DELETE {{Lesson_HostAddress}}/teacher
+Content-Type: application/json
+
+[]
+
+### WeekController Tests
+
+@weekId1 = 99d03791-19f4-fbfc-2c2a-1081ba4e1354
+@weekId2 = 6282a532-1997-1139-c118-304373f25fbf
+
+### Get all weeks
+GET {{Lesson_HostAddress}}/week
+Accept: application/json
+
+### Get weeks by IDs
+GET {{Lesson_HostAddress}}/week?id={{weekId1}}&id={{weekId2}}
+Accept: application/json
+
+### Create weeks (valid)
+POST {{Lesson_HostAddress}}/week
+Content-Type: application/json
+
+[
+  {
+    "start_week": "2025-09-01",
+    "end_week": "2025-09-07"
+  },
+  {
+    "start_week": "2025-09-08",
+    "end_week": "2025-09-14"
+  }
+]
+
+### Create weeks (empty)
+POST {{Lesson_HostAddress}}/week
+Content-Type: application/json
+
+[]
+
+### Delete weeks (valid)
+DELETE {{Lesson_HostAddress}}/week
+Content-Type: application/json
+
+[
+  "{{weekId1}}",
+  "{{weekId2}}"
+]
+
+### Delete weeks (empty)
+DELETE {{Lesson_HostAddress}}/week
+Content-Type: application/json
+
+[]
